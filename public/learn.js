@@ -114,7 +114,7 @@
             </div>
           </div>
           <div class="learn-layers" aria-label="Lesson layers">${lessonTabs.map((label, index) => `<button type="button" data-layer="${index}" aria-label="${layers[index]}" aria-pressed="${study.layer === index}">${label}</button>`).join('')}</div>
-          <div class="learn-reading" lang="${available}">${study.layer === 2 && lesson.id === sample.id ? '<img src="art/chapel-hills.jpg" alt="A chapel and a path through sunlit hills">' : ''}<p>${escapeHtml(lesson.content[available][study.layer])}</p></div>
+          <div class="learn-reading" lang="${available}">${study.layer === 2 && lesson.id === sample.id ? '<img src="art/chapel-hills.webp" alt="A chapel and a path through sunlit hills">' : ''}<p>${escapeHtml(lesson.content[available][study.layer])}</p></div>
           ${progress.completed ? '<span class="lesson-complete"><i class="fa-solid fa-check" aria-hidden="true"></i> Completed</span>' : '<button type="button" class="primary" data-learning="complete">Complete lesson</button>'}
         </section>
         <section class="learn-card"><h2>Ask a question</h2>
@@ -173,7 +173,7 @@
   function markup() {
     return `<div id="abide-learning"><div class="learn-cover">
         <div class="learn-cover-copy"><h1>Learn</h1><p>Study, practice, and review church teaching.</p></div>
-        <img src="art/room-sunday.jpg" alt="" width="884" height="441">
+        <img src="art/room-sunday.webp" alt="" width="884" height="441">
       </div>
       <p class="learn-local">Preview data is saved in this browser.</p>
       <div class="learn-actions learn-switch" aria-label="Learning workspace"><button type="button" class="learn-button" data-learning="member" aria-pressed="${!office}">Member</button><button type="button" class="learn-button" data-learning="office" aria-pressed="${office}">Facilitator</button></div>
@@ -306,7 +306,7 @@
       try {
         if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) throw new Error();
         const cache = await caches.open('abide-lessons-v1');
-        await cache.add(new URL('art/chapel-hills.jpg', location.href));
+        await cache.add(new URL('art/chapel-hills.webp', location.href));
         save();
         feedback = 'Lesson text and image are ready on this device.';
       } catch { feedback = 'Offline storage is unavailable. Keep the lesson open and try again.'; }

@@ -17,8 +17,8 @@
     </section>
     <div class="pass" aria-hidden="true">
       <p class="pass-brand">abide.</p>
-      <img class="join-student" src="art/chameleon-sticker.png" alt="" width="240" height="240">
-      <img class="join-leader" src="art/church-sticker.png" alt="" width="240" height="240">
+      <img class="join-student" src="art/chameleon-sticker.webp" alt="" width="240" height="240">
+      <img class="join-leader" src="art/church-sticker.webp" alt="" width="240" height="240">
       <p class="pass-name" data-pass-label>Your name</p>
       <p class="pass-role join-student">Member</p>
       <p class="pass-role join-leader">Facilitator</p>

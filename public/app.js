@@ -97,7 +97,7 @@ function calendar() {
         <p class="calendar-demo">Sample weekly schedule</p><a class="learn-entry" href="#learn">${icon('book-open')} Continue learning</a>
       </section>
       <section class="up-next" aria-labelledby="up-next-title">
-        <img src="art/chapel-hills.jpg" alt="" width="1200" height="500">
+        <img src="art/chapel-hills.webp" alt="" width="1200" height="500">
         <div class="up-next-content">
           <div><p class="eyebrow">Up next</p><h2 id="up-next-title">${upcoming?.details.title ?? 'No more sessions this week'}</h2>
           ${upcoming ? `<p>${upcoming.date.getTime() === today ? 'Today' : weekday.format(upcoming.date) + ' ' + upcoming.date.getUTCDate()} · ${upcoming.label}</p>` : ''}</div>
@@ -109,7 +109,7 @@ function calendar() {
   </div>`;
 }
 
-const roomArt = ['fellowship-circle.jpg', 'room-sunday.jpg', 'team-table.jpg', 'room-prayer.jpg'];
+const roomArt = ['fellowship-circle.webp', 'room-sunday.webp', 'team-table.webp', 'room-prayer.webp'];
 const roomCategories = ['All rooms', 'Fellowship', 'Sunday School', 'Church Meeting'];
 let roomFilter = 0;
 
@@ -257,11 +257,11 @@ function landingFollowUp() {
     </div>
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
-        <img src="art/chapel-hills.jpg" alt="" width="884" height="441" loading="lazy">
+        <img src="art/chapel-hills.webp" alt="" width="884" height="441" loading="lazy">
         <div><h3>Session notes</h3><p>Find the passage, recap the teaching, and take a question into the week.</p><span>Read Walking by Faith</span></div>
       </a>
       <a href="#learn" class="follow-up-card">
-        <img src="art/room-prayer.jpg" alt="" width="884" height="441" loading="lazy">
+        <img src="art/room-prayer.webp" alt="" width="884" height="441" loading="lazy">
         <div><h3>Your next lesson</h3><p>Study in English, Pidgin, or Yoruba, then try a quiz or flashcard.</p><span>Try a sample lesson</span></div>
       </a>
     </div>
@@ -296,13 +296,13 @@ function renderLanding() {
         </div>
       </div>
       <figure class="landing-visual">
-        <img class="landing-scene" src="art/garden-fellowship.jpg" alt="Illustration of young friends reading together in a tropical courtyard" width="1500" height="844" fetchpriority="high">
+        <img class="landing-scene" src="art/garden-fellowship.webp" alt="Illustration of young friends reading together in a tropical courtyard" width="1500" height="844" fetchpriority="high">
         <a class="hero-next" href="#room/${roomIds[1]}"><span>${icon('book-bible')}</span><span><strong>${events[1].title}</strong><small>${events[1].time}</small></span>${icon('arrow-right')}</a>
       </figure>
     </section>
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">${[['Pray together', 'chameleon'], ['Open the Word', 'church'], ['Show up for each other', 'tropical']]
-        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.png" alt="" width="52" height="52">').join('').repeat(4)}</div>
+        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.webp" alt="" width="52" height="52">').join('').repeat(4)}</div>
     </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
@@ -313,7 +313,7 @@ function renderLanding() {
           ['sunday-school', 'Sunday School', 'Open the Bible and ask questions.', '#57398f', 'room-sunday'],
           ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d', 'team-table']
         ].map(([id, title, text, color, art]) => `<a href="#room/${id}" style="--card:${color}">
-          <span class="room-art"><img src="art/${art}.jpg" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
+          <span class="room-art"><img src="art/${art}.webp" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
           <span class="room-body"><span><h3>${title}</h3><p>${text}</p></span><span class="room-go">${icon('arrow-right')}</span></span>
         </a>`).join('')}
       </div>
@@ -325,7 +325,7 @@ function renderLanding() {
         <nav aria-label="Explore"><h2>Explore</h2><a href="#rooms">Rooms</a><a href="#calendar">Calendar</a><a href="#notes">Notes</a><a href="#learn">Learn</a></nav>
         <nav aria-label="Get started"><h2>Get started</h2><a href="#join">Join</a><a href="/app/login">Sign in</a><a href="#companion">Companion</a></nav>
       </div>
-      <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/chameleon-sticker.png" alt="" width="180" height="180" loading="lazy"></div>
+      <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/chameleon-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
       <div class="footer-base"><p>For The Waterbrook Church discipleship classes</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
   </div>`;

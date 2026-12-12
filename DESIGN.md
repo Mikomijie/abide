@@ -1,5 +1,7 @@
 # Abide Design System
 
+**This file covers `/app` only.** The front page at `/` is Ayodeji and Figgo's design. Its notes are in `design/landing.md`. Sections below that describe the old landing page (midnight bands, hero, photo, landing motion) apply only where `/app` shares those tokens.
+
 Abide is a faith learning companion for The Waterbrook Church discipleship classes, built for Nigeria and West Africa, and made to run well on a cheap Android phone on weak data. Read this whole file before any UI work. Use only the tokens defined here. No raw hex, rgb or hsl values in components.
 
 ## Brand decisions (keep these)
@@ -188,25 +190,13 @@ Bright, clean and calm, like a modern school learning app. These rules apply to 
 
 **Every screen has** a calm loading state (the mark, pulsing softly), a friendly empty state with one clear action, and an error card (64px pale tile, heading, one line, Try again, Log out). Copy has no hyphens or dashes and no emoji.
 
-## Landing page structure
+## Landing page
 
-Light first, with midnight bands. In order:
-
-1. Hero (midnight): promise, one line, two buttons, the phone demo.
-2. Problem and class photo (midnight).
-3. See it work (light): one phone frame and six tabs (Language, Lesson, Ask, Quiz, Check in, Offline). The phone screens copy the white app screens. A tab fades its screen in with a one line caption. Tabs scroll sideways on phones and stack beside the phone on wide screens. It moves on by itself until the visitor touches anything, with a pause button, and never with reduced motion.
-4. Everything inside Abide: four groups of cards, two across on phones and four on wide screens. A card opens a small preview sheet. Unfinished things carry a Coming soon chip.
-5. How it works: one path with six short labels, no numbered circles.
-6. FAQ with closed answers, then the class code join demo (midnight).
-
-Section headings are under 8 words and the line below under 18. No long paragraphs.
+See `design/landing.md`.
 
 ## Performance budget
 
-- Under 150KB compressed JavaScript on the landing route.
-- Landing page is prerendered to static HTML at build time with the stylesheet inlined. No React ships to the browser; `src/client.ts` (about 1KB compressed) adds the reveals and the demo pause, and loads `src/demos.ts` (about 2KB) when the first demo comes near.
-- Animate `<svg>` elements, not paths inside them: transforms on SVG paths run on the main thread. The one exception is the sprout logo’s one time stroke draw, which the brief asks for.
-- No layout reads (`getBoundingClientRect` and friends) at load; use IntersectionObserver entries.
+- Under 150KB compressed JavaScript on the front page.
 - No autoplay video.
 - Images in WebP or AVIF with explicit width and height.
-- Everything below the fold lazy loaded.
+- Fonts self hosted as WOFF2 with `font-display: swap`.

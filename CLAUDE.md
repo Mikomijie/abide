@@ -2,18 +2,18 @@
 
 Front end for Abide, a faith learning companion for The Waterbrook Church discipleship classes. It is built for Nigeria and West Africa, so it has to run well on cheap Android phones on weak data.
 
-Stack: React, Vite, TypeScript, Tailwind CSS v4, deployed on Vercel. The front page at `/` is the plain HTML, CSS and JavaScript build by Ayodeji and Figgo: `index.html` plus `public/*.js`, `public/style.css`, `public/art/` (notes in `design/landing.md`). It has demo data and no backend. React is only used by `/app`.
+Stack: React, Vite, TypeScript, Tailwind CSS v4, deployed on Vercel. The front page at `/` is the plain HTML, CSS and JavaScript build by Ayodeji and Figgo: `index.html` plus `public/*.js`, `public/style.css`, `public/art/`, `public/vendor/` (notes in `design/landing.md`). It has demo data and no backend. Vite copies those files as they are, so its "can't be bundled" build warnings are expected. When you change them, bump `?v=` in `index.html` and `public/service-worker.js`, and the cache name in the worker. React is only used by `/app`.
 
 ## Before any UI work
 
-Read `DESIGN.md` first. Use only its tokens (from `src/styles/theme.css`). Never put a raw hex, rgb or hsl color in a component. Follow its copy rules, motion rules and banned patterns list.
+For `/app`, read `DESIGN.md` first. For the front page, read `design/landing.md`. In `/app`, use only its tokens (from `src/styles/theme.css`), never a raw color in a component, and follow its copy rules, motion rules and banned patterns list.
 
 ## Commands
 
 ```sh
 npm install          # install dependencies
 npm run dev          # local dev server
-npm run build        # production build plus prerender
+npm run build        # production build
 npm run preview      # serve the production build
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
@@ -38,7 +38,7 @@ node scripts/screenshot.mjs http://localhost:4173/ <outDir> 360 414 768 1024 128
      '#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(' src --exclude=theme.css
    ```
 
-3. `npm run build` and confirm the landing route ships under 150KB of compressed JavaScript (it ships about 0.7KB today).
+3. `npm run build` and confirm the front page ships under 150KB of compressed JavaScript.
 4. `npm run check:responsive` passes, and a Lighthouse mobile run stays at 100 / 100 / 100 / 100.
 
 ## Performance budget

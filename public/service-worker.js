@@ -1,9 +1,10 @@
-const assets = 'abide-shell-v23';
+const assets = 'abide-shell-v24';
 const lessonAssets = 'abide-lessons-v1';
 const shell = [
-  './', './index.html', './app.js?v=23', './learn.js?v=23', './board.js?v=23', './companion.js?v=23', './join.js?v=23', './style.css?v=23',
+  './', './index.html', './app.js?v=24', './learn.js?v=24', './board.js?v=24', './companion.js?v=24', './join.js?v=24', './style.css?v=24',
   './vendor/css/all.min.css', './vendor/webfonts/fa-solid-900.woff2',
-  './art/chapel-hills.jpg', './art/room-sunday.jpg'
+  './fonts/dm-sans-latin.woff2', './fonts/instrument-serif-latin-normal.woff2', './fonts/instrument-serif-latin-italic.woff2',
+  './art/chapel-hills.webp', './art/room-sunday.webp'
 ];
 const urls = new Set(shell.map(path => new URL(path, self.registration.scope).href));
 
