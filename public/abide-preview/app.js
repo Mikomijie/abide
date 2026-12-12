@@ -213,7 +213,7 @@ const pages = {
 };
 
 const demoSlides = [
-  { title: 'Walking by Faith', label: 'Welcome', icon: 'sun', text: 'What does it mean to trust God when you can’t see the outcome?' },
+  { title: 'Walking by Faith', label: 'Welcome', icon: 'sun', text: 'Can you trust God without seeing the outcome?' },
   { title: 'Hebrews 11:1', label: 'Scripture', icon: 'book-bible', text: noteDetails[1].quote },
   { title: 'One step this week', label: 'Reflection', icon: 'pen', text: noteDetails[1].reflection }
 ];
@@ -229,18 +229,18 @@ function demoPage(index) {
 function landingDemo() {
   return `<section class="landing-demo" aria-labelledby="landing-demo-title">
     <div class="landing-section-head demo-heading">
-      <h2 id="landing-demo-title" tabindex="-1">Try the teaching board.</h2>
-      <a href="#room/sunday-school">Open the sample classroom</a>
+      <h2 id="landing-demo-title" tabindex="-1">Try the board.</h2>
+      <a href="#room/sunday-school">Classroom ${icon('arrow-right')}</a>
     </div>
     <div class="board-demo">
       <div class="demo-screen">
-        <div class="demo-screen-top"><span><b class="demo-live">Live</b> What members see</span><span data-demo-counter></span></div>
+        <div class="demo-screen-top"><b class="demo-live">Live</b><span class="demo-dots" aria-hidden="true">${demoSlides.map(() => '<i></i>').join('')}</span></div>
         <div class="demo-stage" data-demo-stage aria-live="polite" aria-atomic="true">${demoPage(demoPresented)}</div>
       </div>
       <div class="demo-controls">
         <div class="demo-slides" role="group" aria-label="Choose a page to present">
           ${demoSlides.map((slide, index) => `<button type="button" data-demo-queue="${index}">
-            ${icon(slide.icon)}<strong>${slide.label}</strong><small data-demo-tag></small>
+            ${icon(slide.icon)}<strong>${slide.label}</strong>
           </button>`).join('')}
         </div>
         <button type="button" class="demo-present" data-demo-present></button>
@@ -273,13 +273,14 @@ function updateLandingDemo() {
   for (const button of main.querySelectorAll('[data-demo-queue]')) {
     const index = Number(button.dataset.demoQueue);
     button.setAttribute('aria-pressed', index === demoQueued);
-    button.querySelector('[data-demo-tag]').textContent = index === demoPresented ? 'On screen' : 'Page ' + (index + 1);
+    button.toggleAttribute('data-on-screen', index === demoPresented);
+    button.setAttribute('aria-label', demoSlides[index].label + (index === demoPresented ? ', on screen' : ''));
   }
   const present = main.querySelector('[data-demo-present]');
   const shown = demoQueued === demoPresented;
   present.disabled = shown;
-  present.innerHTML = shown ? 'Pick another page to present' : icon('play') + ' Present ' + demoSlides[demoQueued].label.toLowerCase();
-  main.querySelector('[data-demo-counter]').textContent = 'Page ' + (demoPresented + 1) + ' of ' + demoSlides.length;
+  present.innerHTML = shown ? 'On screen' : icon('play') + ' Present';
+  main.querySelectorAll('.demo-dots i').forEach((dot, index) => dot.toggleAttribute('data-on', index === demoPresented));
 }
 
 function renderLanding() {

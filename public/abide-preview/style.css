@@ -585,3 +585,14 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .landing .ticker{margin-top:56px}
 @media(max-width:720px){.landing-hero{grid-template-columns:minmax(0,1fr)}.landing-hero-actions{display:grid;width:100%}}
 .footer-verse p{max-width:none;white-space:nowrap;font-size:clamp(1.5rem,7.4vw,3.3rem)}
+.demo-stage{min-height:210px}
+.demo-dots{display:flex;gap:6px}
+.demo-dots i{width:8px;height:8px;border-radius:999px;background:#23201833;transition:width .2s}
+.demo-dots i[data-on]{width:22px;background:#232018}
+.demo-controls{display:flex;flex-wrap:wrap;gap:10px}
+.demo-slides{flex:1 1 440px;gap:4px;padding:4px;border-radius:999px;background:#0000002e}
+.demo-slides button{position:relative;display:flex;justify-content:center;align-items:center;min-height:48px;gap:7px;padding:0 6px;border:0;border-radius:999px}
+.demo-slides button[data-on-screen]::after{content:"";position:absolute;top:8px;right:10px;width:7px;height:7px;border-radius:999px;background:#c4db33}
+.demo-present{flex:1 0 150px;width:auto;min-height:56px}
+.demo-present:disabled{border:2px solid #fff8e833}
+@media(max-width:440px){.demo-slides button{flex-direction:column;gap:3px;min-height:58px}.demo-slides strong{font-size:.78rem}.demo-slides{border-radius:20px}.demo-slides button{border-radius:16px}}
