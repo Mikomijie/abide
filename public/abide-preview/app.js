@@ -214,6 +214,71 @@ const pages = {
   learn: () => window.abideLearning.markup()
 };
 
+const demoSlides = [
+  { title: 'Walking by Faith', label: 'Welcome', icon: 'sun', text: 'What does it mean to trust God when you can’t see the outcome?' },
+  { title: 'Hebrews 11:1', label: 'Scripture', icon: 'book-bible', text: noteDetails[1].quote },
+  { title: 'One step this week', label: 'Reflection', icon: 'pen', text: noteDetails[1].reflection }
+];
+let demoQueued = 1;
+let demoPresented = 0;
+
+function demoPage(index) {
+  const slide = demoSlides[index];
+  return `<p class="eyebrow">${slide.label}</p><h3>${slide.title}</h3><p>${slide.text}</p>`;
+}
+
+function landingDemo() {
+  return `<section class="landing-demo" aria-labelledby="landing-demo-title">
+    <div class="landing-section-head demo-heading">
+      <div><p class="eyebrow">Interactive demo</p><h2 id="landing-demo-title" tabindex="-1">Try the teaching board.</h2></div>
+      <a href="#room/sunday-school">Open the sample classroom</a>
+    </div>
+    <div class="demo-console">
+      <div class="demo-queue">
+        <h3>Facilitator</h3>
+        <p>Choose a page, then present it.</p>
+        <div class="demo-slide-list" role="group" aria-label="Preview a page">
+          ${demoSlides.map((slide, index) => `<button type="button" data-demo-queue="${index}" aria-pressed="${index === demoQueued}">
+            <span class="demo-slide-icon">${icon(slide.icon)}</span><span><strong>${slide.title}</strong><small>${slide.label}</small></span>
+          </button>`).join('')}
+        </div>
+        <p class="demo-next" data-demo-next>Ready: ${demoSlides[demoQueued].title}</p>
+        <button type="button" class="primary demo-present" data-demo-present>${icon('play')} Present page</button>
+      </div>
+      <div class="demo-screen">
+        <div class="demo-screen-top"><span>${icon('users')} Member view</span><span data-demo-counter>Page ${demoPresented + 1} of ${demoSlides.length}</span></div>
+        <div class="demo-stage" data-demo-stage aria-live="polite" aria-atomic="true">${demoPage(demoPresented)}</div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function landingFollowUp() {
+  return `<section class="landing-follow-up" aria-labelledby="landing-follow-up-title">
+    <div class="follow-up-intro">
+      <h2 id="landing-follow-up-title">Keep learning through the week.</h2>
+      <p>Revisit the teaching and put one thing into practice.</p>
+    </div>
+    <div class="follow-up-grid">
+      <a href="#notes/sunday-school" class="follow-up-card">
+        <img src="art/room-sunday.jpg" alt="" width="884" height="441" loading="lazy">
+        <div><h3>Session notes</h3><p>Find the passage, recap the teaching, and take a question into the week.</p><span>Read Walking by Faith</span></div>
+      </a>
+      <a href="#learn" class="follow-up-card">
+        <img src="art/room-prayer.jpg" alt="" width="884" height="441" loading="lazy">
+        <div><h3>Your next lesson</h3><p>Study in English, Pidgin, or Yoruba, then try a quiz or flashcard.</p><span>Try a sample lesson</span></div>
+      </a>
+    </div>
+  </section>`;
+}
+
+function updateLandingDemo() {
+  for (const button of main.querySelectorAll('[data-demo-queue]')) {
+    button.setAttribute('aria-pressed', Number(button.dataset.demoQueue) === demoQueued);
+  }
+  main.querySelector('[data-demo-next]').textContent = 'Ready: ' + demoSlides[demoQueued].title;
+}
+
 function renderLanding() {
   document.title = 'Abide — Faith grows together';
   main.innerHTML = `<div class="landing view">
@@ -222,13 +287,17 @@ function renderLanding() {
         <p class="eyebrow">Your church online</p>
         <h1 id="landing-title">Faith grows<br><em>together.</em></h1>
         <p>Make time for God and each other. Drop into a short fellowship, get into Scripture, or catch up with your ministry team.</p>
-        <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
+        <div class="landing-hero-actions">
+          <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
+          <button class="landing-demo-link" type="button" data-demo-open>${icon('play')} Try the board</button>
+        </div>
       </div>
       <figure class="landing-visual">
         <img class="landing-scene" src="art/garden-fellowship.jpg" alt="Illustration of young friends reading together in a tropical courtyard" width="1500" height="844" fetchpriority="high">
         <img class="leaf-sticker" src="art/tropical-sticker.png" alt="" width="350" height="350">
       </figure>
     </section>
+    ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
       <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">See what’s coming up</a></div>
       <div class="landing-cards">
@@ -237,6 +306,7 @@ function renderLanding() {
         <a href="#room/ministry-meeting" style="--card:#e1f17c">${icon('people-group')}<h3>Church Meetings</h3><p>Bring your ministry team together and agree on what’s next.</p><span>Preview a meeting</span></a>
       </div>
     </section>
+    ${landingFollowUp()}
     <section class="landing-close" aria-labelledby="landing-close-title">
       <div><h2 id="landing-close-title">Come as you are.</h2><a class="primary" href="#home">${icon('house')} Open Abide</a></div>
       <img src="art/church-sticker.png" alt="Church building sticker with a blue steeple and tropical leaves" width="600" height="600" loading="lazy">
@@ -462,7 +532,20 @@ main.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
   const roomIndex = roomIds.indexOf(location.hash.slice(6));
-  if (button.dataset.noteSelect !== undefined) {
+  if (button.hasAttribute('data-demo-open')) {
+    main.querySelector('#landing-demo-title').focus({ preventScroll: true });
+    main.querySelector('.landing-demo').scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
+  } else if (button.dataset.demoQueue !== undefined) {
+    demoQueued = Number(button.dataset.demoQueue);
+    updateLandingDemo();
+  } else if (button.hasAttribute('data-demo-present')) {
+    if (demoQueued === demoPresented) return;
+    demoPresented = demoQueued;
+    main.querySelector('[data-demo-stage]').innerHTML = demoPage(demoPresented);
+    main.querySelector('[data-demo-counter]').textContent = 'Page ' + (demoPresented + 1) + ' of ' + demoSlides.length;
+  } else if (button.dataset.noteSelect !== undefined) {
     selectedNote = Number(button.dataset.noteSelect);
     history.replaceState(null, '', '#notes/' + roomIds[selectedNote]);
     updateNote();
