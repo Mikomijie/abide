@@ -690,3 +690,22 @@ dialog.sheet[open] {
     transition: none;
   }
 }
+
+/* Feature cards lift under a mouse only. */
+.feature-card {
+  transition:
+    transform var(--duration-ui) var(--ease-out),
+    border-color var(--duration-ui) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature-card {
+    transition: none;
+  }
+}

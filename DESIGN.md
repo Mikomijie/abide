@@ -190,26 +190,16 @@ Bright, clean and calm, like a modern school learning app. These rules apply to 
 
 ## Landing page structure
 
-Core message: “Not a smarter class, a class that comes looking for you.” Promise: “No one drifts away unseen.”
+Light first, with midnight bands. In order:
 
-1. **Header:** stays in view, midnight over a midnight band and light over the rest, sprout mark plus the word Abide, a quiet outlined Log in button to `/app`.
-2. **Hero** (midnight): the promise as the headline, one plain sentence on who it is for, the Join a class button to `/app/signup`, a quiet See how it works link, and the story demo.
-3. **Problem** (midnight): two sentences, the core message and the class photo. No statistics.
-4. **Language demo:** English, Pidgin and Yoruba tabs, one line at a time, with Listen.
-5. **Lesson demo:** the five parts as tabs. Try it takes typing, Live it grows a leaf.
-6. **Ask demo:** one question with a cited answer, one that gets “Ask your facilitator”.
-7. **Quiz demo:** one question, kind feedback, a leaf.
-8. **Leader demo:** the check in list, the warm nudge, mark as checked in.
-9. **Offline demo:** a network switch with a small signal beside it, and the saved lesson still opens.
-10. **How it works:** one growth path with six labels.
-11. **What is coming next:** live board and recordings, labelled Coming soon.
-12. **FAQ:** native `<details>` elements, all closed.
-13. **Final CTA** (midnight): one heading, one line, the class code demo with Join a class, and Log in.
-14. **Footer:** quiet.
+1. Hero (midnight): promise, one line, two buttons, the phone demo.
+2. Problem and class photo (midnight).
+3. See it work (light): one phone frame and six tabs (Language, Lesson, Ask, Quiz, Check in, Offline). The phone screens copy the white app screens. A tab fades its screen in with a one line caption. Tabs scroll sideways on phones and stack beside the phone on wide screens. It moves on by itself until the visitor touches anything, with a pause button, and never with reduced motion.
+4. Everything inside Abide: four groups of cards, two across on phones and four on wide screens. A card opens a small preview sheet. Unfinished things carry a Coming soon chip.
+5. How it works: one path with six short labels, no numbered circles.
+6. FAQ with closed answers, then the class code join demo (midnight).
 
-**Show, do not tell.** Each demo section has one heading under 8 words, one line under 18 words, and one demo to tap on a `surface-sunk` ground. The markup is in `src/components/Demos.tsx` and the behavior in `src/demos.ts`. Demos are prefilled and need no network or account. They use real buttons with 44px targets, and panels share one space so a tap never moves the page. One small line under the hero phone says everything is a preview.
-
-No testimonials section.
+Section headings are under 8 words and the line below under 18. No long paragraphs.
 
 ## Performance budget
 

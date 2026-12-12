@@ -13,9 +13,9 @@ function show(el: HTMLElement, on: boolean) {
   el.classList.toggle('is-entering', on)
 }
 
-/* Tabs: click, arrow keys, Home and End. */
+/* Tabs: click, arrow keys, Home and End. Only this level's own tabs. */
 function tabs(root: HTMLElement) {
-  const buttons = all(root, '[role=tab]')
+  const buttons = all(root, ':scope > [role=tablist] > [role=tab]')
   const pick = (next: HTMLElement) => {
     stopReading()
     all(document, '[data-listen-note]').forEach((n) => (n.textContent = ''))
@@ -25,11 +25,16 @@ function tabs(root: HTMLElement) {
       b.tabIndex = on ? 0 : -1
       show(document.getElementById(b.getAttribute('aria-controls')!)!, on)
     }
+    const line = one(root, '[data-caption-line]')
+    if (line) line.textContent = next.dataset.caption!
+    // Keeps the chosen tab in view inside its own row, without scrolling the page.
+    const row = next.parentElement!
+    row.scrollTo({ left: next.offsetLeft - row.offsetLeft - (row.clientWidth - next.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' })
   }
   buttons.forEach((b, i) => {
     b.addEventListener('click', () => pick(b))
     b.addEventListener('keydown', (e) => {
-      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: buttons.length - 1 }[e.key]
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: buttons.length - 1 }[e.key]
       if (to === undefined) return
       e.preventDefault()
       const next = buttons[(to + buttons.length) % buttons.length]!
@@ -37,6 +42,59 @@ function tabs(root: HTMLElement) {
       next.focus()
     })
   })
+  return { buttons, pick }
+}
+
+/* Moves to the next screen by itself until the visitor touches anything. */
+function auto(section: HTMLElement, { buttons, pick }: ReturnType<typeof tabs>) {
+  const button = one(section, '[data-auto]')!
+  if (calm.matches) return
+  button.hidden = false
+  let timer = 0
+  let seen = false
+  let playing = true
+  const tick = () => {
+    const at = buttons.findIndex((b) => b.getAttribute('aria-selected') === 'true')
+    pick(buttons[(at + 1) % buttons.length]!)
+  }
+  const sync = () => {
+    clearInterval(timer)
+    if (playing && seen) timer = window.setInterval(tick, 6000)
+    button.textContent = playing ? 'Pause' : 'Play'
+  }
+  const stop = (e: Event) => {
+    if (e.target === button || !playing) return
+    playing = false
+    sync()
+  }
+  for (const type of ['pointerdown', 'keydown', 'focusin']) section.addEventListener(type, stop)
+  button.addEventListener('click', () => {
+    playing = !playing
+    sync()
+  })
+  new IntersectionObserver(
+    ([entry]) => {
+      seen = Boolean(entry?.isIntersecting)
+      sync()
+    },
+    { threshold: 0.3 },
+  ).observe(one(section, '[data-main-tabs]')!)
+}
+
+/* A card opens a small preview. The browser returns focus when it closes. */
+function features(section: HTMLElement) {
+  const sheet = one<HTMLDialogElement>(section, 'dialog')!
+  const body = one(sheet, '[data-sheet-body]')!
+  for (const card of all(section, '[data-feature]'))
+    card.addEventListener('click', () => {
+      const template = card.nextElementSibling as HTMLTemplateElement
+      // Prerendered pages keep the preview in template.content, the dev render in the element itself.
+      const from = template.content.childNodes.length ? template.content : template
+      body.replaceChildren(...[...from.childNodes].map((n) => n.cloneNode(true)))
+      one(sheet, '[data-sheet-title]')!.textContent = one(card, '[data-title]')!.textContent
+      sheet.showModal()
+    })
+  sheet.addEventListener('click', (e) => e.target === sheet && sheet.close())
 }
 
 /* Read aloud, with the phone's own voices. */
@@ -195,7 +253,12 @@ function offline(root: HTMLElement) {
 
 export function start() {
   speech?.getVoices() // Some phones load voices only after the first request.
-  all(document, '[data-tabs]').forEach(tabs)
+  const see = one(document, '[data-demo=see]')!
+  const main = one(see, '[data-main-tabs]')!
+  all(document, '[data-tabs]')
+    .filter((root) => root !== main)
+    .forEach(tabs)
+  auto(see, tabs(main))
   all(document, '[data-listen]').forEach(listen)
   for (const b of all(document, '[data-grow]'))
     b.addEventListener('click', () => {
@@ -203,6 +266,7 @@ export function start() {
       grow(b.closest<HTMLElement>('[data-grow-area]')!)
     })
   const parts: Record<string, (root: HTMLElement) => void> = { ask, quiz, leader, offline }
-  for (const [name, wire] of Object.entries(parts)) wire(one(document, `[data-demo=${name}]`)!)
+  for (const [name, wire] of Object.entries(parts)) wire(one(see, `[data-part=${name}]`)!)
+  features(one(document, '[data-demo=features]')!)
   document.documentElement.dataset.demos = 'ready'
 }

@@ -1,6 +1,6 @@
-import { ComingNext } from './components/ComingNext'
-import { AskDemo, LanguageDemo, LeaderDemo, LessonDemo, OfflineDemo, QuizDemo } from './components/Demos'
+import { SeeItWork } from './components/Demos'
 import { Faq } from './components/Faq'
+import { Features } from './components/Features'
 import { FinalCta } from './components/FinalCta'
 import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
@@ -21,14 +21,9 @@ export default function App() {
       <main id="main">
         <Hero />
         <Problem />
-        <LanguageDemo />
-        <LessonDemo />
-        <AskDemo />
-        <QuizDemo />
-        <LeaderDemo />
-        <OfflineDemo />
+        <SeeItWork />
+        <Features />
         <HowItWorks />
-        <ComingNext />
         <Faq />
         <FinalCta />
       </main>

@@ -5,9 +5,9 @@ import { SproutMark } from './SproutMark'
 export function FinalCta() {
   return (
     <section aria-labelledby="join-title" className="midnight">
-      <div className={`${container} grid gap-9 py-18 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-20 lg:py-24`}>
+      <div className={`${container} grid gap-6 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-20 lg:py-20`}>
         <div>
-          <SproutMark size={96} className="mb-6 size-16 lg:size-24" />
+          <SproutMark size={96} className="mb-3 size-12 lg:size-20" />
           <h2 id="join-title" className="text-3xl">
             Join a class that will miss you
           </h2>
