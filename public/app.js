@@ -190,6 +190,8 @@ const noteDetails = [
 ];
 let selectedNote = 1;
 let noteSearch = '';
+// Which notes the list shows: 'all' or 'saved'.
+let noteFilter = 'all';
 const savedNotesKey = 'abide-saved-notes';
 const savedNotes = new Set(readSavedNotes());
 
@@ -205,14 +207,15 @@ function readSavedNotes() {
 function noteList() {
   const term = noteSearch.trim().toLowerCase();
   const matches = events.map((event, index) => ({ event, index })).filter(({ event, index }) =>
+    (noteFilter === 'all' || savedNotes.has(roomIds[index])) &&
     [event.title, event.passage, event.kind, noteDetails[index].summary, noteDetails[index].quote ?? '']
       .some(value => value.toLowerCase().includes(term)));
   return matches.length ? matches.map(({ event, index }) =>
     `<button class="note-item" type="button" data-note-select="${index}" aria-controls="note-reading" ${selectedNote === index ? 'aria-current="true"' : ''}>
       <img src="art/${roomArt[index]}" alt="" width="76" height="76">
       <span><strong>${event.title}</strong><small>${event.passage}</small></span>
-      ${savedNotes.has(roomIds[index]) ? '<span class="note-saved" title="Bookmarked">' + icon('bookmark') + '<span class="visually-hidden">Bookmarked</span></span>' : ''}
-    </button>`).join('') : '<p class="notes-empty" role="status">No notes match your search.</p>';
+      <span class="note-marks">${savedNotes.has(roomIds[index]) ? '<span title="Saved">' + icon('bookmark') + '<span class="visually-hidden">Saved</span></span>' : ''}${answers[roomIds[index]] ? '<span title="You wrote a reflection">' + icon('pen') + '<span class="visually-hidden">Reflection written</span></span>' : ''}</span>
+    </button>`).join('') : `<p class="notes-empty" role="status">${noteFilter === 'saved' && !term ? 'Nothing saved yet. Tap the bookmark on a note to keep it here.' : 'No notes match your search.'}</p>`;
 }
 
 // What the answer box shows: one value, never a pile of flags.
@@ -243,7 +246,10 @@ function noteReading() {
       <div class="note-title-row">
         <div><h2 tabindex="-1">${event.title}</h2>
           <p class="note-reference">${event.time.includes(',') ? event.kind + ' on ' + event.time.replace(/ WAT$/, '').replace(', ', ' at ') : event.kind + ', ' + event.time}. Read ${event.passage}.</p></div>
-        <button class="note-bookmark" type="button" data-note-bookmark aria-label="Bookmark ${event.title}" aria-pressed="${saved}" title="${saved ? 'Remove bookmark' : 'Bookmark note'}">${icon('bookmark')}</button>
+        <div class="note-actions">
+          <button class="ghost-button note-bookmark" type="button" data-note-bookmark aria-pressed="${saved}">${icon('bookmark')} ${saved ? 'Saved' : 'Save'}</button>
+          <a class="ghost-button" href="#room/${id}">${icon('door-open')} Room</a>
+        </div>
       </div>
       ${note.quote ? `<figure class="note-quote"><blockquote>${note.quote}</blockquote><figcaption>${note.citation}
         ${'speechSynthesis' in window ? `<button type="button" class="companion-listen" data-listen="${note.citation.replace(/ \(KJV\)$/, '')}. ${note.quote}">${icon('volume-high')} Listen</button>` : ''}</figcaption></figure>` : ''}
@@ -253,7 +259,10 @@ function noteReading() {
         <textarea id="note-answer-${id}" data-note-answer rows="4" maxlength="2000" placeholder="Write a line or two">${(answers[id] || '').replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';')}</textarea>
         <p class="note-answer-status" data-answer-state="${answerState}" aria-live="polite">${icon(answerState === 'saved' ? 'check' : 'lock')} ${answerStatus[answerState]}</p>
       </section>
-      <a class="ghost-button note-room" href="#room/${id}">${icon('door-open')} Open the room</a>
+      <nav class="note-pager" aria-label="More notes">
+        ${selectedNote > 0 ? `<button type="button" data-note-select="${selectedNote - 1}"><small>Previous</small><strong>${icon('arrow-left')} ${events[selectedNote - 1].title}</strong></button>` : '<span></span>'}
+        ${selectedNote < events.length - 1 ? `<button type="button" data-note-select="${selectedNote + 1}" class="is-next"><small>Next</small><strong>${events[selectedNote + 1].title} ${icon('arrow-right')}</strong></button>` : '<span></span>'}
+      </nav>
     </div>`;
 }
 
@@ -271,6 +280,10 @@ function notesPage() {
     <div class="notes-layout">
       <aside class="notes-sidebar" aria-label="Session note list">
         <label class="notes-search">${icon('magnifying-glass')}<input type="search" aria-label="Search notes" placeholder="Search notes" data-notes-search></label>
+        <div class="notes-filter" role="group" aria-label="Show">
+          <button type="button" data-note-filter="all" aria-pressed="${noteFilter === 'all'}">All</button>
+          <button type="button" data-note-filter="saved" aria-pressed="${noteFilter === 'saved'}">${icon('bookmark')} Saved</button>
+        </div>
         <div class="notes-list">${noteList()}</div>
       </aside>
       <article class="note-reading" id="note-reading" aria-label="Selected session note">${noteReading()}</article>
@@ -660,6 +673,8 @@ main.addEventListener('input', event => {
       if (text.trim()) answers[id] = text; else delete answers[id];
       try { localStorage.setItem(answersKey, JSON.stringify(answers)); setAnswerState(text.trim() ? 'saved' : 'empty'); }
       catch { setAnswerState('visit'); }
+      const list = main.querySelector('.notes-list');
+      if (list) list.innerHTML = noteList();
     }, 500);
     return;
   }
@@ -689,6 +704,10 @@ main.addEventListener('click', event => {
     if (demoQueued === demoPresented) return;
     demoPresented = demoQueued;
     updateLandingDemo();
+  } else if (button.dataset.noteFilter !== undefined) {
+    noteFilter = button.dataset.noteFilter;
+    main.querySelectorAll('[data-note-filter]').forEach(item => item.setAttribute('aria-pressed', item.dataset.noteFilter === noteFilter));
+    main.querySelector('.notes-list').innerHTML = noteList();
   } else if (button.dataset.noteSelect !== undefined) {
     selectedNote = Number(button.dataset.noteSelect);
     history.replaceState(null, '', '#notes/' + roomIds[selectedNote]);
