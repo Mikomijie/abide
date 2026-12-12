@@ -596,3 +596,13 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .demo-present{flex:1 0 150px;width:auto;min-height:56px}
 .demo-present:disabled{border:2px solid #fff8e833}
 @media(max-width:440px){.demo-slides button{flex-direction:column;gap:3px;min-height:58px}.demo-slides strong{font-size:.78rem}.demo-slides{border-radius:20px}.demo-slides button{border-radius:16px}}
+/* Centred hero: one column so the headline fits on one line */
+.landing-hero{grid-template-columns:minmax(0,1fr);text-align:center}
+.landing-copy{align-items:center}
+.landing-copy h1{white-space:nowrap;font-size:clamp(1.7rem,8.6vw,6.4rem);line-height:1.05}
+.landing-copy h1 em{display:inline-block;margin-left:0}
+.landing-copy p{max-width:60ch;text-wrap:balance}
+.landing-hero-actions{justify-content:center}
+.landing-visual{width:100%;max-width:920px;justify-self:center}
+.landing-scene{aspect-ratio:16/9}
+.hero-next{text-align:left}
