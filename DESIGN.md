@@ -175,13 +175,13 @@ White default background. Inter. Purple gradients. Terracotta accent. An italic 
 ## Landing page structure
 
 1. **Header:** thin, sprout mark plus the word Abide, a quiet outlined Log in button to `/app`.
-2. **Hero:** left aligned on desktop. Headline about disciples growing between classes. One line: the companion for The Waterbrook Church discipleship classes. Primary Join a class button to `/app`, quiet See how a lesson works text link. A static lesson screen built from tokens in a phone frame on the right, clearly labelled “Preview”.
+2. **Hero:** left aligned on desktop. Headline about disciples growing between classes. One line: the companion for The Waterbrook Church discipleship classes. Primary Join a class button to `/app/signup`, quiet See how a lesson works text link. A static lesson screen built from tokens in a phone frame on the right, clearly labelled “Preview”.
 3. **Trust line:** The Waterbrook Church, works on any Android phone, light on data.
 4. **Problem:** what happens between Sunday classes.
 5. **How it works:** a vertical growth path using seed, sprout and plant imagery. No numbers.
 6. **Features:** one large feature shown in a screenshot plus a short list covering read aloud, guided questions, light on data, and progress for class leaders.
 7. **FAQ:** native `<details>` elements.
-8. **Final CTA:** deep purple band, one sentence, the Join a class button to `/app`, a single amber sprout leaf allowed.
+8. **Final CTA:** deep purple band, one sentence, the Join a class button to `/app/signup`, a single amber sprout leaf allowed.
 9. **Footer:** quiet.
 
 No testimonials section.

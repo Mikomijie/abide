@@ -34,7 +34,7 @@ export function FinalCta() {
           </h2>
           <div className="mt-8 flex flex-col items-start gap-4">
             <a
-              href="/app"
+              href="/app/signup"
               className="press inline-flex min-h-12 items-center justify-center rounded-ui border-[1.5px] border-on-primary bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
             >
               Join a class
