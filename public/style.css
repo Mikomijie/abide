@@ -667,7 +667,7 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 /* ---- Navbar (landing): brand left, links centred, actions right; sticky once you scroll ---- */
 .site-nav,.landing-signin,.menu-toggle{display:none}
 .brand > span{display:inline-block}
-.brand-mark{border-radius:13px;box-shadow:0 3px 0 #232018;transition:rotate .35s cubic-bezier(.2,1.6,.4,1)}
+.brand-mark{border-radius:13px;box-shadow:0 3px 0 #232018;transition:rotate .35s ease-out}
 @media(hover:hover){.brand:hover .brand-mark{rotate:-8deg}}
 .shell.landing-open > header{position:sticky;top:10px;z-index:20;display:flex;align-items:center;gap:12px;transition:box-shadow .25s,background-color .25s,border-color .25s}
 .shell.landing-open > header.is-scrolled{background:color-mix(in oklab,#fffcf5 88%,transparent);backdrop-filter:blur(12px);box-shadow:0 10px 30px #21190f1f}
@@ -697,10 +697,10 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 /* ---- Stickers: one die-cut edge baked in, a soft ink shadow, a playful tilt ---- */
 .ticker-track img,.sticker-heading img,.reflection-sticker,.footer-mark img,.pass-art{filter:drop-shadow(0 4px 6px #21190f30)}
 .landing .ticker{padding-block:6px}
-.landing .ticker-track img{width:clamp(52px,6vw,64px);height:clamp(52px,6vw,64px);rotate:-9deg;transition:rotate .35s cubic-bezier(.2,1.6,.4,1),scale .35s cubic-bezier(.2,1.6,.4,1)}
+.landing .ticker-track img{width:clamp(52px,6vw,64px);height:clamp(52px,6vw,64px);rotate:-9deg;transition:rotate .35s ease-out,scale .35s ease-out}
 .landing .ticker-track img:nth-of-type(even){rotate:7deg}
 .sticker-heading img{width:clamp(52px,7vw,76px)}
-@media(hover:hover){.sticker-heading img,.footer-mark img{transition:rotate .35s cubic-bezier(.2,1.6,.4,1),scale .35s cubic-bezier(.2,1.6,.4,1)}.sticker-heading:hover img{rotate:4deg;scale:1.08}.footer-mark:hover img{rotate:0deg;scale:1.06}}
+@media(hover:hover){.sticker-heading img,.footer-mark img{transition:rotate .35s ease-out,scale .35s ease-out}.sticker-heading:hover img{rotate:4deg;scale:1.08}.footer-mark:hover img{rotate:0deg;scale:1.06}}
 
 /* ---- Room cards: every photo the same frame, every card the same height ---- */
 .landing-cards{align-items:stretch}
@@ -926,3 +926,12 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
   .countdown-clock > span{min-width:0;flex:1}
 }
 @media(prefers-reduced-motion:reduce){.planner-day,.ghost-button{transition:none}.agenda-card,.agenda-empty{animation:none}}
+
+/* The ticker stands still: one line of three, centred, wrapping on small phones */
+.ticker{justify-content:center}
+.ticker-track,.landing .ticker-track{flex:1 1 auto;flex-wrap:wrap;justify-content:center;row-gap:4px;white-space:normal;animation:none}
+.ticker-track > *{margin-right:0}
+.ticker-track{column-gap:clamp(12px,2.4vw,26px)}
+.ticker-track span{white-space:nowrap}
+.ticker-item{display:inline-flex;align-items:center;gap:clamp(8px,1.6vw,16px)}
+@media(max-width:420px){.landing .ticker-track img{width:40px;height:40px}.landing .ticker-track{font-size:1.15rem}}

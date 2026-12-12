@@ -384,7 +384,7 @@ function renderLanding() {
     </section>
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">${[['Pray together', 'fellowship'], ['Open the Word', 'bible'], ['Grow in faith', 'faith']]
-        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.webp" alt="" width="52" height="52">').join('').repeat(4)}</div>
+        .map(([words, sticker]) => '<span class="ticker-item"><span>' + words + '</span><img src="art/' + sticker + '-sticker.webp" alt="" width="52" height="52"></span>').join('')}</div>
     </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
