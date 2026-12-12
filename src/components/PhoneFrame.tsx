@@ -5,7 +5,10 @@ type Props = {
   /** Read by screen readers in place of the miniature screen. */
   description: string
   caption?: string
+  /** Extra content after the caption text, such as a pause control. */
+  captionAfter?: ReactNode
   className?: string
+  frameClassName?: string
   ref?: Ref<HTMLElement>
 }
 
@@ -14,12 +17,14 @@ export function PhoneFrame({
   children,
   description,
   caption = 'Preview of a lesson screen. The app is still being built.',
+  captionAfter,
   className = '',
+  frameClassName = '',
   ref,
 }: Props) {
   return (
     <figure className={className} ref={ref}>
-      <div className="rounded-phone bg-ink p-2 shadow-lift">
+      <div className={`rounded-phone bg-ink p-2 shadow-lift ${frameClassName}`}>
         <div
           className="flex aspect-[9/18.5] flex-col rounded-[calc(var(--radius-phone)-0.5rem)] bg-surface"
           aria-hidden="true"
@@ -37,6 +42,7 @@ export function PhoneFrame({
       <figcaption className="mt-4 text-center text-sm text-ink-muted">
         <span className="sr-only">{description} </span>
         {caption}
+        {captionAfter}
       </figcaption>
     </figure>
   )

@@ -68,29 +68,6 @@
   }
 }
 
-/* Real buttons: a 1px lift on mouse hover, a press to 0.97 on tap or click. */
-@utility press {
-  transition: transform var(--duration-ui) var(--ease-out);
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      transform: translateY(-1px);
-    }
-  }
-  &:active {
-    transform: scale(0.97);
-    transition-duration: 120ms;
-  }
-}
-
-/* Reduced motion: each animation keeps its opacity fade and drops movement.
-   Components handle that themselves; this covers the shared pieces. */
-@media (prefers-reduced-motion: reduce) {
-  .press:hover,
-  .press:active {
-    transform: none;
-  }
-}
-
 /* Hover only on devices that truly hover: overrides Tailwind's hover: variant. */
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
@@ -100,13 +77,52 @@
   }
 }
 
-/* Hero entrance. Runs only when the inline script has added .js to <html>,
-   so without JavaScript everything is simply visible. CSS animations start at
-   first paint and run on the compositor, independent of React hydration. */
+/* ------------------------------------------------------------------------
+   Motion. Only transform and opacity animate. Every hidden starting state is
+   scoped to .js (added by the inline script in index.html), so the
+   prerendered page is complete and readable without JavaScript.
+   ------------------------------------------------------------------------ */
+
+/* Real buttons: lift 2px with a soft shadow on mouse hover, press to 0.97.
+   The shadow lives on ::after and only its opacity animates. */
+@utility press {
+  position: relative;
+  transition: transform var(--duration-ui) var(--ease-out);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--shadow-hover);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-ui) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-2px);
+    }
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+  &:active {
+    transform: scale(0.97);
+    transition-duration: 120ms;
+  }
+  &:active::after {
+    opacity: 0;
+  }
+}
+/* On purple a shadow reads as a smudge, so buttons there only lift. */
+.on-primary .press::after {
+  display: none;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(17px);
   }
 }
 @keyframes fade-in {
@@ -124,53 +140,51 @@
   }
 }
 
+/* Hero entrance: four items fade up 17px, 130ms apart. */
 .js .hero-rise {
-  animation: rise var(--duration-enter) var(--ease-out) both;
+  animation: rise var(--duration-rise) var(--ease-rise) both;
 }
 .js .hero-rise-2 {
-  animation-delay: 50ms;
+  animation-delay: calc(var(--stagger) * 1);
 }
 .js .hero-rise-3 {
-  animation-delay: 100ms;
+  animation-delay: calc(var(--stagger) * 2);
+}
+.js .hero-rise-4 {
+  animation-delay: calc(var(--stagger) * 3);
 }
 .js .sprout-draw path {
   stroke-dasharray: 1;
   animation: draw var(--duration-draw) var(--ease-out) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .js .hero-rise {
-    animation-name: fade-in;
-  }
-  .js .sprout-draw path {
-    stroke-dasharray: none;
-    animation-name: fade-in;
-  }
-}
-
-/* Smooth scroll for the in-page links (Join your class, See how a lesson works). */
+/* Smooth scroll for the in-page links. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
-/* Scroll reveals: exactly two on the page (the problem week and the growth
-   path), applied by useReveal only when the block starts below the fold, so
-   the prerendered page is always readable. Each block rises once, gently. */
-[data-reveal] {
+/* Scroll reveals (problem week, growth path). useReveal marks the group
+   pending only if it starts below the fold; its items then fade up in turn,
+   once, using --i for their place in the group. */
+/* Transitions only on the way in: hiding at load is instant and costs nothing. */
+[data-reveal='shown'] .reveal-item {
   transition:
-    opacity var(--duration-enter) var(--ease-out),
-    transform var(--duration-enter) var(--ease-out);
+    opacity var(--duration-rise) var(--ease-rise),
+    transform var(--duration-rise) var(--ease-rise);
+  transition-delay: calc(var(--i, 0) * var(--stagger-reveal));
 }
-[data-reveal='pending'] {
+[data-reveal='pending'] .reveal-item {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(16px);
 }
-/* Inside the growth path the teal line then grows down from the first Sunday. */
+/* The growth path's teal line grows down from the first Sunday alongside. */
 .reveal-grow {
   transform-origin: top;
-  transition: transform var(--duration-draw) var(--ease-out) 120ms;
+}
+[data-reveal='shown'] .reveal-grow {
+  transition: transform calc(var(--duration-rise) + var(--stagger-reveal) * 4) var(--ease-rise) 60ms;
 }
 [data-reveal='pending'] .reveal-grow {
   transform: scaleY(0);
@@ -184,8 +198,129 @@ details[open] .chevron {
   transform: rotate(180deg);
 }
 
+/* The hero phone: a very slight tilt that straightens under the mouse. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .phone-tilt {
+    transform: rotate(1.5deg);
+    transition: transform 280ms var(--ease-rise);
+  }
+  .demo:hover .phone-tilt {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   Hero lesson demo: one 9s timeline shared by every moving part, so they
+   stay in sync and pause together. Without JS or with reduced motion none
+   of this applies and the static markup is the final, readable state.
+     0 to 14%   lesson text settles in
+     10 to 52%  audio bar fills
+     52 to 60%  reflection question appears with an answer
+     64 to 69%  the check lands
+     58 to 66%  week bar grows a little
+     72 to 82%  the sprout grows one more leaf
+     90 to 98%  everything fades softly back, then it repeats
+   ------------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .js .demo .demo-part {
+    animation-duration: var(--demo-loop);
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+    animation-delay: 1.1s; /* after the hero entrance */
+    animation-fill-mode: both;
+  }
+  .js .demo .demo-text {
+    animation-name: demo-text;
+  }
+  .js .demo .demo-audio {
+    animation-name: demo-audio;
+  }
+  .js .demo .demo-week {
+    animation-name: demo-week;
+  }
+  .js .demo .demo-question {
+    animation-name: demo-question;
+  }
+  .js .demo .demo-check {
+    animation-name: demo-check;
+  }
+  .js .demo .demo-leaf {
+    animation-name: demo-leaf;
+  }
+  .js .demo.is-paused .demo-part,
+  .js .demo.is-offscreen .demo-part {
+    animation-play-state: paused;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .js .demo:hover .demo-part {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes demo-text {
+  0% { opacity: 0; transform: translateY(6px); animation-timing-function: var(--ease-rise); }
+  4% { opacity: 0; transform: translateY(6px); animation-timing-function: var(--ease-rise); }
+  14% { opacity: 1; transform: none; }
+  90% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; transform: none; }
+}
+@keyframes demo-audio {
+  0%, 10% { transform: scaleX(0); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  52% { transform: scaleX(1); opacity: 1; }
+  90% { transform: scaleX(1); opacity: 1; }
+  97% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+@keyframes demo-week {
+  0%, 58% { transform: scaleX(0.22); animation-timing-function: var(--ease-rise); }
+  66% { transform: scaleX(0.3); }
+  90% { transform: scaleX(0.3); animation-timing-function: var(--ease-rise); }
+  98%, 100% { transform: scaleX(0.22); }
+}
+@keyframes demo-question {
+  0%, 52% { opacity: 0; transform: translateY(8px); animation-timing-function: var(--ease-rise); }
+  60% { opacity: 1; transform: none; }
+  90% { opacity: 1; transform: none; }
+  97%, 100% { opacity: 0; transform: none; }
+}
+@keyframes demo-check {
+  0%, 64% { opacity: 0; transform: scale(0.5); animation-timing-function: var(--ease-rise); }
+  67% { opacity: 1; transform: scale(1.12); animation-timing-function: var(--ease-out); }
+  69% { opacity: 1; transform: scale(1); }
+  90% { opacity: 1; transform: scale(1); }
+  97%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes demo-leaf {
+  0%, 72% { opacity: 0; transform: scale(0); animation-timing-function: var(--ease-rise); }
+  82% { opacity: 1; transform: scale(1); }
+  90% { opacity: 1; transform: scale(1); }
+  97% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0); }
+}
+
+/* The pause control only makes sense when the loop runs. */
+.demo-toggle {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .demo-toggle {
+    display: inline-flex;
+  }
+}
+
+/* Reduced motion: opacity only, nothing moves, no loop. */
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal='pending'],
+  .js .hero-rise {
+    animation-name: fade-in;
+  }
+  .js .sprout-draw path {
+    stroke-dasharray: none;
+    animation-name: fade-in;
+  }
+  .press:hover,
+  .press:active,
+  [data-reveal='pending'] .reveal-item,
   [data-reveal='pending'] .reveal-grow {
     transform: none;
   }

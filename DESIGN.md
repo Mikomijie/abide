@@ -121,25 +121,29 @@ The sprout is one continuous stroke (`design/sprout.svg`): a ground swoosh rises
 
 ## Motion
 
-Restrained. All content is readable without JavaScript. Animation only enhances what is already visible.
+Crafted but light. All content is readable without JavaScript: every hidden starting state is scoped to the `js` class that the inline script in `index.html` adds. Only `transform` and `opacity` animate. Never `transition: all`.
 
-| Token | Value |
-|---|---|
-| `--ease-out` | cubic-bezier(0.22, 1, 0.36, 1) |
-| `--duration-ui` | 200ms (range 150 to 250, never above 300) |
-| `--duration-enter` | 480ms |
-| `--duration-draw` | 900ms |
+| Token | Value | Use |
+|---|---|---|
+| `--ease-rise` | cubic-bezier(0.2, 0.7, 0.2, 1) | Entrances and reveals |
+| `--duration-rise` | 650ms | Entrances and reveals |
+| `--stagger` | 130ms | Between hero entrance items |
+| `--stagger-reveal` | 90ms | Between items in a scroll reveal group |
+| `--ease-out` | cubic-bezier(0.22, 1, 0.36, 1) | UI interactions |
+| `--duration-ui` | 200ms | UI interactions (150 to 250, never above 300) |
+| `--duration-draw` | 900ms | Sprout logo draw |
+| `--demo-loop` | 9s | The hero phone's lesson demo |
+| `--shadow-hover` | cream tinted | The soft shadow under a hovered button |
 
-- The sprout logo in the header draws itself once on load in under 1s, then stays still. The header sits on top of the hero, so this is the hero’s opening moment.
-- Hero headline, subline and button rise 8 to 12px with opacity, staggered 30 to 80ms, total under 600ms.
-- Exactly two scroll reveals: the problem section’s week (as one block, never day by day) and the how it works growth path (the block rises, then the teal line grows down). Triggered about 100px into view, once only, and only if the block starts below the fold.
-- Real buttons (`press` utility): lift 1px on mouse hover, press to `scale(0.97)`. Nothing in the phone previews responds.
-- Animate only `transform` and `opacity`. Never `transition: all`.
-- Hover effects only inside `@media (hover: hover) and (pointer: fine)`.
-- No parallax on mobile.
-- `prefers-reduced-motion: reduce`: drop all movement, keep opacity fades only.
-- Use CSS transitions plus IntersectionObserver. Import `motion/react` only if truly needed.
-- Initial hidden states are applied only when a `js` class is on `<html>`, so content is never hidden without JavaScript.
+- **Sprout logo:** the header mark draws itself once on load in under 1s, then stays still.
+- **Hero entrance:** headline, subline, actions and phone fade up 17px, 130ms apart.
+- **Scroll reveals:** two groups, the problem week and the how it works growth path. Each starts hidden only if it is below the fold, fires once at about 12% visibility with a 40px negative bottom margin, and its items fade up 16px in turn, 90ms apart. The growth path’s teal line grows down alongside. Hiding is instant; only the reveal transitions.
+- **Hero lesson demo:** one 9s CSS timeline shared by every moving part, looping after the entrance: the lesson text settles in, the audio bar fills, the week bar grows a little, the reflection question appears with an answer and a Done check lands, the sprout grows one more leaf, then it all fades softly back. The static markup is the final frame. It pauses on mouse hover, with the Pause preview button (touch and keyboard), and whenever the phone is off screen.
+- **Phone tilt:** the hero phone rests at 1.5° on mouse devices and straightens on hover. Straight on touch.
+- **Buttons (`press`):** lift 2px with `--shadow-hover` on mouse hover (lift only on purple), press to `scale(0.97)`. The shadow sits on `::after` so only its opacity animates. There are no cards on the landing page, so nothing else lifts.
+- **Hover** effects only inside `@media (hover: hover) and (pointer: fine)`.
+- **No** parallax, counting numbers, typing text, or other looping motion beyond the one demo.
+- **Reduced motion:** opacity fades only, no movement, no demo loop (the final frame shows), no tilt, no pause button.
 
 ## Copy voice
 
@@ -153,7 +157,7 @@ Plain, warm, specific, faith oriented and mature.
 
 ## Banned patterns (AI website tells)
 
-White default background. Inter. Purple gradients. Terracotta accent. An italic or coloured single accent word in a headline. A pill badge above the headline. All caps letterspaced eyebrow labels. Numbered 01 02 03 step markers. Three identical icon cards. Glassmorphism or glowing blobs. Emoji. Lucide or default icon sets. Count-up numbers. Typing headlines. Cards that fade in one by one. Testimonials until real ones exist.
+White default background. Inter. Purple gradients. Terracotta accent. An italic or coloured single accent word in a headline. A pill badge above the headline. All caps letterspaced eyebrow labels. Numbered 01 02 03 step markers. Three identical icon cards. Glassmorphism or glowing blobs. Emoji. Lucide or default icon sets. Count-up numbers. Typing headlines. Cards that fade in one by one (the staggered reveal items are rows of text, not cards). Testimonials until real ones exist.
 
 ## Landing page structure
 

@@ -1,5 +1,5 @@
 import { container } from './layout'
-import { useReveal } from './useReveal'
+import { revealIndex, useReveal } from './useReveal'
 
 const week = [
   ['Monday', 'The lesson is still fresh. Your notes are in your bag.'],
@@ -33,8 +33,8 @@ export function Problem() {
 
         <div ref={weekRef}>
           <dl className="border-b border-on-primary/20">
-            {week.map(([day, line]) => (
-              <div key={day} className="grid gap-1 border-t border-on-primary/20 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
+            {week.map(([day, line], i) => (
+              <div key={day} style={revealIndex(i)} className="reveal-item grid gap-1 border-t border-on-primary/20 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">
                 <dt className="font-heading text-lg text-on-primary [font-variation-settings:'SOFT'_100,'WONK'_0]">
                   {day}
                 </dt>
@@ -42,11 +42,11 @@ export function Problem() {
               </div>
             ))}
           </dl>
-          <p className="mt-8 text-lg text-on-primary">
+          <p style={revealIndex(4)} className="reveal-item mt-8 text-lg text-on-primary">
             Abide keeps the lesson within reach on each of those days, so what was planted on
             Sunday has room to grow.
           </p>
-          <figure className="mt-10 border-l-2 border-on-primary/30 pl-5 lg:hidden">
+          <figure style={revealIndex(5)} className="reveal-item mt-10 border-l-2 border-on-primary/30 pl-5 lg:hidden">
             <blockquote className="font-heading text-xl text-on-primary [font-variation-settings:'SOFT'_100,'WONK'_0]">
               “Let the word of Christ dwell in you richly.”
             </blockquote>

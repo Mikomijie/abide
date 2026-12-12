@@ -28,7 +28,7 @@ export function Hero() {
         </div>
       </div>
 
-      <LessonPreview className="mx-auto w-full max-w-[18.5rem] lg:mr-0 lg:max-w-[20rem]" />
+      <LessonPreview className="hero-rise hero-rise-4 mx-auto w-full max-w-[18.5rem] lg:mr-0 lg:max-w-[20rem]" />
     </section>
   )
 }
