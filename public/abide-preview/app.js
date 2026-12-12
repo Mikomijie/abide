@@ -319,10 +319,6 @@ function renderLanding() {
       </div>
     </section>
     ${landingFollowUp()}
-    <section class="landing-close" aria-labelledby="landing-close-title">
-      <div><h2 id="landing-close-title">Come as you are.</h2><a class="primary" href="#join">${icon('door-open')} Join</a></div>
-      <img src="art/church-sticker.png" alt="Church building sticker with a blue steeple and tropical leaves" width="600" height="600" loading="lazy">
-    </section>
     <footer class="landing-footer">
       <div class="footer-top">
         <blockquote class="footer-verse"><p>“Abide in me, and I in you.”</p><cite>John 15:4</cite></blockquote>

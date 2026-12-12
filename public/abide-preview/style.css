@@ -124,12 +124,8 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .landing-section-head a{font-weight:800;text-decoration:underline;text-underline-offset:4px}
 .landing h2{font-size:clamp(1.9rem,4.6vw,3.25rem);letter-spacing:-.07em;line-height:1}
 .landing-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.landing-close{isolation:isolate;position:relative;background:#d2beff;border:1px solid #252219;border-radius:25px;display:flex;justify-content:space-between;align-items:center;min-height:170px;padding:28px clamp(21px,5vw,54px);overflow:hidden}
-.landing-close h2{margin-bottom:16px}
-.landing-close img{display:block;width:clamp(100px,28vw,290px);height:auto;margin:-33px -10px -35px 8px;rotate:-6deg;filter:drop-shadow(0 7px 0 #35254f34);transition:rotate .25s,scale .25s}
-@media(hover:hover){.landing-cards a:hover{transform:translateY(-5px)}.landing-close:hover img{rotate:1deg;scale:1.04}}
+@media(hover:hover){.landing-cards a:hover{transform:translateY(-5px)}}
 @media(max-width:720px){.landing-hero{grid-template-columns:1fr}.landing-visual{min-height:0;aspect-ratio:1.58;border-left:0;border-top:1px solid #252219}.landing-cards{grid-template-columns:1fr}.landing-section-head{align-items:flex-start}.landing-section-head a{max-width:130px;text-align:right;font-size:.9rem}}
-@media(prefers-reduced-motion:reduce){.landing-close:hover img{rotate:-6deg;scale:1}}
 .leaf-sticker{position:absolute;right:0;bottom:-9px;width:clamp(70px,10vw,135px);height:auto;rotate:12deg;filter:drop-shadow(0 4px 0 #241d2855)}
 
 .class-island{display:flex;align-items:center;justify-content:space-between;gap:3px;width:max-content;max-width:calc(100% - 20px);padding:3px;background:#232018;color:#fff8e8;border:1px solid #4d4635;border-radius:999px;box-shadow:0 14px 35px #21190f4d}
@@ -479,7 +475,6 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .landing .landing-follow-up{--band:#3f2d66}
 .landing .demo-heading a,.landing .demo-heading .eyebrow,.follow-up-intro p{color:inherit}
 .follow-up-card{color:#211e17}
-.landing .landing-rooms,.landing .landing-close{margin-block:44px}
 .ticker{display:flex;overflow:hidden;width:104vw;margin:34px 0 0 calc(50% - 52vw);padding:8px 0;background:#e4f180;color:#211e17;border-block:2px solid #232018;box-shadow:0 7px 0 #232018;rotate:-1.6deg}
 .landing .ticker + section{margin-top:38px}
 .ticker-track{flex:none;display:flex;align-items:center;white-space:nowrap;font:italic clamp(1.6rem,4vw,2.3rem) "Instrument Serif",Georgia,serif;animation:ticker 40s linear infinite}
@@ -575,3 +570,10 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .landing-cards p{margin:0;font-size:.95rem;line-height:1.4}
 .room-go{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#fff8e8;color:var(--card)}
 .landing-cards{margin-bottom:7px}
+
+.landing .landing-rooms{margin-block:44px}
+.landing .landing-follow-up + .landing-footer{margin-top:0;border-top:1px solid #fff8e833}
+.landing .footer-top{grid-template-columns:repeat(2,max-content);justify-content:center;column-gap:clamp(48px,12vw,140px)}
+.footer-verse{grid-column:1/-1;text-align:center;margin-bottom:12px}
+.footer-verse p{max-width:12ch;margin-inline:auto}
+.landing .landing-footer nav{justify-items:center;text-align:center}
