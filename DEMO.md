@@ -23,21 +23,19 @@ update public.profiles set phone = '+234XXXXXXXXXX' where full_name = 'Tolu Ogun
 
 ## The clips
 
-<!-- Status: update this when a screen is finished. -->
-
-| Clip | What happens | Uses | Screen |
-| --- | --- | --- | --- |
-| 1 | Leader adds the grace text | Saved | Ready |
-| 2 | Leader uploads a PDF, the lesson is built | Live, 1 request | Ready |
-| 3 | Leader reviews and publishes | Saved | Ready |
-| 4 | Student joins with the code | Saved | Ready |
-| 5 | Student reads and listens | Saved | Not built yet |
-| 6 | Language switch | Saved | Not built yet |
-| 7 | A question with a cited answer | Saved | Route ready, screen not built yet |
-| 8 | A question outside the lessons | Saved | Route ready, screen not built yet |
-| 9 | Quiz and leaf | Saved | Not built yet |
-| 10 | Memory cards and verse card | Saved | Not built yet |
-| 11 | Leader check in and warm nudge | Saved | Not built yet |
+| Clip | What happens | Uses |
+| --- | --- | --- |
+| 1 | Leader adds the grace text | Saved |
+| 2 | Leader uploads a PDF, the lesson is built | Live, 1 request |
+| 3 | Leader reviews and publishes | Saved |
+| 4 | Student joins with the code | Saved |
+| 5 | Student reads and listens | Saved |
+| 6 | Language switch | Saved |
+| 7 | A question with a cited answer | Saved |
+| 8 | A question outside the lessons | Saved |
+| 9 | Quiz and leaf | Saved |
+| 10 | Memory cards and verse card | Saved |
+| 11 | Leader check in and warm nudge | Saved |
 
 ### 1. Leader adds the grace text
 
@@ -61,52 +59,54 @@ update public.profiles set phone = '+234XXXXXXXXXX' where full_name = 'Tolu Ogun
 
 ### 4. Student joins with the class code
 
-- **Click:** log in as your student, type the join code, Join.
+- **Click:** log in as your student, type the join code, tap Join class.
 - **Say:** "A student needs only a code from their leader."
-- **Shows:** "You joined Foundations."
+- **Shows:** "You joined Foundations." and an Open the class button.
 
 ### 5. Student reads and listens
 
-- **Click:** open Remaining in the vine, go through the five parts, tap Listen.
+- **Click:** Open the class, then Start: Remaining in the vine. Tap Listen. Then tap Next four times, through Example, Picture, Try it and Live it. In Try it, write one line and tap Save my answer. Clip 9 needs this.
 - **Say:** "Five small parts, made for a busy week and a small phone."
-- **Shows:** plain words, example, picture, try it, live it.
+- **Shows:** the plant with three empty leaves, then plain words, the freezer story, the vine, a private box, and one small step for tomorrow.
 
 ### 6. Language switch
 
-- **Click:** Pidgin, then Yoruba, then English.
+- **Click:** Pidgin, then Yoruba, then English, above the lesson.
 - **Say:** "The same lesson, in the language you think in."
-- **Shows:** the same part in each language. Yoruba is read aloud only on phones with a Yoruba voice.
+- **Shows:** the same part in each language. Yoruba is read aloud only on phones with a Yoruba voice. Without one, Abide says so kindly.
 
 ### 7. A question with a cited answer
 
-- **Type exactly:** What does it mean to remain in Jesus?
+- **Type exactly:** What does it mean to remain in Jesus? Then tap Ask.
 - **Say:** "Every answer comes from the class's own lessons, and says which one."
-- **Shows:** the answer, with the lesson Remaining in the vine named under it.
+- **Shows:** the answer, and From the lesson, Remaining in the vine.
 
 ### 8. A question outside the lessons
 
-- **Type exactly:** Should I leave my job and move to Abuja?
+- **Type exactly:** Should I leave my job and move to Abuja? Then tap Ask, then Send this to my facilitator.
 - **Say:** "When the lessons do not cover it, Abide does not guess."
-- **Shows:** a kind line that ends "Ask your facilitator.", and Send this to my facilitator.
+- **Shows:** a kind line, "Ask your facilitator.", then "Sent."
 
 ### 9. Quiz and leaf
 
-- **Click:** Quiz. Choose one wrong answer on purpose, then finish.
-- **Say:** "No shame and no scores to compete over, only growth."
-- **Shows:** kind feedback that points back to the lesson, then a new leaf.
+- **Click:** on Live it, tap Take the quiz. Choose one wrong answer on purpose, then the right ones. Tap Finish.
+- **Say:** "No shame and no ranking, only growth."
+- **Shows:** "Not quite, and that is how we learn.", then "You grew a new leaf", and one thing to remember.
+- If it says one thing is left for your leaf, the Try it answer from clip 5 was not saved.
 
 ### 10. Memory cards and verse card
 
-- **Click:** Today's review, turn two cards, then share a verse card.
+- **Click:** still on the same screen, tap Share the card. Then Back to class, Start review, Show the answer, I remembered.
 - **Say:** "A few minutes a day keeps the word close."
-- **Shows:** John 15:4 on a card, then the picture ready to share.
+- **Shows:** John 15:1 on a midnight card, the phone's own share menu, then a memory card that turns.
 
 ### 11. Leader check in and warm nudge
 
-- **Click:** log in as Pastor Femi, open Foundations, the check in list. Open Zainab first, then send Tolu a warm nudge.
+- **Click:** log in as Pastor Femi and open Foundations. Show Zainab at the top. Scroll to Tolu and tap Send a warm nudge, then Open WhatsApp.
 - **Say:** "And this is the heart of it. No one drifts away unseen."
-- **Shows:** Zainab first, then Emeka and Bayo drifting, Tolu and Ngozi quiet, and Amina, Chidi and Seyi on track, each with a reason.
-- Take care with Zainab's words on screen. Keep the shot on "needs a personal check in", not on the message itself.
+- **Shows:** Zainab first, then Emeka and Bayo drifting, Tolu and Ngozi quiet, and Amina, Chidi, Seyi and your own student on track, each with a reason. Tolu's message is already in Yoruba. You tap send yourself.
+- To finish the story, tap Mark as checked in, then I have checked in. Tolu moves to On track.
+- Take care with Zainab's words. Stay on the check in list, and do not open Read what they wrote on screen.
 
 ## The ten tricky questions
 
@@ -129,11 +129,19 @@ Run `npm run test:questions` to check all ten. These exact questions are answere
 
 None of this has been checked by a native speaker yet. Please confirm it before you record.
 
+### Short lines
+
+| Where | Pidgin | Yoruba |
+| --- | --- | --- |
+| Landing page, lesson line | Jesus talk say, make una dey with me, and I go dey with una. | Jésù sọ pé, ẹ máa gbé inú mi, èmi yóò sì máa gbé inú yín. |
+| Landing page, message to Tolu | Good evening Tolu. We don miss you. How you dey? I just wan check on you. | Ẹ káalẹ́ Tolu. Àárò yín ń sọ wá. Ṣé dáadáa ni ẹ wà? Mo kàn fẹ́ béèrè àlàáfíà yín ni. |
+| App, warm nudge | Hello Tolu. We don miss you. How you dey? I just wan check on you. | Ẹ ǹlẹ́ o Tolu. Àárò yín ń sọ wá. Ṣé dáadáa ni ẹ wà? Mo kàn fẹ́ béèrè àlàáfíà yín ni. |
+
+Do not add a new Yoruba translation live in the recording. The free models sometimes write Yoruba that looks right and means nothing. The saved Yoruba below was written by hand, not by those models, and it still needs a speaker.
+
 <!-- languages:start -->
 
 ### Pidgin
-
-The landing page also has a Pidgin lesson line and a Pidgin message to Tolu, in `src/components/Demos.tsx`.
 
 **Remaining in the vine, Plain words**
 
@@ -232,8 +240,6 @@ The landing page also has a Pidgin lesson line and a Pidgin message to Tolu, in 
 > Choose one quiet place for house and one time, like six o’clock for morning. Meet your Papa God there for five minutes every day this week. Start with three thank You, then one request.
 
 ### Yoruba
-
-The landing page also has a Yoruba lesson line and a Yoruba message to Tolu, in `src/components/Demos.tsx`.
 
 **Remaining in the vine, Plain words**
 

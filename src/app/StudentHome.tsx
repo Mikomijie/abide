@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { BookSproutIcon, SproutIcon } from '../components/Icons'
+import { useState, type FormEvent } from 'react'
+import { ArrowIcon, BookSproutIcon, SproutIcon } from '../components/Icons'
 import { db } from '../lib/supabase'
 import { card, IconTile } from './cards'
 import type { Membership, Profile } from './types'
 import { firstName, formatDate } from './format'
-import { Field, FormAlert, Loading, PrimaryButton, SecondaryButton, SuccessNote } from './ui'
+import { navigate } from './navigation'
+import { PhoneNumber } from './PhoneNumber'
+import { AppLink } from './router'
+import { Field, LoadError, Loading, PrimaryButton, SecondaryButton, SuccessNote } from './ui'
+import { useLoad } from './useLoad'
 
 function joinMessage(error: { code?: string; message?: string }) {
   if (error.code === 'P0002') return 'No class has that code. Check it with your class leader and try again.'
@@ -13,45 +17,36 @@ function joinMessage(error: { code?: string; message?: string }) {
 }
 
 export function StudentHome({ profile }: { profile: Profile }) {
-  const [classes, setClasses] = useState<Membership[] | null>(null)
-  const [loadError, setLoadError] = useState('')
-  const [reload, setReload] = useState(0)
-
-  useEffect(() => {
-    let live = true
-    db()
-      .from('class_members')
-      .select('joined_at, classes(id, name, code)')
-      .order('joined_at', { ascending: false })
-      .then(({ data, error }) => {
-        if (!live) return
-        if (error) setLoadError('We could not load your classes. Check your connection and try again.')
-        else {
-          setLoadError('')
+  const { data: classes, failed, reload, setData } = useLoad<Membership[]>(
+    'classes',
+    () =>
+      db()
+        .from('class_members')
+        .select('joined_at, classes(id, name, code)')
+        .eq('student_id', profile.id)
+        .order('joined_at', { ascending: false })
+        .then(({ data, error }) => {
           type Raw = { joined_at: string; classes: Membership['class'] | Membership['class'][] | null }
-          setClasses(
-            ((data ?? []) as Raw[]).flatMap((r) => {
-              const c = Array.isArray(r.classes) ? r.classes[0] : r.classes
-              return c ? [{ joined_at: r.joined_at, class: c }] : []
-            }),
-          )
-        }
-      })
-    return () => {
-      live = false
-    }
-  }, [reload])
+          const rows = ((data ?? []) as Raw[]).flatMap((r) => {
+            const c = Array.isArray(r.classes) ? r.classes[0] : r.classes
+            return c ? [{ joined_at: r.joined_at, class: c }] : []
+          })
+          return { data: rows, error }
+        }),
+    { keep: true },
+  )
+  // Joining keeps the form where it is, so its message stays in view.
+  const [joinedNow, setJoinedNow] = useState(false)
+  const joined = (m: Membership) => {
+    setJoinedNow(true)
+    setData((list) => [m, ...list.filter((x) => x.class.id !== m.class.id)])
+  }
+  const joinFirst = joinedNow || !classes?.length
 
   return (
     <>
     <h1 className="text-3xl">Welcome, {firstName(profile.full_name)}</h1>
     <div className="mt-6 grid items-start gap-5 lg:mt-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6">
-      <section aria-labelledby="join-title" className={card}>
-        <JoinClass
-          onJoined={(m) => setClasses((list) => [m, ...(list ?? []).filter((x) => x.class.id !== m.class.id)])}
-        />
-      </section>
-
       <section aria-labelledby="classes-title" className={card}>
         <div className="flex items-center gap-3">
           <IconTile Icon={BookSproutIcon} small />
@@ -59,27 +54,32 @@ export function StudentHome({ profile }: { profile: Profile }) {
             Your classes
           </h2>
         </div>
-        {loadError ? (
-          <div className="mt-4 space-y-4">
-            <FormAlert>{loadError}</FormAlert>
-            <SecondaryButton onClick={() => setReload((n) => n + 1)}>Try again</SecondaryButton>
-          </div>
-        ) : !classes ? (
-          <Loading label="Loading your classes…" />
+        {!classes ? (
+          failed ? <LoadError what="your classes" retry={reload} /> : <Loading label="Loading your classes…" />
         ) : classes.length === 0 ? (
           <p className="mt-5 text-ink-muted">You have not joined a class yet. Enter the code from your class leader to begin.</p>
         ) : (
           <ul className="mt-5 -mb-4 border-t border-border">
             {classes.map(({ class: c, joined_at }) => (
-              <li key={c.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-border py-4 last:border-b-0">
-                <span className="min-w-0 font-semibold text-ink [overflow-wrap:anywhere]">{c.name}</span>
-                <span className="text-sm text-ink-muted tabular-nums">Joined {formatDate(joined_at)}</span>
+              <li key={c.id} className="border-b border-border last:border-b-0">
+                <AppLink href={`/app/class/${c.id}`} className="group flex min-h-16 items-center gap-3 py-3 text-ink no-underline">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold [overflow-wrap:anywhere] group-hover:underline">{c.name}</span>
+                    <span className="text-sm text-ink-muted tabular-nums">Joined {formatDate(joined_at)}</span>
+                  </span>
+                  <ArrowIcon size={20} className="shrink-0 text-primary" />
+                </AppLink>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      <section aria-labelledby="join-title" className={`${card} ${joinFirst ? 'max-lg:order-first' : ''}`}>
+        <JoinClass onJoined={joined} />
+      </section>
     </div>
+    <PhoneNumber profile={profile} />
     </>
   )
 }
@@ -88,7 +88,7 @@ function JoinClass({ onJoined }: { onJoined: (m: Membership) => void }) {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [joined, setJoined] = useState('')
+  const [joined, setJoined] = useState<Membership['class'] | null>(null)
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -96,18 +96,18 @@ function JoinClass({ onJoined }: { onJoined: (m: Membership) => void }) {
     const clean = code.replace(/[^a-z0-9]/gi, '')
     if (clean.length !== 6) {
       setError('Class codes have 6 letters and numbers, like ABZ-4KD.')
-      setJoined('')
+      setJoined(null)
       return
     }
     setBusy(true)
     setError('')
-    setJoined('')
+    setJoined(null)
     const { data, error } = await db().rpc('join_class', { p_code: clean })
     setBusy(false)
     const row = (Array.isArray(data) ? data[0] : data) as Membership['class'] | undefined
     if (error || !row) setError(joinMessage(error ?? {}))
     else {
-      setJoined(`You joined ${row.name}.`)
+      setJoined(row)
       setCode('')
       onJoined({ joined_at: new Date().toISOString(), class: row })
     }
@@ -139,7 +139,12 @@ function JoinClass({ onJoined }: { onJoined: (m: Membership) => void }) {
         <PrimaryButton type="submit" busy={busy} busyLabel="Joining…" className="w-full">
           Join class
         </PrimaryButton>
-        <div aria-live="polite" className="empty:hidden">{joined && <SuccessNote>{joined}</SuccessNote>}</div>
+        <div aria-live="polite" className="empty:hidden">{joined && <SuccessNote>You joined {joined.name}.</SuccessNote>}</div>
+        {joined && (
+          <SecondaryButton onClick={() => navigate(`/app/class/${joined.id}`)} className="w-full">
+            Open the class
+          </SecondaryButton>
+        )}
       </form>
     </>
   )

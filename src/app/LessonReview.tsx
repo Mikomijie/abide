@@ -4,15 +4,15 @@ import { db } from '../lib/supabase'
 import { callApi, errorWords } from './api'
 import { card, IconTile, textLink } from './cards'
 import { AppLink } from './router'
-import type { Flashcard, Layers, Lesson, QuizQuestion, Translation } from './types'
+import type { Flashcard, LayerKey, Lesson, QuizQuestion, Translation } from './types'
 import { Field, FormAlert, LoadError, Loading, PrimaryButton, SecondaryButton, SuccessNote, TextArea, TextButton } from './ui'
 import { useLoad } from './useLoad'
 
 type Draft = { lesson: Lesson; quiz: QuizQuestion[]; cards: Flashcard[] }
 type Language = 'pidgin' | 'yoruba'
-type Busy = null | 'save' | 'publish' | 'unpublish' | Language | keyof Layers
+type Busy = null | 'save' | 'publish' | 'unpublish' | Language | LayerKey
 
-const parts: { key: keyof Layers; label: string; hint: string }[] = [
+const parts: { key: LayerKey; label: string; hint: string }[] = [
   { key: 'plain', label: 'In plain words', hint: 'The main idea, the way you would say it to a friend.' },
   { key: 'example', label: 'Example', hint: 'One everyday picture of the same idea.' },
   { key: 'picture_prompt', label: 'Picture', hint: 'A few words for what to draw, like vine, branch, fruit.' },
@@ -66,7 +66,7 @@ function Editor({ start }: { start: Draft }) {
     setDraft(update)
   }
   const edit = (part: Partial<Lesson>) => change((d) => ({ ...d, lesson: { ...d.lesson, ...part } }))
-  const editLayer = (key: keyof Layers, value: string) =>
+  const editLayer = (key: LayerKey, value: string) =>
     change((d) => ({ ...d, lesson: { ...d.lesson, layers: { ...d.lesson.layers, [key]: value } } }))
   const editTranslation = (language: Language, key: keyof Translation, value: string) =>
     edit({ translations: { ...lesson.translations, [language]: { ...lesson.translations[language], [key]: value } } })
@@ -129,7 +129,7 @@ function Editor({ start }: { start: Draft }) {
     setBusy(null)
   }
 
-  async function rewrite(key: keyof Layers) {
+  async function rewrite(key: LayerKey) {
     if (busy) return
     setBusy(key)
     setMessage(null)

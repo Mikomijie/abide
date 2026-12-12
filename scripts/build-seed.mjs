@@ -249,7 +249,7 @@ const labels = { plain: 'Plain words', example: 'Example', try_it: 'Try it', liv
 const list = ['pidgin', 'yoruba'].map((language) => {
   const name = language === 'pidgin' ? 'Pidgin' : 'Yoruba'
   const parts = lessons.flatMap((l) => spoken.map((part) => `**${l.title}, ${labels[part]}**\n\n${l[language][part].replace(/^/gm, '> ').replace(/^> $/gm, '>')}`))
-  return `### ${name}\n\nThe landing page also has a ${name} lesson line and a ${name} message to Tolu, in \`src/components/Demos.tsx\`.\n\n${parts.join('\n\n')}`
+  return `### ${name}\n\n${parts.join('\n\n')}`
 })
 const demo = readFileSync('DEMO.md', 'utf8')
 const [before, rest] = demo.split('<!-- languages:start -->')

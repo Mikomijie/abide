@@ -172,7 +172,10 @@ Inter. Gradients, apart from the hero glow. An italic or coloured single accent 
 - **Role cards:** the only cards that respond to hover. On a mouse they lift 3px and the border turns gold (leader) or sky (student). Under reduced motion only the border changes.
 - **Status screens:** icon tile, short Fraunces heading, one line of copy, one primary button.
 - **Errors:** `error` color, always with the alert icon and plain words saying how to fix it. Never show a raw server message.
-- **Join code:** `text-display` Fraunces in gold on a midnight card.
+- **Plant:** one leaf for each finished lesson, the newest in gold, dashed outlines for the ones still to come. No scores, streaks or rankings.
+- **Lesson:** five parts as tabs, one gold button that moves to the next part. Language choice sits above the card, Listen beside each heading.
+- **Check in list:** sorted by who needs a person most. Every name has its status chip and the reason in plain words. The first person waiting gets the gold button.
+- **Join code:** `text-3xl` Fraunces in gold on a midnight card.
 
 ## Landing page structure
 

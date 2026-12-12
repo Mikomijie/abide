@@ -15,6 +15,10 @@ import { Loading, PrimaryButton, TextButton } from './ui'
 const FacilitatorHome = lazy(() => import('./FacilitatorHome').then((m) => ({ default: m.FacilitatorHome })))
 const ClassPage = lazy(() => import('./ClassPage').then((m) => ({ default: m.ClassPage })))
 const LessonReview = lazy(() => import('./LessonReview').then((m) => ({ default: m.LessonReview })))
+const ClassHome = lazy(() => import('./student/ClassHome').then((m) => ({ default: m.ClassHome })))
+const LessonView = lazy(() => import('./student/LessonView').then((m) => ({ default: m.LessonView })))
+const Quiz = lazy(() => import('./student/Quiz').then((m) => ({ default: m.Quiz })))
+const Review = lazy(() => import('./student/Review').then((m) => ({ default: m.Review })))
 const StudentHome = lazy(() => import('./StudentHome').then((m) => ({ default: m.StudentHome })))
 
 export function App() {
@@ -81,12 +85,18 @@ function Routes() {
 
 function screenFor(path: string, profile: Profile): ReactNode {
   if (profile.role === 'facilitator') {
-    const [, classId, tab = ''] = /^\/app\/class\/([\w-]+)(?:\/(teaching|lessons))?$/.exec(path) ?? []
+    const [, classId, tab = ''] = /^\/app\/class\/([\w-]+)(?:\/(teaching|lessons|questions))?$/.exec(path) ?? []
     if (classId) return <ClassPage key={classId} classId={classId} tab={tab as ClassTab} />
     const lessonId = /^\/app\/lesson\/([\w-]+)$/.exec(path)?.[1]
     if (lessonId) return <LessonReview key={lessonId} lessonId={lessonId} />
     if (path === '/app') return <FacilitatorHome profile={profile} />
-  } else if (path === '/app') return <StudentHome profile={profile} />
+  } else {
+    const [, classId, review] = /^\/app\/class\/([\w-]+)(\/review)?$/.exec(path) ?? []
+    if (classId) return review ? <Review key={classId} classId={classId} /> : <ClassHome key={classId} classId={classId} />
+    const [, lessonId, quiz] = /^\/app\/lesson\/([\w-]+)(\/quiz)?$/.exec(path) ?? []
+    if (lessonId) return quiz ? <Quiz key={lessonId} lessonId={lessonId} /> : <LessonView key={lessonId} lessonId={lessonId} profile={profile} />
+    if (path === '/app') return <StudentHome profile={profile} />
+  }
   return <Redirect to="/app" />
 }
 

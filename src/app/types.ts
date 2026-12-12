@@ -1,10 +1,10 @@
+import type { Language } from './language'
+
 export type Role = 'facilitator' | 'student'
 
-export type Profile = { id: string; role: Role; full_name: string }
+export type Profile = { id: string; role: Role; full_name: string; phone: string | null; language: Language }
 
 export type ClassRow = { id: string; name: string; code: string; created_at: string }
-
-export type RosterRow = { student_id: string; joined_at: string; full_name: string }
 
 export type Membership = { joined_at: string; class: Pick<ClassRow, 'id' | 'name' | 'code'> }
 
@@ -14,7 +14,13 @@ export type Material = { id: string; kind: MaterialKind; title: string; url: str
 
 export type LessonRow = { id: string; material_id: string | null; title: string; position: number; status: 'draft' | 'published' }
 
-export type Layers = Partial<Record<'plain' | 'example' | 'picture_prompt' | 'try_it' | 'live_it' | 'live_reflection', string>>
+/** The parts a leader can edit. */
+export type LayerKey = 'plain' | 'example' | 'picture_prompt' | 'try_it' | 'live_it' | 'live_reflection'
+
+export type Layers = Partial<Record<LayerKey | 'try_prompt' | 'remember', string>> & {
+  picture_keywords?: string[]
+  verse_texts?: Record<string, string>
+}
 
 export type Translation = Partial<Record<'plain' | 'example' | 'try_it' | 'live_it', string>>
 
@@ -30,4 +36,4 @@ export type QuizQuestion = { id: string; position: number; prompt: string; optio
 
 export type Flashcard = { id: string; position: number; front: string; back: string; kind: 'verse' | 'idea' }
 
-export type ClassTab = '' | 'teaching' | 'lessons'
+export type ClassTab = '' | 'teaching' | 'lessons' | 'questions'

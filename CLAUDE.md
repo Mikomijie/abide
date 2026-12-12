@@ -58,7 +58,9 @@ node scripts/screenshot.mjs http://localhost:4173/ <outDir> 360 414 768 1024 128
 
 - Separate Vite entry (`app/index.html`, `src/app/`), a client-side React app. Vercel rewrites `/app/*` to it; `vite.config.ts` does the same in dev and preview.
 - Server functions live in `api/` (Vercel format) with shared code in `server/`. `npm run dev` runs them too, through a small Vite plugin. They read `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `OPENROUTER_VISION_MODEL` from `.env.local`, act as the signed-in person, and every AI reply is checked against a schema.
-- Routes: `/app/login`, `/app/signup` (role picker), `/app/signup/leader`, `/app/signup/student`, `/app` (facilitator dashboard or student home by role), `/app/class/:id` with `/teaching` and `/lessons`, `/app/lesson/:id` (leader review).
+- Routes: `/app/login`, `/app/signup` (role picker), `/app/signup/leader`, `/app/signup/student`, `/app` (facilitator dashboard or student home by role), `/app/class/:id` and `/app/lesson/:id`. Leaders get the check in list with `/teaching`, `/lessons` and `/questions`, and the lesson review. Students (`src/app/student/`) get the class page with `/review`, and the lesson with `/quiz`.
+- Students can read and write without network: `useLoad(..., { keep: true })` keeps the last copy, `send()` in `src/app/saved.ts` queues writes, and `public/app-sw.js` keeps the app's files. Everything saved is cleared at sign out.
+- Private things stay private: leaders never see try it answers or unsent questions. The database enforces it.
 - Keep it light on data: select only needed columns, no realtime subscriptions or polling, refresh on demand.
 - `npm run check:app` builds the app against a fake Supabase, mocks its responses in the browser, and checks every screen at 360 to 1280.
 

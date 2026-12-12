@@ -2,6 +2,7 @@ import { db } from '../lib/supabase'
 import { ClassPanel } from './ClassPanel'
 import { textLink } from './cards'
 import { Lessons } from './Lessons'
+import { Questions } from './Questions'
 import { AppLink } from './router'
 import { Teaching } from './Teaching'
 import type { ClassRow, ClassTab } from './types'
@@ -12,6 +13,7 @@ const tabs: { tab: ClassTab; label: string }[] = [
   { tab: '', label: 'Class' },
   { tab: 'teaching', label: 'Teaching' },
   { tab: 'lessons', label: 'Lessons' },
+  { tab: 'questions', label: 'Questions' },
 ]
 
 export function ClassPage({ classId, tab }: { classId: string; tab: ClassTab }) {
@@ -29,20 +31,20 @@ export function ClassPage({ classId, tab }: { classId: string; tab: ClassTab }) 
       ) : (
         <>
           <h1 className="mt-1 text-2xl [overflow-wrap:anywhere]">{cls.name}</h1>
-          <nav aria-label="Class sections" className="mt-5 flex border-b border-border">
+          <nav aria-label="Class sections" className="mt-5 flex flex-wrap border-b border-border">
             {tabs.map((t) => (
               <AppLink
                 key={t.tab}
                 href={`/app/class/${classId}${t.tab && `/${t.tab}`}`}
                 aria-current={t.tab === tab ? 'page' : undefined}
-                className="-mb-px flex min-h-12 items-center border-b-2 border-transparent px-4 font-semibold text-ink-muted no-underline hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
+                className="-mb-px flex min-h-12 items-center border-b-2 border-transparent px-2 text-sm font-semibold sm:px-4 text-ink-muted no-underline hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
               >
                 {t.label}
               </AppLink>
             ))}
           </nav>
           <div className="mt-7">
-            {tab === 'teaching' ? <Teaching classId={classId} /> : tab === 'lessons' ? <Lessons classId={classId} /> : <ClassPanel cls={cls} />}
+            {tab === 'teaching' ? <Teaching classId={classId} /> : tab === 'lessons' ? <Lessons classId={classId} /> : tab === 'questions' ? <Questions classId={classId} /> : <ClassPanel cls={cls} />}
           </div>
         </>
       )}
