@@ -1,13 +1,12 @@
 (() => {
   let room;
   let pageIndex = 0;
-  let follow = true;
+  // 'live': member follows / facilitator presents. 'away': member browses / facilitator previews.
+  let tracking = 'live';
   let mediaUrls = [];
   let selection;
   let status = '';
-  let addedType = 'text';
-  let composing = false;
-  let previewing = false;
+  let composer = null; // null (closed) or the block type being added
   let removedBlock;
   const contentTypes = [
     ['text', 'font', 'Text'], ['verse', 'book-open', 'Bible verse'],
@@ -166,10 +165,11 @@
     clearMedia();
     const state = board();
     const editing = role() === 'facilitator';
-    pageIndex = (editing ? !previewing : follow) ? state.current : Math.min(pageIndex, state.pages.length - 1);
+    const live = tracking === 'live';
+    pageIndex = live ? state.current : Math.min(pageIndex, state.pages.length - 1);
     const page = state.pages[pageIndex];
     if (!page) return;
-    const isMedia = ['image', 'video'].includes(addedType);
+    const isMedia = ['image', 'video'].includes(composer);
     mount.innerHTML = `
       <div class="board-controls">
         <label>Board view
@@ -181,7 +181,7 @@
           <button type="button" class="board-button" data-board-page="1" aria-label="Next page" title="Next page"${pageIndex === state.pages.length - 1 ? ' disabled' : ''}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
         </div>
         ${editing ? '<button type="button" class="board-button" data-board-add-page>Add page</button>' :
-          '<button type="button" class="board-button" data-board-follow aria-pressed="' + follow + '">' + (follow ? 'Following facilitator' : 'Follow facilitator') + '</button>'}
+          '<button type="button" class="board-button" data-board-follow aria-pressed="' + live + '">' + (live ? 'Following facilitator' : 'Follow facilitator') + '</button>'}
       </div>
       <div class="board-page-rail" aria-label="Jump to a board page">
         ${state.pages.map((item, index) => `<button type="button" class="board-page-chip" data-board-jump="${index}" ${index === pageIndex ? 'aria-current="page"' : ''}>
@@ -189,12 +189,12 @@
         </button>`).join('')}
       </div>
       <div class="board-stage-head">
-        <p class="board-mode" data-previewing="${previewing && editing}">${editing ?
-          (previewing ? 'Preview · Members on page ' + (state.current + 1) : 'Presenting page ' + (state.current + 1)) :
-          (follow ? 'Following facilitator' : 'Browsing pages')}</p>
+        <p class="board-mode" data-previewing="${editing && !live}">${editing ?
+          (live ? 'Presenting page ' + (state.current + 1) : 'Preview · Members on page ' + (state.current + 1)) :
+          (live ? 'Following facilitator' : 'Browsing pages')}</p>
         ${editing ? `<div class="board-present-actions">
-          <button type="button" class="board-button" data-board-preview aria-pressed="${previewing}">${previewing ? 'Exit preview' : 'Preview pages'}</button>
-          ${previewing ? '<button type="button" class="primary board-present" data-board-present>Present page</button>' : ''}
+          <button type="button" class="board-button" data-board-preview aria-pressed="${!live}">${live ? 'Preview pages' : 'Exit preview'}</button>
+          ${live ? '' : '<button type="button" class="primary board-present" data-board-present>Present page</button>'}
         </div>` : ''}
       </div>
       <div class="board-page">
@@ -203,24 +203,24 @@
       </div>
       ${editing ? `<div class="board-add-types" role="group" aria-label="Board tools">
         ${contentTypes.map(([value, icon, label]) =>
-          '<button type="button" class="board-button" data-board-type="' + value + '" aria-expanded="' + (composing && addedType === value) +
-          '" aria-label="Add ' + label.toLowerCase() + '"' + (composing ? ' aria-controls="board-composer"' : '') +
+          '<button type="button" class="board-button" data-board-type="' + value + '" aria-expanded="' + (composer === value) +
+          '" aria-label="Add ' + label.toLowerCase() + '"' + (composer ? ' aria-controls="board-composer"' : '') +
           '><i class="fa-solid fa-' + icon + '" aria-hidden="true"></i> ' + label + '</button>').join('')}
         <button type="button" class="board-button board-highlight" data-board-highlight disabled aria-label="Highlight selection" title="Select text or a verse, then highlight it"><i class="fa-solid fa-highlighter" aria-hidden="true"></i> Highlight</button>
       </div>` : ''}
-      ${editing && composing ? `<form class="board-editor" id="board-composer" data-board-form>
-        <div class="board-block-head"><h3>Add ${contentTypes.find(([value]) => value === addedType)[2].toLowerCase()}</h3>
+      ${editing && composer ? `<form class="board-editor" id="board-composer" data-board-form>
+        <div class="board-block-head"><h3>Add ${contentTypes.find(([value]) => value === composer)[2].toLowerCase()}</h3>
           <button type="button" class="board-button" data-board-close-composer>Cancel</button>
         </div>
-        <input type="hidden" name="type" value="${addedType}">
-        <label>${addedType === 'verse' ? 'Scripture reference' : isMedia ? 'Caption or description' : 'Heading'}
-          <input name="title" maxlength="140"${addedType === 'verse' ? ' required' : ''}>
+        <input type="hidden" name="type" value="${composer}">
+        <label>${composer === 'verse' ? 'Scripture reference' : isMedia ? 'Caption or description' : 'Heading'}
+          <input name="title" maxlength="140"${composer === 'verse' ? ' required' : ''}>
         </label>
-        ${isMedia ? `<label>${addedType === 'image' ? 'Image' : 'Video'} file <input type="file" name="file" accept="${addedType}/*"></label>
-          <label>${addedType === 'video' ? 'Or a YouTube, Vimeo, or direct video link' : 'Or a direct image link'}
+        ${isMedia ? `<label>${composer === 'image' ? 'Image' : 'Video'} file <input type="file" name="file" accept="${composer}/*"></label>
+          <label>${composer === 'video' ? 'Or a YouTube, Vimeo, or direct video link' : 'Or a direct image link'}
             <input type="url" name="url" placeholder="https://" maxlength="2000"></label>` :
-          `<label>${addedType === 'verse' ? 'Verse text' : 'Text'} <textarea name="text" rows="4" maxlength="6000" required></textarea></label>`}
-        <button class="primary">Add ${addedType === 'verse' ? 'Bible verse' : addedType} to board</button>
+          `<label>${composer === 'verse' ? 'Verse text' : 'Text'} <textarea name="text" rows="4" maxlength="6000" required></textarea></label>`}
+        <button class="primary">Add ${composer === 'verse' ? 'Bible verse' : composer} to board</button>
       </form>` : ''}
       <div class="board-feedback"><p class="board-status" role="status">${escapeHtml(status)}</p>
       ${editing && removedBlock?.page === pageIndex ? '<button type="button" class="board-button" data-board-undo>Undo removal</button>' : ''}</div>`;
@@ -230,11 +230,10 @@
   function activate(event, id, verse) {
     if (room?.id !== id) {
       pageIndex = 0;
-      follow = true;
+      tracking = 'live';
       selection = undefined;
       status = '';
-      composing = false;
-      previewing = false;
+      composer = null;
       removedBlock = undefined;
     }
     room = { event, id, verse };
@@ -281,45 +280,45 @@
     const editing = role() === 'facilitator';
     const page = state.pages[pageIndex];
     if (editing && control.dataset.boardType) {
-      addedType = control.dataset.boardType;
-      composing = true;
+      composer = control.dataset.boardType;
       status = '';
       render();
       document.querySelector('#board-composer input:not([type="hidden"])')?.focus();
       return;
     } else if (editing && control.hasAttribute('data-board-close-composer')) {
-      composing = false;
+      const closed = composer;
+      composer = null;
       render();
-      document.querySelector('[data-board-type="' + addedType + '"]')?.focus({ preventScroll: true });
+      document.querySelector('[data-board-type="' + closed + '"]')?.focus({ preventScroll: true });
       return;
     } else if (control.dataset.boardPage !== undefined || control.dataset.boardJump !== undefined) {
       const next = control.dataset.boardJump === undefined ? pageIndex + Number(control.dataset.boardPage) : Number(control.dataset.boardJump);
       if (next === pageIndex || next < 0 || next >= state.pages.length) return;
-      composing = false;
-      if (editing && !previewing) {
+      composer = null;
+      if (!editing) tracking = 'away';
+      if (tracking === 'live') {
         state.current = next;
         save(state);
       } else {
         pageIndex = next;
-        if (!editing) follow = false;
       }
     } else if (editing && control.hasAttribute('data-board-preview')) {
-      previewing = !previewing;
-      composing = false;
+      tracking = tracking === 'live' ? 'away' : 'live';
+      composer = null;
       status = '';
-    } else if (editing && control.hasAttribute('data-board-present') && previewing) {
+    } else if (editing && control.hasAttribute('data-board-present') && tracking === 'away') {
       state.current = pageIndex;
       if (save(state)) {
-        previewing = false;
+        tracking = 'live';
         status = 'Presenting page ' + (pageIndex + 1) + '.';
       }
     } else if (control.hasAttribute('data-board-follow')) {
-      follow = !follow;
+      tracking = tracking === 'live' ? 'away' : 'live';
     } else if (editing && control.hasAttribute('data-board-add-page')) {
-      composing = false;
+      composer = null;
       state.pages.push({ blocks: [] });
-      if (!previewing) state.current = state.pages.length - 1;
-      if (save(state) && previewing) pageIndex = state.pages.length - 1;
+      if (tracking === 'live') state.current = state.pages.length - 1;
+      if (save(state) && tracking === 'away') pageIndex = state.pages.length - 1;
     } else if (editing && control.dataset.boardRemove) {
       const index = page.blocks.findIndex(block => block.id === control.dataset.boardRemove);
       if (index < 0) return;
@@ -351,9 +350,8 @@
   document.addEventListener('change', event => {
     if (event.target.matches('[data-board-role]') && roles.has(event.target.value)) {
       try { sessionStorage.setItem(namespace + 'role', event.target.value); } catch { return; }
-      follow = true;
-      composing = false;
-      previewing = false;
+      tracking = 'live';
+      composer = null;
       selection = undefined;
       status = '';
       render();
@@ -411,7 +409,7 @@
     state.pages[targetPage].blocks.push(block);
     if (!save(state)) return message(status);
     status = 'Added to the board.';
-    composing = false;
+    composer = null;
     selection = undefined;
     render();
     document.querySelector('.board-status')?.scrollIntoView({ block: 'nearest' });

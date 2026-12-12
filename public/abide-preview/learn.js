@@ -34,16 +34,12 @@
   }
   let data = load();
   let language = 'en';
-  let activeLesson = sample.id;
   let feedback = '';
-  let sourceAnswer = '';
-  let sourceFrom = '';
-  let cardFlipped = false;
-  let selectedLayer = 0;
+  const openStudy = (lesson, mode = 'read') => ({ lesson, mode, layer: 0, card: 'prompt', source: null });
+  let study = openStudy(sample.id);
   let office = false;
   let editLesson = '';
   let mediaUrl;
-  let activeReview = false;
 
   function save() {
     try {
@@ -84,7 +80,7 @@
   }
 
   const id = () => crypto.randomUUID();
-  const current = () => data.lessons.find(lesson => lesson.id === activeLesson && lesson.published) || sample;
+  const current = () => data.lessons.find(lesson => lesson.id === study.lesson && lesson.published) || sample;
   const dueLessons = () => data.lessons.filter(lesson => lesson.published && data.progress[lesson.id]?.due <= Date.now());
   const dateLabel = timestamp => new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'Africa/Lagos' }).format(timestamp);
   const progressFor = lesson => data.progress[lesson.id] || { count: 0, correct: 0 };
@@ -111,25 +107,25 @@
       <div class="learn-main">
         <section class="learn-card lesson-card">
           <div class="lesson-heading">
-            <div><p class="lesson-reference">${activeReview ? 'Review · ' : ''}${escapeHtml(lesson.reference)}</p><h2>${escapeHtml(lesson.title)}</h2></div>
+            <div><p class="lesson-reference">${study.mode === 'review' ? 'Review · ' : ''}${escapeHtml(lesson.reference)}</p><h2>${escapeHtml(lesson.title)}</h2></div>
             <div class="lesson-tools">
               <span class="abide-select"><select data-lesson-language aria-label="Language">${Object.entries(languages).map(([key, label]) => `<option value="${key}" ${available === key ? 'selected' : ''} ${lesson.content[key] ? '' : 'disabled'}>${label}</option>`).join('')}</select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span>
               ${iconAction('Listen', 'listen', 'headphones')}${iconAction('Save for offline', 'offline', 'download')}
             </div>
           </div>
-          <div class="learn-layers" aria-label="Lesson layers">${lessonTabs.map((label, index) => `<button type="button" data-layer="${index}" aria-label="${layers[index]}" aria-pressed="${selectedLayer === index}">${label}</button>`).join('')}</div>
-          <div class="learn-reading" lang="${available}">${selectedLayer === 2 && lesson.id === sample.id ? '<img src="art/chapel-hills.jpg" alt="A chapel and a path through sunlit hills">' : ''}<p>${escapeHtml(lesson.content[available][selectedLayer])}</p></div>
+          <div class="learn-layers" aria-label="Lesson layers">${lessonTabs.map((label, index) => `<button type="button" data-layer="${index}" aria-label="${layers[index]}" aria-pressed="${study.layer === index}">${label}</button>`).join('')}</div>
+          <div class="learn-reading" lang="${available}">${study.layer === 2 && lesson.id === sample.id ? '<img src="art/chapel-hills.jpg" alt="A chapel and a path through sunlit hills">' : ''}<p>${escapeHtml(lesson.content[available][study.layer])}</p></div>
           ${progress.completed ? '<span class="lesson-complete"><i class="fa-solid fa-check" aria-hidden="true"></i> Completed</span>' : '<button type="button" class="primary" data-learning="complete">Complete lesson</button>'}
         </section>
         <section class="learn-card"><h2>Ask a question</h2>
           <form data-learn-form="question"><label>Search this lesson’s approved source<input name="question" required maxlength="250"></label><button class="primary">Find source excerpt</button></form>
-          ${sourceAnswer ? `<blockquote>${escapeHtml(sourceAnswer)}</blockquote>${sourceFrom ? `<small>Source: ${escapeHtml(sourceFrom)}</small>` : ''}` : ''}
+          ${study.source ? `<blockquote>${escapeHtml(study.source.answer)}</blockquote>${study.source.from ? `<small>Source: ${escapeHtml(study.source.from)}</small>` : ''}` : ''}
         </section>
         <section class="learn-card"><h2>Quick practice</h2>
           ${lesson.question ? `<form data-learn-form="quiz"><fieldset><legend>${escapeHtml(lesson.question)}</legend>${lesson.choices.map((choice, index) => `<label class="learn-check"><input type="radio" name="answer" value="${index}" required> ${escapeHtml(choice)}</label>`).join('')}</fieldset><button class="primary">Check answer</button></form>` : '<p>No quiz has been added for this lesson.</p>'}
         </section>
-        <section class="learn-card"><h2>Flashcard</h2><p>${escapeHtml(cardFlipped ? lesson.answer : lesson.card)}</p>
-          <div class="learn-actions">${button(cardFlipped ? 'Show prompt' : 'Reveal answer', 'flip')}${cardFlipped ? button('Review again tomorrow', 'again') + button('Got it', 'known') : ''}${button('Download verse card', 'verse')}</div>
+        <section class="learn-card"><h2>Flashcard</h2><p>${escapeHtml(study.card === 'answer' ? lesson.answer : lesson.card)}</p>
+          <div class="learn-actions">${button(study.card === 'answer' ? 'Show prompt' : 'Reveal answer', 'flip')}${study.card === 'answer' ? button('Review again tomorrow', 'again') + button('Got it', 'known') : ''}${button('Download verse card', 'verse')}</div>
         </section>
         <section class="learn-card"><h2>Past recordings and teaching files</h2><ul class="learn-list">${data.media.filter(item => item.published).map(item => `<li><button type="button" data-media="${item.id}">${escapeHtml(item.title)}</button></li>`).join('')}</ul>
           ${data.media.some(item => item.published) ? '' : '<p>No published recordings or files yet.</p>'}<div data-media-player></div>
@@ -201,8 +197,8 @@
     data.progress[lesson.id] = { ...progress, completed: true, count, due: Date.now() + day * (known ? [1, 3, 7, 14, 30][Math.min(count - 1, 4)] : 1) };
     save();
     feedback = 'Next review saved.';
-    activeReview = false;
-    cardFlipped = false;
+    study.mode = 'read';
+    study.card = 'prompt';
   }
 
   async function openMedia(key) {
@@ -286,14 +282,9 @@
       return;
     }
     if (target.dataset.lesson) {
-      activeLesson = target.dataset.lesson;
-      selectedLayer = 0;
-      cardFlipped = false;
-      activeReview = false;
-      sourceAnswer = '';
-      sourceFrom = '';
+      study = openStudy(target.dataset.lesson);
     } else if (target.dataset.layer !== undefined) {
-      selectedLayer = Number(target.dataset.layer);
+      study.layer = Number(target.dataset.layer);
     } else if (action === 'member' || action === 'office') {
       office = action === 'office';
       feedback = '';
@@ -323,14 +314,9 @@
       if (action === 'complete' && progressFor(lesson).completed) return;
       schedule(lesson, action === 'known');
     } else if (action === 'review') {
-      activeLesson = dueLessons()[0]?.id || lesson.id;
-      selectedLayer = 0;
-      activeReview = true;
-      cardFlipped = false;
-      sourceAnswer = '';
-      sourceFrom = '';
+      study = openStudy(dueLessons()[0]?.id || lesson.id, 'review');
     } else if (action === 'flip') {
-      cardFlipped = !cardFlipped;
+      study.card = study.card === 'prompt' ? 'answer' : 'prompt';
     } else if (action === 'verse') {
       verseCard(lesson);
       return;
@@ -420,8 +406,7 @@
       const terms = [...new Set(value('question').toLowerCase().match(/\p{L}{4,}/gu) || [])].filter(term => !ignored.has(term));
       const sentences = lesson.source.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
       const match = sentences.find(sentence => terms.length && terms.every(term => sentence.toLowerCase().includes(term)));
-      sourceAnswer = match || 'Ask your facilitator. I couldn’t find a supporting excerpt in this lesson.';
-      sourceFrom = match ? lesson.reference : '';
+      study.source = match ? { answer: match, from: lesson.reference } : { answer: 'Ask your facilitator. I couldn’t find a supporting excerpt in this lesson.', from: '' };
       feedback = '';
     } else if (action === 'quiz') {
       const correct = Number(value('answer')) === lesson.correct;

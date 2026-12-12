@@ -22,11 +22,8 @@ const roomContent = document.querySelector('#room-content');
 let audio;
 let soundEnabled = false;
 let lastTone = 0;
-let roomMic = false;
-let roomHand = false;
-let lastClassTool = 'layer-group';
-let roomMessages = [];
-let roomQuestions = [];
+const newClassroom = () => ({ dock: 'closed', mic: 'muted', hand: 'down', lastTool: 'layer-group', chat: [], questions: [] });
+let room = newClassroom();
 
 const icon = name => '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i>';
 const intro = (label, title, copy) => '<div class="intro"><p class="eyebrow">' + label + '</p><h1>' + title + '</h1><p>' + copy + '</p></div>';
@@ -211,7 +208,8 @@ const pages = {
   rooms: roomsDirectory,
   calendar,
   notes: notesPage,
-  learn: () => window.abideLearning.markup()
+  learn: () => window.abideLearning.markup(),
+  companion: () => window.abideCompanion.markup()
 };
 
 const demoSlides = [
@@ -224,30 +222,28 @@ let demoPresented = 0;
 
 function demoPage(index) {
   const slide = demoSlides[index];
-  return `<p class="eyebrow">${slide.label}</p><h3>${slide.title}</h3><p>${slide.text}</p>`;
+  const text = slide.label === 'Scripture' ? '<mark>' + slide.text + '</mark>' : slide.text;
+  return `<p class="eyebrow">${slide.label}</p><h3>${slide.title}</h3><p>${text}</p>`;
 }
 
 function landingDemo() {
   return `<section class="landing-demo" aria-labelledby="landing-demo-title">
     <div class="landing-section-head demo-heading">
-      <div><p class="eyebrow">Interactive demo</p><h2 id="landing-demo-title" tabindex="-1">Try the teaching board.</h2></div>
+      <h2 id="landing-demo-title" tabindex="-1">Try the teaching board.</h2>
       <a href="#room/sunday-school">Open the sample classroom</a>
     </div>
-    <div class="demo-console">
-      <div class="demo-queue">
-        <h3>Facilitator</h3>
-        <p>Choose a page, then present it.</p>
-        <div class="demo-slide-list" role="group" aria-label="Preview a page">
-          ${demoSlides.map((slide, index) => `<button type="button" data-demo-queue="${index}" aria-pressed="${index === demoQueued}">
-            <span class="demo-slide-icon">${icon(slide.icon)}</span><span><strong>${slide.title}</strong><small>${slide.label}</small></span>
+    <div class="board-demo">
+      <div class="demo-screen">
+        <div class="demo-screen-top"><span><b class="demo-live">Live</b> What members see</span><span data-demo-counter></span></div>
+        <div class="demo-stage" data-demo-stage aria-live="polite" aria-atomic="true">${demoPage(demoPresented)}</div>
+      </div>
+      <div class="demo-controls">
+        <div class="demo-slides" role="group" aria-label="Choose a page to present">
+          ${demoSlides.map((slide, index) => `<button type="button" data-demo-queue="${index}">
+            ${icon(slide.icon)}<strong>${slide.label}</strong><small data-demo-tag></small>
           </button>`).join('')}
         </div>
-        <p class="demo-next" data-demo-next>Ready: ${demoSlides[demoQueued].title}</p>
-        <button type="button" class="primary demo-present" data-demo-present>${icon('play')} Present page</button>
-      </div>
-      <div class="demo-screen">
-        <div class="demo-screen-top"><span>${icon('users')} Member view</span><span data-demo-counter>Page ${demoPresented + 1} of ${demoSlides.length}</span></div>
-        <div class="demo-stage" data-demo-stage aria-live="polite" aria-atomic="true">${demoPage(demoPresented)}</div>
+        <button type="button" class="demo-present" data-demo-present></button>
       </div>
     </div>
   </section>`;
@@ -257,7 +253,7 @@ function landingFollowUp() {
   return `<section class="landing-follow-up" aria-labelledby="landing-follow-up-title">
     <div class="follow-up-intro">
       <h2 id="landing-follow-up-title">Keep learning through the week.</h2>
-      <p>Revisit the teaching and put one thing into practice.</p>
+      <p>Recap it, then live it.</p>
     </div>
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
@@ -272,11 +268,18 @@ function landingFollowUp() {
   </section>`;
 }
 
+// Everything on the demo follows from two values: the page chosen and the page on screen.
 function updateLandingDemo() {
   for (const button of main.querySelectorAll('[data-demo-queue]')) {
-    button.setAttribute('aria-pressed', Number(button.dataset.demoQueue) === demoQueued);
+    const index = Number(button.dataset.demoQueue);
+    button.setAttribute('aria-pressed', index === demoQueued);
+    button.querySelector('[data-demo-tag]').textContent = index === demoPresented ? 'On screen' : 'Page ' + (index + 1);
   }
-  main.querySelector('[data-demo-next]').textContent = 'Ready: ' + demoSlides[demoQueued].title;
+  const present = main.querySelector('[data-demo-present]');
+  const shown = demoQueued === demoPresented;
+  present.disabled = shown;
+  present.innerHTML = shown ? 'Pick another page to present' : icon('play') + ' Present ' + demoSlides[demoQueued].label.toLowerCase();
+  main.querySelector('[data-demo-counter]').textContent = 'Page ' + (demoPresented + 1) + ' of ' + demoSlides.length;
 }
 
 function renderLanding() {
@@ -286,7 +289,7 @@ function renderLanding() {
       <div class="landing-copy">
         <p class="eyebrow">Your church online</p>
         <h1 id="landing-title">Faith grows<br><em>together.</em></h1>
-        <p>Make time for God and each other. Drop into a short fellowship, get into Scripture, or catch up with your ministry team.</p>
+        <p>Short fellowships, Sunday School and team meetings, wherever you are.</p>
         <div class="landing-hero-actions">
           <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
           <button class="landing-demo-link" type="button" data-demo-open>${icon('play')} Try the board</button>
@@ -297,20 +300,31 @@ function renderLanding() {
         <img class="leaf-sticker" src="art/tropical-sticker.png" alt="" width="350" height="350">
       </figure>
     </section>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">${[['Pray together', 'chameleon'], ['Open the Word', 'church'], ['Show up for each other', 'tropical']]
+        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.png" alt="" width="52" height="52">').join('').repeat(4)}</div>
+    </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
       <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">See what’s coming up</a></div>
       <div class="landing-cards">
-        <a href="#room/evening-fellowship" style="--card:#ffdc75">${icon('hands-praying')}<h3>Fellowship</h3><p>Take 15 minutes for prayer and conversation.</p><span>Preview fellowship</span></a>
-        <a href="#room/sunday-school" style="--card:#cab8ff">${icon('book-bible')}<h3>Sunday School</h3><p>Open the Bible, ask questions, and grow together.</p><span>Preview the classroom</span></a>
-        <a href="#room/ministry-meeting" style="--card:#e1f17c">${icon('people-group')}<h3>Church Meetings</h3><p>Bring your ministry team together and agree on what’s next.</p><span>Preview a meeting</span></a>
+        <a href="#room/evening-fellowship" style="--card:#8a5400">${icon('hands-praying')}<h3>Fellowship</h3><p>Take 15 minutes for prayer and conversation.</p><span>Preview fellowship</span></a>
+        <a href="#room/sunday-school" style="--card:#57398f">${icon('book-bible')}<h3>Sunday School</h3><p>Open the Bible, ask questions, and grow together.</p><span>Preview the classroom</span></a>
+        <a href="#room/ministry-meeting" style="--card:#1f5a3d">${icon('people-group')}<h3>Church Meetings</h3><p>Bring your ministry team together and agree on what’s next.</p><span>Preview a meeting</span></a>
       </div>
     </section>
     ${landingFollowUp()}
     <section class="landing-close" aria-labelledby="landing-close-title">
-      <div><h2 id="landing-close-title">Come as you are.</h2><a class="primary" href="#home">${icon('house')} Open Abide</a></div>
+      <div><h2 id="landing-close-title">Come as you are.</h2><a class="primary" href="#join">${icon('door-open')} Join</a></div>
       <img src="art/church-sticker.png" alt="Church building sticker with a blue steeple and tropical leaves" width="600" height="600" loading="lazy">
     </section>
+    <footer class="landing-footer">
+      <p class="footer-mark">abide<span>.</span></p>
+      <p>“Abide in me, and I in you.” <cite>John 15:4</cite></p>
+      <nav aria-label="Footer">
+        <a href="#rooms">Rooms</a><a href="#calendar">Calendar</a><a href="#notes">Notes</a><a href="#learn">Learn</a>
+      </nav>
+    </footer>
   </div>`;
 }
 
@@ -330,17 +344,22 @@ function render() {
     shell.classList.remove('classroom-open');
     island.hidden = true;
     renderLanding();
+    updateLandingDemo();
+    return;
+  }
+  if (requested === 'join') {
+    shell.classList.remove('classroom-open');
+    island.hidden = true;
+    document.title = 'Join — Abide';
+    main.innerHTML = window.abideJoin.markup();
+    main.querySelector('h1').focus({ preventScroll: true });
     return;
   }
   const roomIndex = requested.startsWith('room/') ? roomIds.indexOf(requested.slice(5)) : -1;
   island.hidden = roomIndex !== -1;
   document.querySelector('.shell').classList.toggle('classroom-open', roomIndex !== -1);
   if (roomIndex !== -1) {
-    roomMic = false;
-    roomHand = false;
-    lastClassTool = 'layer-group';
-    roomMessages = [];
-    roomQuestions = [];
+    room = newClassroom();
     renderClassroom(events[roomIndex]);
     return;
   }
@@ -364,7 +383,7 @@ function tone(index = 0) {
   const volume = audio.createGain();
   const now = audio.currentTime;
   oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime([440, 523, 587, 659][index], now);
+  oscillator.frequency.setValueAtTime([440, 523, 587, 659, 784][index], now);
   volume.gain.setValueAtTime(.001, now);
   volume.gain.exponentialRampToValueAtTime(.05, now + .02);
   volume.gain.exponentialRampToValueAtTime(.001, now + .13);
@@ -456,10 +475,10 @@ function showSection(section, event) {
   if (section === 'people') {
     stage.innerHTML = '<h2>People in class</h2><p class="detail">Sample roster for this classroom preview.</p><ul class="roster-list">' +
       samplePeople.map(person => '<li>' + avatar(person) + '<span><strong>' + person.name + '</strong><small>' + person.role +
-        (person.role === 'You' && roomHand ? ' · Hand raised' : '') + '</small></span></li>').join('') + '</ul>';
+        (person.role === 'You' && room.hand === 'raised' ? ' · Hand raised' : '') + '</small></span></li>').join('') + '</ul>';
   } else if (section === 'chat' || section === 'questions') {
     const isChat = section === 'chat';
-    const entries = isChat ? roomMessages : roomQuestions;
+    const entries = isChat ? room.chat : room.questions;
     stage.innerHTML = '<h2>' + (isChat ? 'Class chat' : 'Questions') + '</h2><p class="detail">Entries are visible only in this demo session.</p>' +
       '<ul class="class-entries" aria-live="polite"></ul><form class="class-entry-form" data-entry="' + section + '">' +
       '<label for="class-entry">' + (isChat ? 'Message' : 'Question') + '</label><input id="class-entry" name="entry" maxlength="400" required>' +
@@ -489,18 +508,20 @@ function showNote(event) {
   dialog.showModal();
 }
 
-function setClassDock(open) {
+function setClassDock(dock) {
+  room.dock = dock;
+  const open = dock === 'open';
   const toggle = main.querySelector('[data-dock-toggle]');
   toggle.setAttribute('aria-expanded', open);
   toggle.setAttribute('aria-label', open ? 'Hide class tools' : 'Show class tools');
-  toggle.innerHTML = icon(open ? 'xmark' : lastClassTool) + '<span>Tools</span>';
+  toggle.innerHTML = icon(open ? 'xmark' : room.lastTool) + '<span>Tools</span>';
   main.querySelector('#class-dock-tools').hidden = !open;
 }
 
 main.addEventListener('keydown', event => {
-  const toggle = main.querySelector('[data-dock-toggle][aria-expanded="true"]');
-  if (event.key === 'Escape' && toggle) {
-    setClassDock(false);
+  const toggle = main.querySelector('[data-dock-toggle]');
+  if (event.key === 'Escape' && toggle && room.dock === 'open') {
+    setClassDock('closed');
     toggle.focus();
   }
 });
@@ -512,7 +533,7 @@ main.addEventListener('submit', event => {
   const entry = form.elements.entry.value.trim();
   if (!entry) return;
   const section = form.dataset.entry;
-  (section === 'chat' ? roomMessages : roomQuestions).push(entry);
+  (section === 'chat' ? room.chat : room.questions).push(entry);
   showSection(section, events[roomIds.indexOf(location.hash.slice(6))]);
   main.querySelector('#class-entry').focus();
 });
@@ -544,7 +565,7 @@ main.addEventListener('click', event => {
     if (demoQueued === demoPresented) return;
     demoPresented = demoQueued;
     main.querySelector('[data-demo-stage]').innerHTML = demoPage(demoPresented);
-    main.querySelector('[data-demo-counter]').textContent = 'Page ' + (demoPresented + 1) + ' of ' + demoSlides.length;
+    updateLandingDemo();
   } else if (button.dataset.noteSelect !== undefined) {
     selectedNote = Number(button.dataset.noteSelect);
     history.replaceState(null, '', '#notes/' + roomIds[selectedNote]);
@@ -577,20 +598,20 @@ main.addEventListener('click', event => {
   } else if (button.dataset.go) location.hash = button.dataset.go;
   else if (button.dataset.event !== undefined) location.hash = 'room/' + roomIds[button.dataset.event];
   else if (button.dataset.note !== undefined) showNote(events[button.dataset.note]);
-  else if (button.hasAttribute('data-dock-toggle')) setClassDock(button.getAttribute('aria-expanded') !== 'true');
+  else if (button.hasAttribute('data-dock-toggle')) setClassDock(room.dock === 'open' ? 'closed' : 'open');
   else if (button.dataset.classSection && roomIndex >= 0) {
-    if (button.dataset.toolIcon) lastClassTool = button.dataset.toolIcon;
-    setClassDock(false);
+    if (button.dataset.toolIcon) room.lastTool = button.dataset.toolIcon;
+    setClassDock('closed');
     showSection(button.dataset.classSection, events[roomIndex]);
     main.querySelector('#class-stage h2').focus();
   } else if (button.hasAttribute('data-mic')) {
-    roomMic = !roomMic;
-    button.setAttribute('aria-pressed', roomMic);
-    button.innerHTML = icon(roomMic ? 'microphone' : 'microphone-slash') + '<span>Mic</span>';
+    room.mic = room.mic === 'muted' ? 'live' : 'muted';
+    button.setAttribute('aria-pressed', room.mic === 'live');
+    button.innerHTML = icon(room.mic === 'live' ? 'microphone' : 'microphone-slash') + '<span>Mic</span>';
   } else if (button.hasAttribute('data-hand')) {
-    roomHand = !roomHand;
-    button.setAttribute('aria-pressed', roomHand);
-    button.setAttribute('aria-label', roomHand ? 'Lower hand' : 'Raise hand');
+    room.hand = room.hand === 'down' ? 'raised' : 'down';
+    button.setAttribute('aria-pressed', room.hand === 'raised');
+    button.setAttribute('aria-label', room.hand === 'raised' ? 'Lower hand' : 'Raise hand');
     if (roomIndex >= 0 && main.querySelector('[data-class-section="people"][aria-current]')) {
       showSection('people', events[roomIndex]);
     }
