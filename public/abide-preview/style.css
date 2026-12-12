@@ -584,3 +584,4 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .hero-next small{font-size:.76rem}
 .landing .ticker{margin-top:56px}
 @media(max-width:720px){.landing-hero{grid-template-columns:minmax(0,1fr)}.landing-hero-actions{display:grid;width:100%}}
+.footer-verse p{max-width:none;white-space:nowrap;font-size:clamp(1.5rem,7.4vw,3.3rem)}
