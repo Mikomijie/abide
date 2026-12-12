@@ -8,11 +8,13 @@ Applies to `the front page (index.html and public/)`. The React app follows the 
 - **Companion:** an ink notch with a face. The eyes blink and follow the pointer; it looks up while it thinks, types its reply word by word with a lime voice wave, and reads verses aloud with the device voice. Moods are one value: `'idle' | 'listening' | 'thinking' | 'speaking' | 'care'`. The landing page carries a small version as a launcher. It is a search, not an AI chat, and says so.
 - **Room page:** a full photo hero in a comic ink frame, tinted with the room's card colour, a lime Live now pill, and the host with breathing speaking rings. The class island adds Amen: praying hands drift up, the count shows on the button, and a status line tells screen readers.
 - **Base:** warm cream, near-black ink `#232018`.
-- **Landing rhythm:** cream and solid bands alternate. Forest `#1f4634` (board demo), plum `#3f2d66` (learning), ink (footer). The banner is a tilted lime ribbon, edge to edge. Never a new colour for every section.
+- **Landing rhythm:** cream and solid bands alternate. Forest `#1f4634` (board demo), plum `#3f2d66` (learning), ink (footer). No slogan banner: removed in the audit of 12 December 2026. Never a new colour for every section.
 - **Cards on cream:** ochre `#8a5400`, plum `#57398f`, forest `#1f5a3d`, with cream-white text `#fff8e8`.
 - **Type:** DM Sans, with Instrument Serif italic for accents and Scripture.
 - **Scripture:** a soft underline highlight. No vertical quote bars.
-- **Motion:** short, optional, off under reduced motion. The banner pauses on hover and stands still under reduced motion (no pause button, by choice).
+- **Motion:** short, optional, off under reduced motion. The headline types one round of endings, then rests.
+- **Lime:** only the main action, the active state and the pen underline.
+- **Room cards:** Sunday School large, then two smaller. Never three equal cards.
 - **Menu:** the floating island stays at the bottom.
 - **State:** name UI states as values (`'live' | 'away'`), not overlapping booleans or DOM attributes.
 

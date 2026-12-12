@@ -194,7 +194,7 @@
         <form data-learn-form="class"><label>Class name<input name="title" maxlength="80" required></label><button class="primary">Create class code</button></form>
         <h2>Check-in list</h2>
         ${data.member && dueLessons().length ? `<p>${escapeHtml(data.member)} has ${dueLessons().length} overdue review(s).</p>
-          ${data.allowNudges ? '<a class="learn-button" href="https://wa.me/?text=' + encodeURIComponent('Hi! There’s a lesson review waiting in Abide whenever you have a moment.') + '" target="_blank" rel="noopener">Open WhatsApp nudge</a>' : '<p>Reminders have not been enabled for this member.</p>'}
+          ${data.allowNudges ? '<a class="learn-button" href="https://wa.me/?text=' + encodeURIComponent('Hi, there’s a lesson review waiting in Abide whenever you have a moment.') + '" target="_blank" rel="noopener">Open WhatsApp nudge</a>' : '<p>Reminders have not been enabled for this member.</p>'}
           ${button(data.checkIns[data.member] ? 'Check-in noted' : 'Mark checked in', 'checked-in')}` : '<p>No overdue reviews in this browser.</p>'}
       </aside>
       <div class="learn-main">

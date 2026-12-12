@@ -78,7 +78,7 @@ function calendar() {
         <p class="agenda-prompt">${details.prompt}</p>
         <p class="agenda-people"><span class="avatar-stack">${people.map(avatar).join('')}</span> ${people[0].name} and ${people.length - 1} others going</p>
         <div class="agenda-actions">
-          <a class="primary" href="#room/${roomIds[event]}">Join room ${icon('arrow-right')}</a>
+          <a class="${upcoming && upcoming.event === event && upcoming.date.getTime() === date.getTime() ? 'ghost-button' : 'primary'}" href="#room/${roomIds[event]}">Join room ${icon('arrow-right')}</a>
           <button type="button" class="ghost-button" data-add-calendar="${event}" data-start="${startsAt(session)}">${icon('calendar-plus')} Add to my calendar</button>
           <a class="ghost-button" href="#notes/${roomIds[event]}">${icon('book-open')} Notes</a>
         </div>
@@ -276,6 +276,12 @@ function setAnswerState(state) {
   status.innerHTML = icon(state === 'saved' ? 'check' : state === 'typing' ? 'pen' : 'lock') + ' ' + answerStatus[state];
 }
 
+function showSelectedNote() {
+  const list = main.querySelector('.notes-list');
+  const item = list?.querySelector('[aria-current="true"]');
+  if (item) list.scrollLeft = item.offsetLeft - list.offsetLeft;
+}
+
 function notesPage() {
   return `<div class="notes-page">
     <div class="calendar-heading notes-heading"><h1>Notes</h1></div>
@@ -301,6 +307,14 @@ const pages = {
   notes: notesPage,
   learn: () => window.abideLearning.markup()
 };
+
+function notFoundPage() {
+  return `<div class="not-found">
+    <h1 tabindex="-1">Page not found</h1>
+    <p>That link does not lead anywhere in Abide.</p>
+    <div class="agenda-actions"><a class="primary" href="#welcome">${icon('house')} Go home</a><a class="ghost-button" href="#rooms">${icon('layer-group')} See rooms</a></div>
+  </div>`;
+}
 
 const demoSlides = [
   { title: 'Walking by Faith', label: 'Welcome', icon: 'sun', text: 'Can you trust God without seeing the outcome?' },
@@ -343,7 +357,6 @@ function landingFollowUp() {
   return `<section class="landing-follow-up" aria-labelledby="landing-follow-up-title">
     <div class="follow-up-intro">
       <h2 id="landing-follow-up-title">Keep learning through the week.</h2>
-      <p>Recap it, then live it.</p>
     </div>
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
@@ -394,12 +407,14 @@ function typeHeadline(target) {
   const step = () => {
     // Leaving the page replaces the headline, which ends this loop.
     if (!target.isConnected) return;
+    // One round only: it rests on "together." once it comes back.
     if (phase === 'holding') phase = 'deleting';
     length += phase === 'deleting' ? -1 : 1;
     // The zero width space keeps the line in place while the word is empty.
     target.textContent = headlineWords[word].slice(0, length) || '\u200b';
     if (phase === 'deleting' && length === 0) { phase = 'typing'; word = (word + 1) % headlineWords.length; }
     else if (phase === 'typing' && length === headlineWords[word].length) phase = 'holding';
+    if (phase === 'holding' && word === 0) return;
     setTimeout(step, phase === 'typing' && length === 0 ? 300 : pause[phase]);
   };
   setTimeout(step, pause.holding);
@@ -422,17 +437,13 @@ function renderLanding() {
         <a class="hero-next" href="#room/${roomIds[1]}"><span>${icon('book-bible')}</span><span><strong>${events[1].title}</strong><small>${events[1].time}</small></span>${icon('arrow-right')}</a>
       </figure>
     </section>
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">${[['Pray together', 'fellowship'], ['Open the Word', 'bible'], ['Grow in faith', 'faith']]
-        .map(([words, sticker]) => '<span class="ticker-item"><span>' + words + '</span><img src="art/' + sticker + '-sticker.webp" alt="" width="52" height="52"></span>').join('')}</div>
-    </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
       <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a class="section-link" href="#calendar">Full calendar <span class="section-arrow">${icon('arrow-right')}</span></a></div>
       <div class="landing-cards">
         ${[
-          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400'],
           ['sunday-school', 'Sunday School', 'Open the Bible and ask questions.', '#57398f'],
+          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400'],
           ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d']
         ].map(([id, title, text, color]) => `<a href="#room/${id}" style="--card:${color}">
           <span class="room-art"><img src="art/${roomArt[roomIds.indexOf(id)]}" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
@@ -480,11 +491,18 @@ function render() {
   const roomIndex = requested.startsWith('room/') ? roomIds.indexOf(requested.slice(5)) : -1;
   const page = Object.hasOwn(pages, requested) ? requested : 'welcome';
   // The shell's layout is one value; CSS and the bottom bar follow it.
-  const layout = roomIndex !== -1 ? 'classroom' : requested === 'join' ? 'page' : page === 'welcome' ? 'landing' : 'page';
+  const missing = route !== '' && requested !== 'join' && roomIndex === -1 && !Object.hasOwn(pages, requested);
+  const layout = missing ? 'page' : roomIndex !== -1 ? 'classroom' : requested === 'join' ? 'page' : page === 'welcome' ? 'landing' : 'page';
   const shell = document.querySelector('.shell');
   shell.dataset.layout = layout;
   island.hidden = layout === 'classroom';
-  markNav(roomIndex !== -1 ? 'rooms' : requested === 'join' ? '' : page);
+  markNav(roomIndex !== -1 ? 'rooms' : requested === 'join' || missing ? '' : page);
+  if (missing) {
+    document.title = 'Page not found — Abide';
+    main.innerHTML = '<div class="view">' + notFoundPage() + '</div>';
+    main.querySelector('h1').focus({ preventScroll: true });
+    return;
+  }
   if (layout === 'landing') {
     renderLanding();
     updateLandingDemo();
@@ -505,6 +523,7 @@ function render() {
   main.innerHTML = '<div class="view">' + pages[page]() + '</div>';
   const noteInput = main.querySelector('[data-notes-search]');
   if (noteInput) noteInput.value = noteSearch;
+  showSelectedNote();
   if (noteIndex >= 0) main.querySelector('#note-reading h2')?.focus({ preventScroll: true });
 }
 
@@ -685,6 +704,7 @@ main.addEventListener('input', event => {
 function updateNote() {
   main.querySelector('.notes-list').innerHTML = noteList();
   main.querySelector('#note-reading').innerHTML = noteReading();
+  showSelectedNote();
 }
 
 main.addEventListener('click', event => {
