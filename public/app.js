@@ -364,7 +364,6 @@ function renderLanding() {
       <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/church-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
       <div class="footer-base"><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
-    <a class="buddy-launcher" href="#companion">${window.abideCompanion.buddy('small')}<span>Something on your mind?</span></a>
   </div>`;
   typeHeadline(main.querySelector('[data-typed]'));
 }
@@ -498,7 +497,7 @@ function renderClassroom(event) {
       <section class="room-hero" style="--room:${roomColors[event.kind]}">
         <img class="room-hero-photo" src="art/${roomArt[events.indexOf(event)]}" alt="" width="1200" height="800">
         <div class="room-hero-copy">
-          <p class="room-live"><span class="live-dot" aria-hidden="true"></span>Live now <span>· ${event.kind} · demo</span></p>
+          <p class="room-live"><span class="live-dot" aria-hidden="true"></span>Live now</p>
           <h1 tabindex="-1">${event.title}</h1>
           <p class="room-hero-meta"><span>${icon('book-bible')} ${event.passage}</span><span>${icon('clock')} ${event.time.replace(/ WAT$/, '')}</span></p>
         </div>
