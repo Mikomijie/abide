@@ -188,15 +188,15 @@
           <span>${index + 1}</span><strong>${escapeHtml(item.blocks[0]?.title || (item.blocks.length ? 'Untitled' : 'Empty page'))}</strong>
         </button>`).join('')}
       </div>
-      <div class="board-stage-head">
-        <p class="board-mode" data-previewing="${editing && !live}">${editing ?
-          (live ? 'Presenting page ' + (state.current + 1) : 'Preview · Members on page ' + (state.current + 1)) :
-          (live ? 'Following facilitator' : 'Browsing pages')}</p>
-        ${editing ? `<div class="board-present-actions">
+      ${editing ? `<div class="board-stage-head">
+        <p class="board-mode" data-previewing="${!live}">${live
+          ? 'Presenting page ' + (state.current + 1)
+          : 'Preview · Members on page ' + (state.current + 1)}</p>
+        <div class="board-present-actions">
           <button type="button" class="board-button" data-board-preview aria-pressed="${!live}">${live ? 'Preview pages' : 'Exit preview'}</button>
           ${live ? '' : '<button type="button" class="primary board-present" data-board-present>Present page</button>'}
-        </div>` : ''}
-      </div>
+        </div>
+      </div>` : ''}
       <div class="board-page">
         ${page.blocks.length ? page.blocks.map(block => blockMarkup(block, editing)).join('') :
           '<div class="board-empty"><p>Nothing on this page yet.</p>' + (editing ? '<p>Add text, a verse, or media below.</p>' : '') + '</div>'}

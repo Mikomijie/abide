@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ComponentType, type CSSProperties, type ReactNode } from 'react'
 import { ArrowIcon } from '../components/Icons'
 import { container } from '../components/layout'
-import { SproutMark } from '../components/SproutMark'
 import { AppLink } from './router'
 import { card, pageTitle } from './styles'
 
@@ -74,7 +73,7 @@ export function Empty({ Icon, title, children, action }: { Icon: IconType; title
 export function Brand({ size = 28 }: { size?: number }) {
   return (
     <a href="/" className="inline-flex min-h-11 items-center gap-2 text-primary no-underline" aria-label="Abide home">
-      <SproutMark size={size} />
+      <img src="/favicon.svg?v=27" alt="" width={size} height={size} />
       <span translate="no" className="font-heading text-xl leading-none font-semibold [font-variation-settings:'SOFT'_100,'WONK'_0]">
         Abide
       </span>

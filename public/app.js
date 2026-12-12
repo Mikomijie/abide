@@ -97,7 +97,7 @@ function calendar() {
         <p class="calendar-demo">Sample weekly schedule</p><a class="learn-entry" href="#learn">${icon('book-open')} Continue learning</a>
       </section>
       <section class="up-next" aria-labelledby="up-next-title">
-        <img src="art/chapel-hills.webp" alt="" width="1200" height="500">
+        <img src="art/photo-chapel.jpg" alt="" width="1200" height="500">
         <div class="up-next-content">
           <div><p class="eyebrow">Up next</p><h2 id="up-next-title">${upcoming?.details.title ?? 'No more sessions this week'}</h2>
           ${upcoming ? `<p>${upcoming.date.getTime() === today ? 'Today' : weekday.format(upcoming.date) + ' ' + upcoming.date.getUTCDate()} · ${upcoming.label}</p>` : ''}</div>
@@ -109,7 +109,7 @@ function calendar() {
   </div>`;
 }
 
-const roomArt = ['fellowship-circle.webp', 'room-sunday.webp', 'team-table.webp', 'room-prayer.webp'];
+const roomArt = ['photo-sunday.jpg', 'photo-study.jpg', 'photo-team.jpg', 'photo-prayer.jpg'];
 const roomCategories = ['All rooms', 'Fellowship', 'Sunday School', 'Church Meeting'];
 let roomFilter = 0;
 
@@ -185,7 +185,7 @@ function noteReading() {
       </div>
       ${note.quote ? `<blockquote class="note-quote"><p>“${note.quote}”</p><cite>${note.citation}</cite></blockquote>` : ''}
       <div class="note-summary"><h3>Session notes</h3><p>${note.summary}</p></div>
-      <div class="note-reflection">${icon('pen')}<div><h3>${note.heading || 'Reflection'}</h3><p>${note.reflection || event.prompt}</p></div></div>
+      <div class="note-reflection"><img class="reflection-sticker" src="art/${event.kind === 'Church Meeting' ? 'fellowship' : 'prayer'}-sticker.png" alt="" width="44" height="44"><div><h3>${note.heading || 'Reflection'}</h3><p>${note.reflection || event.prompt}</p></div></div>
     </div>`;
 }
 
@@ -217,7 +217,7 @@ const demoSlides = [
   { title: 'Hebrews 11:1', label: 'Scripture', icon: 'book-bible', text: noteDetails[1].quote },
   { title: 'One step this week', label: 'Reflection', icon: 'pen', text: noteDetails[1].reflection }
 ];
-let demoQueued = 1;
+let demoQueued = 0;
 let demoPresented = 0;
 
 function demoPage(index) {
@@ -229,13 +229,13 @@ function demoPage(index) {
 function landingDemo() {
   return `<section class="landing-demo" aria-labelledby="landing-demo-title">
     <div class="landing-section-head demo-heading">
-      <h2 id="landing-demo-title" tabindex="-1">Try the board.</h2>
+      <div class="sticker-heading"><img src="art/lamp-sticker.png" alt="" width="68" height="68" loading="lazy"><h2 id="landing-demo-title" tabindex="-1">Try the board.</h2></div>
       <a href="#room/sunday-school">Classroom ${icon('arrow-right')}</a>
     </div>
     <div class="board-demo">
       <div class="demo-screen">
-        <div class="demo-screen-top"><b class="demo-live">Live</b><span class="demo-dots" aria-hidden="true">${demoSlides.map(() => '<i></i>').join('')}</span></div>
-        <div class="demo-stage" data-demo-stage aria-live="polite" aria-atomic="true">${demoPage(demoPresented)}</div>
+        <div class="demo-screen-top"><b class="demo-live" data-demo-mode>On screen</b><span class="demo-dots" aria-hidden="true">${demoSlides.map(() => '<i></i>').join('')}</span></div>
+        <div class="demo-stage" data-demo-stage="${demoQueued}" aria-live="polite" aria-atomic="true">${demoPage(demoQueued)}</div>
       </div>
       <div class="demo-controls">
         <div class="demo-slides" role="group" aria-label="Choose a page to present">
@@ -252,16 +252,16 @@ function landingDemo() {
 function landingFollowUp() {
   return `<section class="landing-follow-up" aria-labelledby="landing-follow-up-title">
     <div class="follow-up-intro">
-      <h2 id="landing-follow-up-title">Keep learning through the week.</h2>
+      <div class="sticker-heading"><img src="art/prayer-sticker.png" alt="" width="68" height="68" loading="lazy"><h2 id="landing-follow-up-title">Keep learning through the week.</h2></div>
       <p>Recap it, then live it.</p>
     </div>
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
-        <img src="art/chapel-hills.webp" alt="" width="884" height="441" loading="lazy">
+        <img src="art/photo-chapel.jpg" alt="" width="884" height="441" loading="lazy">
         <div><h3>Session notes</h3><p>Find the passage, recap the teaching, and take a question into the week.</p><span>Read Walking by Faith</span></div>
       </a>
       <a href="#learn" class="follow-up-card">
-        <img src="art/room-prayer.webp" alt="" width="884" height="441" loading="lazy">
+        <img src="art/photo-bible.jpg" alt="" width="884" height="441" loading="lazy">
         <div><h3>Your next lesson</h3><p>Study in English, Pidgin, or Yoruba, then try a quiz or flashcard.</p><span>Try a sample lesson</span></div>
       </a>
     </div>
@@ -278,9 +278,17 @@ function updateLandingDemo() {
   }
   const present = main.querySelector('[data-demo-present]');
   const shown = demoQueued === demoPresented;
-  present.disabled = shown;
+  present.setAttribute('aria-disabled', shown);
   present.innerHTML = shown ? 'On screen' : icon('play') + ' Present';
-  main.querySelectorAll('.demo-dots i').forEach((dot, index) => dot.toggleAttribute('data-on', index === demoPresented));
+  const mode = main.querySelector('[data-demo-mode]');
+  mode.textContent = shown ? 'On screen' : 'Preview';
+  mode.toggleAttribute('data-preview', !shown);
+  const stage = main.querySelector('[data-demo-stage]');
+  if (Number(stage.dataset.demoStage) !== demoQueued) {
+    stage.dataset.demoStage = demoQueued;
+    stage.innerHTML = demoPage(demoQueued);
+  }
+  main.querySelectorAll('.demo-dots i').forEach((dot, index) => dot.toggleAttribute('data-on', index === demoQueued));
 }
 
 // The headline types a few endings in turn, always coming back to "together."
@@ -319,29 +327,29 @@ function renderLanding() {
         <h1 id="landing-title" aria-label="Faith grows together.">Faith grows <span class="type-slot"><em class="type-sizer">together.</em><em data-typed>together.</em></span></h1>
         <p>Short fellowships, Sunday School and team meetings, wherever you are.</p>
         <div class="landing-hero-actions">
-          <a class="primary" href="#rooms">${icon('door-open')} Get started</a>
-          <a class="landing-demo-link" href="/app/login">${icon('play')} Sign in</a>
+          <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
+          <a class="landing-demo-link" href="/app/login">Sign in</a>
         </div>
       </div>
       <figure class="landing-visual">
-        <img class="landing-scene" src="art/garden-fellowship.webp" alt="Illustration of young friends reading together in a tropical courtyard" width="1500" height="844" fetchpriority="high">
+        <img class="landing-scene" src="art/photo-fellowship.jpg" alt="Black young adults gathered in a living room, holding hands in prayer" width="1200" height="800" fetchpriority="high">
         <a class="hero-next" href="#room/${roomIds[1]}"><span>${icon('book-bible')}</span><span><strong>${events[1].title}</strong><small>${events[1].time}</small></span>${icon('arrow-right')}</a>
       </figure>
     </section>
     <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">${[['Pray together', 'chameleon'], ['Open the Word', 'church'], ['Show up for each other', 'tropical']]
-        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.webp" alt="" width="52" height="52">').join('').repeat(4)}</div>
+      <div class="ticker-track">${[['Pray together', 'fellowship'], ['Open the Word', 'bible'], ['Grow in faith', 'faith']]
+        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.png" alt="" width="52" height="52">').join('').repeat(4)}</div>
     </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
       <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">Calendar ${icon('arrow-right')}</a></div>
       <div class="landing-cards">
         ${[
-          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400', 'fellowship-circle'],
-          ['sunday-school', 'Sunday School', 'Open the Bible and ask questions.', '#57398f', 'room-sunday'],
-          ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d', 'team-table']
-        ].map(([id, title, text, color, art]) => `<a href="#room/${id}" style="--card:${color}">
-          <span class="room-art"><img src="art/${art}.webp" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
+          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400'],
+          ['sunday-school', 'Sunday School', 'Open the Bible and ask questions.', '#57398f'],
+          ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d']
+        ].map(([id, title, text, color]) => `<a href="#room/${id}" style="--card:${color}">
+          <span class="room-art"><img src="art/${roomArt[roomIds.indexOf(id)]}" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
           <span class="room-body"><span><h3>${title}</h3><p>${text}</p></span><span class="room-go">${icon('arrow-right')}</span></span>
         </a>`).join('')}
       </div>
@@ -353,7 +361,7 @@ function renderLanding() {
         <nav aria-label="Explore"><h2>Explore</h2><a href="#rooms">Rooms</a><a href="#calendar">Calendar</a><a href="#notes">Notes</a><a href="#learn">Learn</a></nav>
         <nav aria-label="Get started"><h2>Get started</h2><a href="#join">Join</a><a href="/app/login">Sign in</a><a href="#companion">Companion</a></nav>
       </div>
-      <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/chameleon-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
+      <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/church-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
       <div class="footer-base"><p>For The Waterbrook Church discipleship classes</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
   </div>`;
@@ -462,8 +470,11 @@ function renderClassroom(event) {
   main.innerHTML = `<div class="view classroom">
     <div class="classroom-heading">
       <a class="back-link" href="#rooms">${icon('chevron-left')} All rooms</a>
-      <p class="eyebrow">${event.kind} · Demo classroom</p>
-      <h1 tabindex="-1">${event.title}</h1>
+      <div class="classroom-session">
+        <div><p class="eyebrow">${event.kind} · Demo classroom</p>
+          <h1 tabindex="-1">${event.title}</h1></div>
+        <img src="art/${roomArt[events.indexOf(event)]}" alt="" width="160" height="90">
+      </div>
     </div>
     <div class="classroom-grid">
       <aside class="class-menu" aria-label="Room menu">
@@ -596,7 +607,6 @@ main.addEventListener('click', event => {
   } else if (button.hasAttribute('data-demo-present')) {
     if (demoQueued === demoPresented) return;
     demoPresented = demoQueued;
-    main.querySelector('[data-demo-stage]').innerHTML = demoPage(demoPresented);
     updateLandingDemo();
   } else if (button.dataset.noteSelect !== undefined) {
     selectedNote = Number(button.dataset.noteSelect);

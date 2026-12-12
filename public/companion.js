@@ -41,7 +41,7 @@
   }
 
   function markup() {
-    return '<div class="companion"><h1>Companion</h1><p>Tell me what’s on your mind. I search Abide and a few Bible verses. I’m not a counsellor or an AI chat, and what you type stays on this screen.</p>' +
+    return '<div class="companion"><div class="sticker-heading"><img src="art/lamp-sticker.png" alt="" width="68" height="68"><h1>Companion</h1></div><p>Tell me what’s on your mind. I search Abide and a few Bible verses. I’m not a counsellor or an AI chat, and what you type stays on this screen.</p>' +
       '<form data-companion><input name="query" maxlength="300" required aria-label="What’s on your mind?" placeholder="What’s on your mind?" value="' + clean(state.query) + '"><button class="primary">Search</button></form>' +
       '<div class="companion-prompts">' + prompts.map(prompt => '<button type="button" data-prompt="' + prompt + '">' + prompt + '</button>').join('') + '</div>' +
       '<div class="companion-results" aria-live="polite">' + answer() + '</div></div>';
