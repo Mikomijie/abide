@@ -922,3 +922,13 @@ html.helper-full{overflow:hidden}
 .section-link:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.section-link,.section-arrow{transition:none}}
 @media(max-width:340px){.landing .ticker-track{font-size:1rem;column-gap:10px}.landing .ticker-track img{width:34px;height:34px}}
+/* Learn search: example questions, then ranked excerpts with matched words underlined in pen */
+.learn-try{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.learn-try button{min-height:40px;padding:0 14px;border:1.5px solid #d8d1c4;border-radius:999px;background:#fff;color:#211e17;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.learn-try button:hover{border-color:#232018}
+.learn-try button:focus-visible{outline:3px solid #232018;outline-offset:2px}
+.learn-results{display:grid;gap:12px;margin-top:16px}
+.learn-results .learn-source{margin:0;padding:14px 16px;border-radius:16px;background:#f4f0e6}
+.learn-results blockquote{margin:0;font:italic 1.25rem/1.4 "Instrument Serif",Georgia,serif;color:#211e17}
+.learn-results figcaption{margin-top:6px;color:#5d5648;font-size:.82rem;font-weight:700}
+.learn-results mark{color:inherit;padding-bottom:.08em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 16' preserveAspectRatio='none'%3E%3Cpath d='M3 10.5C38 6 70 12 104 8.2S170 5 197 9.5' fill='none' stroke='%23c9e03a' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") left bottom/100% .3em no-repeat}
