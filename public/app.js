@@ -284,7 +284,7 @@ function updateLandingDemo() {
 }
 
 // The headline types a few endings in turn, always coming back to "together."
-const headlineWords = ['together.', 'as one.', 'in faith.', 'in hope.'];
+const headlineWords = ['together.', 'as one.', 'in faith.'];
 
 function typeHeadline(target) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
