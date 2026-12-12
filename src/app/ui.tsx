@@ -1,4 +1,4 @@
-import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from 'react'
 import { AlertIcon, CheckIcon } from '../components/Icons'
 import { primaryButton } from '../components/layout'
 
@@ -107,7 +107,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { busy?: boolean; b
 /** The one primary button. While busy it keeps its look and says what is happening. */
 export function PrimaryButton({ busy, busyLabel, children, className = '', ...rest }: ButtonProps) {
   return (
-    <button {...rest} aria-disabled={busy || undefined} className={`${primaryButton} ${busy ? 'cursor-progress' : ''} ${className}`}>
+    <button {...rest} aria-disabled={busy || undefined} className={`${primaryButton} ${busy ? 'cursor-progress' : 'disabled:cursor-default disabled:opacity-60'} ${className}`}>
       {busy ? busyLabel : children}
     </button>
   )
@@ -131,6 +131,46 @@ export function TextButton({ className = '', ...rest }: ButtonHTMLAttributes<HTM
       {...rest}
       className={`min-h-11 px-1 font-medium text-teal-text underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2 ${className}`}
     />
+  )
+}
+
+type AreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; hint?: string; error?: string; hideLabel?: boolean }
+
+export function TextArea({ label, hint, error, hideLabel = false, rows = 3, className = '', ...input }: AreaProps) {
+  const id = useId()
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined
+  return (
+    <div className={className}>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'block font-semibold text-ink'}>
+        {label}
+      </label>
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1 text-sm text-ink-muted">
+          {hint}
+        </p>
+      )}
+      <textarea
+        id={id}
+        rows={rows}
+        // Grows with the words, but never starts smaller than its rows.
+        style={{ minHeight: `calc(${rows} * 1lh + 1.625rem)` }}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        className={`mt-2 ${inputClass} max-h-[28rem] [field-sizing:content]`}
+        {...input}
+      />
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
+    </div>
+  )
+}
+
+/** Something went wrong while loading: plain words and one way forward. */
+export function LoadError({ what, retry }: { what: string; retry: () => void }) {
+  return (
+    <div className="space-y-4 py-4">
+      <FormAlert>We could not load {what}. Check your connection and try again.</FormAlert>
+      <SecondaryButton onClick={retry}>Try again</SecondaryButton>
+    </div>
   )
 }
 

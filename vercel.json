@@ -1,6 +1,11 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/generate-lesson.ts": { "maxDuration": 90 },
+    "api/ocr.ts": { "maxDuration": 90 },
+    "api/read-pdf.ts": { "maxDuration": 30 }
+  },
   "rewrites": [
     { "source": "/app", "destination": "/app/index.html" },
     { "source": "/app/:path*", "destination": "/app/index.html" }

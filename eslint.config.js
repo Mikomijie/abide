@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-ssr'] },
+  { ignores: ['dist', 'dist-ssr', 'dist-mock'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -15,6 +15,10 @@ export default tseslint.config(
       reactRefresh.configs.vite,
     ],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['api/**/*.ts', 'server/**/*.ts', 'vite.config.ts'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['scripts/**/*.mjs'],

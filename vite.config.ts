@@ -1,5 +1,6 @@
+import type { IncomingMessage } from 'node:http'
 import { fileURLToPath } from 'node:url'
-import { defineConfig, type Connect, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -19,8 +20,40 @@ function appRoutes(): Plugin {
   }
 }
 
+async function bodyOf(req: IncomingMessage) {
+  const parts: Buffer[] = []
+  for await (const part of req) parts.push(part as Buffer)
+  return Buffer.concat(parts)
+}
+
+/** Runs the Vercel functions in /api during `npm run dev`, with .env.local loaded for the server only. */
+function localApi(): Plugin {
+  return {
+    name: 'abide-local-api',
+    configureServer(server) {
+      for (const [name, value] of Object.entries(loadEnv('development', root, ''))) process.env[name] ??= value
+      server.middlewares.use((req, res, next) => {
+        const name = /^\/api\/([a-z][a-z-]*)(?:\?|$)/.exec(req.url ?? '')?.[1]
+        if (!name) return next()
+        void (async () => {
+          try {
+            if (req.method !== 'POST') return void res.writeHead(405).end()
+            const { POST } = (await server.ssrLoadModule(`/api/${name}.ts`)) as { POST: (r: Request) => Promise<Response> }
+            const headers = { authorization: req.headers.authorization ?? '', 'content-type': 'application/json' }
+            const reply = await POST(new Request(`http://localhost${req.url}`, { method: 'POST', headers, body: await bodyOf(req) }))
+            res.writeHead(reply.status, Object.fromEntries(reply.headers)).end(await reply.text())
+          } catch (error) {
+            server.config.logger.error(`/api/${name} failed: ${error instanceof Error ? error.message : 'unknown'}`)
+            res.writeHead(500, { 'Content-Type': 'application/json' }).end('{"error":"failed"}')
+          }
+        })()
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [appRoutes(), react(), tailwindcss()],
+  plugins: [appRoutes(), localApi(), react(), tailwindcss()],
   build: {
     rollupOptions: {
       input: {

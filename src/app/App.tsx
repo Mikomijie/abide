@@ -1,16 +1,21 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { AlertIcon } from '../components/Icons'
 import { supabaseConfigured } from '../lib/supabase'
 import { AuthProvider } from './auth'
 import { useAuth } from './auth-context'
 import { LogIn, RolePicker, SignUp } from './AuthScreens'
 import { card, CenteredLayout, StatusScreen } from './cards'
-import { FacilitatorHome } from './FacilitatorHome'
 import { usePath } from './navigation'
 import { Redirect } from './router'
 import { Shell } from './Shell'
-import { StudentHome } from './StudentHome'
+import type { ClassTab, Profile } from './types'
 import { Loading, PrimaryButton, TextButton } from './ui'
+
+// Each screen is its own small download, fetched when it is first opened.
+const FacilitatorHome = lazy(() => import('./FacilitatorHome').then((m) => ({ default: m.FacilitatorHome })))
+const ClassPage = lazy(() => import('./ClassPage').then((m) => ({ default: m.ClassPage })))
+const LessonReview = lazy(() => import('./LessonReview').then((m) => ({ default: m.LessonReview })))
+const StudentHome = lazy(() => import('./StudentHome').then((m) => ({ default: m.StudentHome })))
 
 export function App() {
   if (!supabaseConfigured) return <SetupNeeded />
@@ -47,8 +52,6 @@ function Routes() {
     return screen ? screen() : <Redirect to="/app/login" />
   }
 
-  if (path !== '/app') return <Redirect to="/app" />
-
   if (!auth.profile) {
     return (
       <CenteredLayout>
@@ -71,9 +74,20 @@ function Routes() {
 
   return (
     <Shell onSignOut={auth.signOut}>
-      {auth.profile.role === 'facilitator' ? <FacilitatorHome profile={auth.profile} /> : <StudentHome profile={auth.profile} />}
+      <Suspense fallback={<Loading label="Opening…" />}>{screenFor(path, auth.profile)}</Suspense>
     </Shell>
   )
+}
+
+function screenFor(path: string, profile: Profile): ReactNode {
+  if (profile.role === 'facilitator') {
+    const [, classId, tab = ''] = /^\/app\/class\/([\w-]+)(?:\/(teaching|lessons))?$/.exec(path) ?? []
+    if (classId) return <ClassPage key={classId} classId={classId} tab={tab as ClassTab} />
+    const lessonId = /^\/app\/lesson\/([\w-]+)$/.exec(path)?.[1]
+    if (lessonId) return <LessonReview key={lessonId} lessonId={lessonId} />
+    if (path === '/app') return <FacilitatorHome profile={profile} />
+  } else if (path === '/app') return <StudentHome profile={profile} />
+  return <Redirect to="/app" />
 }
 
 /** Shown in development until .env.local has the real Supabase values. */

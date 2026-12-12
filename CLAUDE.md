@@ -54,7 +54,8 @@ node scripts/screenshot.mjs http://localhost:4173/ <outDir> 360 414 768 1024 128
 ## The /app area
 
 - Separate Vite entry (`app/index.html`, `src/app/`), a client-side React app. Vercel rewrites `/app/*` to it; `vite.config.ts` does the same in dev and preview.
-- Routes: `/app/login`, `/app/signup` (role picker), `/app/signup/leader`, `/app/signup/student`, `/app` (facilitator dashboard or student home by role).
+- Server functions live in `api/` (Vercel format) with shared code in `server/`. `npm run dev` runs them too, through a small Vite plugin. They read `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` and `OPENROUTER_VISION_MODEL` from `.env.local`, act as the signed-in person, and every AI reply is checked against a schema.
+- Routes: `/app/login`, `/app/signup` (role picker), `/app/signup/leader`, `/app/signup/student`, `/app` (facilitator dashboard or student home by role), `/app/class/:id` with `/teaching` and `/lessons`, `/app/lesson/:id` (leader review).
 - Keep it light on data: select only needed columns, no realtime subscriptions or polling, refresh on demand.
 - `npm run check:app` builds the app against a fake Supabase, mocks its responses in the browser, and checks every screen at 360 to 1280.
 
