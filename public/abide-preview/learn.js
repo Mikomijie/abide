@@ -97,15 +97,16 @@
     const progress = progressFor(lesson);
     const due = dueLessons();
     return `<div class="learn-layout">
-      <aside class="learn-card"><h2>My class</h2>
+      <aside class="learn-card learn-sidebar"><div class="learn-sidebar-group"><h2>My class</h2>
         ${data.member ? `<p>${escapeHtml(data.member)} · ${escapeHtml(data.classes.find(item => item.code === data.joined)?.title || 'Sunday School')}</p>` :
           '<form data-learn-form="join"><label>Name<input name="member" maxlength="60" required></label><label>Class code<input name="code" maxlength="20" required placeholder="ABIDE26"></label><button class="primary">Join class</button></form>'}
-        <label class="learn-check"><input type="checkbox" data-nudge-opt-in ${data.allowNudges ? 'checked' : ''}> Opt in to check-in reminders on this device</label>
-        <h2>Progress map</h2>
+        <label class="learn-check"><input type="checkbox" data-nudge-opt-in ${data.allowNudges ? 'checked' : ''}> Check-in reminders on this device</label></div>
+        <div class="learn-sidebar-group"><h2>Progress map</h2>
         <ul class="learn-list">${data.lessons.filter(item => item.published).map(item => `<li><button type="button" data-lesson="${item.id}" aria-current="${item.id === lesson.id}">${escapeHtml(item.title)}<small>${data.progress[item.id]?.completed ? 'Completed' : 'Ready to study'}</small></button></li>`).join('')}</ul>
-        <h2>Review queue</h2><p>${due.length ? due.length + ' due for review' : 'You’re caught up for now.'}</p>
+        </div><div class="learn-sidebar-group"><h2>Reviews</h2><p>${due.length ? due.length + ' due for review' : 'You’re caught up.'}</p>
         ${due.length ? button('Start review', 'review') : ''}
-        ${progress.due ? `<small>Next review for this lesson: ${dateLabel(progress.due)}</small>` : ''}
+        ${progress.due ? `<small>Next review: ${dateLabel(progress.due)}</small>` : ''}
+        </div>
       </aside>
       <div class="learn-main">
         <section class="learn-card lesson-card">

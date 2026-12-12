@@ -392,3 +392,16 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
   .learn-layout .lesson-card{order:-2}
   .learn-layout:has(.lesson-card) > aside{order:-1}
 }
+.learn-sidebar{padding:clamp(16px,2.3vw,25px)}
+.learn-sidebar-group+ .learn-sidebar-group{border-top:1px solid #e6dfd0;margin-top:19px;padding-top:16px}
+.learn-sidebar-group h2{font-size:1.16rem;margin:0 0 10px}
+.learn-sidebar-group form{gap:12px;margin-top:0}
+.learn-sidebar-group label:not(.learn-check){gap:5px;font-size:.9rem}
+.learn-sidebar-group form .primary{justify-self:stretch;justify-content:center}
+.learn-sidebar-group .learn-check{align-items:flex-start;gap:8px;margin:14px 0 0;font-size:.83rem;line-height:1.4}
+.learn-sidebar-group .learn-check input{flex:none;margin:3px 0 0}
+.learn-sidebar-group .learn-list{list-style:none;padding:0;margin:0}
+.learn-sidebar-group .learn-list button{display:grid;justify-items:start;gap:3px;width:100%;padding:8px 10px;line-height:1.3}
+.learn-sidebar-group .learn-list small{color:#4b5135;font-size:.78rem}
+.learn-sidebar-group > p,.learn-sidebar-group > small{display:block;color:var(--muted);font-size:.88rem}
+.learn-sidebar-group > small{margin-top:6px}

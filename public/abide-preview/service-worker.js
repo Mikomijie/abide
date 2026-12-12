@@ -1,7 +1,7 @@
-const assets = 'abide-shell-v5';
+const assets = 'abide-shell-v6';
 const lessonAssets = 'abide-lessons-v1';
 const shell = [
-  './', './index.html', './app.js?v=5', './learn.js?v=5', './board.js?v=5', './style.css?v=5',
+  './', './index.html', './app.js?v=6', './learn.js?v=6', './board.js?v=6', './style.css?v=6',
   './vendor/css/all.min.css', './vendor/webfonts/fa-solid-900.woff2',
   './art/chapel-hills.jpg'
 ];
