@@ -72,10 +72,12 @@ function calendar() {
   return `<div class="calendar-lobby">
     <div class="calendar-heading"><h1>Calendar</h1><p>${icon('globe')} <span>West Africa Time</span> (WAT)</p></div>
     <section class="week-calendar" aria-label="Weekly calendar">
-      <div class="week-title"><h2 aria-live="polite">${month.format(days[3])}</h2><button type="button" data-calendar-day="${today}" data-calendar-control="today">Today</button></div>
-      <div class="week-row">
+      <div class="week-bar">
         <button type="button" class="week-arrow" data-calendar-day="${active - 7 * dayMilliseconds}" data-calendar-control="previous" aria-label="Previous week">${icon('chevron-left')}</button>
-        <div class="week-days">
+        <div class="week-title"><h2 aria-live="polite">${month.format(days[3])}</h2><button type="button" data-calendar-day="${today}" data-calendar-control="today">Today</button></div>
+        <button type="button" class="week-arrow" data-calendar-day="${active + 7 * dayMilliseconds}" data-calendar-control="next" aria-label="Next week">${icon('chevron-right')}</button>
+      </div>
+      <div class="week-days">
           ${days.map((date, i) => {
             const session = schedule.find(item => item.day === i);
             return `<button type="button" class="calendar-day" data-calendar-day="${date.getTime()}" aria-pressed="${date.getTime() === active}" ${date.getTime() === today ? 'aria-current="date"' : ''} aria-label="${weekday.format(date)}, ${date.getUTCDate()} ${month.format(date)}${session ? ', ' + session.details.title : ''}">
@@ -83,15 +85,13 @@ function calendar() {
               <span class="calendar-dot" style="--dot:${session?.details.color ?? 'transparent'}" aria-hidden="true"></span>
             </button>`;
           }).join('')}
-        </div>
-        <button type="button" class="week-arrow" data-calendar-day="${active + 7 * dayMilliseconds}" data-calendar-control="next" aria-label="Next week">${icon('chevron-right')}</button>
       </div>
     </section>
     <div class="calendar-grid">
+      <h2 id="week-sessions">${weekLabel}</h2>
       <section aria-labelledby="week-sessions">
-        <h2 id="week-sessions">${weekLabel}</h2>
         <div class="event-list">${schedule.map(({ event, date, details, label }) => `
-          <a class="event calendar-event" href="#room/${roomIds[event]}">
+          <a class="event calendar-event${date.getTime() === active ? ' is-selected' : ''}" href="#room/${roomIds[event]}">
             <time class="event-date" datetime="${date.toISOString().slice(0, 10)}"><span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong></time>
             <span class="event-icon" style="--event:${details.color}">${icon(details.icon)}</span>
             <span class="calendar-event-name"><strong>${details.title}</strong><small>${details.kind}</small></span>

@@ -175,9 +175,12 @@
   }
 
   function markup() {
-    return `<div id="abide-learning"><div class="intro"><p class="eyebrow">Discipleship</p><h1>Learn</h1><p>Study, practice, and review church teaching.</p></div>
-      <p class="learn-local">Device preview. Lessons, uploads, and progress are stored in this browser.</p>
-      <div class="learn-actions learn-switch" aria-label="Learning workspace">${button('Member', 'member')}${button('Facilitator', 'office')}</div>
+    return `<div id="abide-learning"><div class="learn-cover">
+        <div class="learn-cover-copy"><h1>Learn</h1><p>Study, practice, and review church teaching.</p></div>
+        <img src="art/room-sunday.jpg" alt="" width="884" height="441">
+      </div>
+      <p class="learn-local">Preview data is saved in this browser.</p>
+      <div class="learn-actions learn-switch" aria-label="Learning workspace"><button type="button" class="learn-button" data-learning="member" aria-pressed="${!office}">Member</button><button type="button" class="learn-button" data-learning="office" aria-pressed="${office}">Facilitator</button></div>
       ${status()}${office ? facilitator() : student()}</div>`;
   }
 
