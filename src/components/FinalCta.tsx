@@ -1,3 +1,4 @@
+import { Church } from './Church'
 import { container } from './layout'
 
 /** The sprout drawn large in cream, with its one leaf of amber: the page's single celebration. */
@@ -39,7 +40,7 @@ export function FinalCta() {
               Join your class
             </a>
             <p className="text-sm text-on-primary/80">
-              Joining opens soon. Ask your class leader at The Waterbrook Church how to get started.
+              Joining opens soon. Ask your class leader at <Church /> how to get started.
             </p>
           </div>
         </div>

@@ -1,5 +1,7 @@
 /** Shared page container: mobile gutters first, then a 72rem max width. */
-export const container = 'mx-auto w-full max-w-6xl px-5 sm:px-8'
+/* Gutters respect notches when a phone is held sideways (viewport-fit=cover). */
+export const container =
+  'mx-auto w-full max-w-6xl pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))]'
 
 /** The one primary button. Add on-primary-band for use on purple sections. */
 export const primaryButton =

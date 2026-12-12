@@ -40,6 +40,14 @@
     font-size: max(16px, 1em);
   }
 
+  /* Taps respond at once (no double-tap zoom wait) with a soft, on-brand flash. */
+  a, button, summary {
+    touch-action: manipulation;
+  }
+  html {
+    -webkit-tap-highlight-color: color-mix(in oklab, var(--color-primary) 14%, transparent);
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-teal);
     outline-offset: 2px;
@@ -210,16 +218,21 @@ details[open] .chevron {
 }
 
 /* ------------------------------------------------------------------------
-   Hero lesson demo: one 9s timeline shared by every moving part, so they
-   stay in sync and pause together. Without JS or with reduced motion none
-   of this applies and the static markup is the final, readable state.
-     0 to 14%   lesson text settles in
-     10 to 52%  audio bar fills
-     52 to 60%  reflection question appears with an answer
-     64 to 69%  the check lands
-     58 to 66%  week bar grows a little
-     72 to 82%  the sprout grows one more leaf
-     90 to 98%  everything fades softly back, then it repeats
+   Hero lesson demo: one 12s timeline shared by every moving part, so they
+   stay in sync and pause together. Without JS or with reduced motion none of
+   this applies and the static markup is the final, readable state.
+   The phone is never blank: at the reset the lesson text only dims and the
+   audio bar drains, then everything builds again.
+     0 to 8%    lesson text settles in (from dimmed)        0 to 1s
+     6 to 40%   audio bar fills                             0.7 to 4.8s
+     38 to 46%  reflection question appears with an answer  4.6 to 5.5s
+     50 to 58%  week bar grows a little                     6 to 7s
+     55 to 59%  the Done check lands                        6.6 to 7.1s
+     62 to 70%  the sprout grows a leaf, in amber           7.4 to 8.4s
+     76 to 82%  the leaf settles from amber to teal         9.1 to 9.8s
+     88 to 100% gentle reset: question, check and leaf fade, text dims,
+                bars drain                                  10.6 to 12s
+   Text reads from 1s to 10.6s; the question from 5.5s to 10.6s.
    ------------------------------------------------------------------------ */
 @media (prefers-reduced-motion: no-preference) {
   .js .demo .demo-part {
@@ -247,6 +260,9 @@ details[open] .chevron {
   .js .demo .demo-leaf {
     animation-name: demo-leaf;
   }
+  .js .demo .demo-leaf-amber {
+    animation-name: demo-leaf-amber;
+  }
   .js .demo.is-paused .demo-part,
   .js .demo.is-offscreen .demo-part {
     animation-play-state: paused;
@@ -259,49 +275,63 @@ details[open] .chevron {
 }
 
 @keyframes demo-text {
-  0% { opacity: 0; transform: translateY(6px); animation-timing-function: var(--ease-rise); }
-  4% { opacity: 0; transform: translateY(6px); animation-timing-function: var(--ease-rise); }
-  14% { opacity: 1; transform: none; }
-  90% { opacity: 1; transform: none; }
-  97%, 100% { opacity: 0; transform: none; }
+  0% { opacity: 0.45; transform: translateY(3px); animation-timing-function: var(--ease-rise); }
+  8% { opacity: 1; transform: none; }
+  88% { opacity: 1; transform: none; animation-timing-function: ease-in-out; }
+  100% { opacity: 0.45; transform: translateY(3px); }
 }
 @keyframes demo-audio {
-  0%, 10% { transform: scaleX(0); opacity: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
-  52% { transform: scaleX(1); opacity: 1; }
-  90% { transform: scaleX(1); opacity: 1; }
-  97% { transform: scaleX(1); opacity: 0; }
-  100% { transform: scaleX(0); opacity: 0; }
+  0%, 6% { transform: scaleX(0); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  40% { transform: scaleX(1); }
+  88% { transform: scaleX(1); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  100% { transform: scaleX(0); }
 }
 @keyframes demo-week {
-  0%, 58% { transform: scaleX(0.22); animation-timing-function: var(--ease-rise); }
-  66% { transform: scaleX(0.3); }
-  90% { transform: scaleX(0.3); animation-timing-function: var(--ease-rise); }
-  98%, 100% { transform: scaleX(0.22); }
+  0%, 50% { transform: scaleX(0.22); animation-timing-function: var(--ease-rise); }
+  58% { transform: scaleX(0.3); }
+  88% { transform: scaleX(0.3); animation-timing-function: ease-in-out; }
+  100% { transform: scaleX(0.22); }
 }
 @keyframes demo-question {
-  0%, 52% { opacity: 0; transform: translateY(8px); animation-timing-function: var(--ease-rise); }
-  60% { opacity: 1; transform: none; }
-  90% { opacity: 1; transform: none; }
-  97%, 100% { opacity: 0; transform: none; }
+  0%, 38% { opacity: 0; transform: translateY(8px); animation-timing-function: var(--ease-rise); }
+  46% { opacity: 1; transform: none; }
+  88% { opacity: 1; transform: none; animation-timing-function: ease-in-out; }
+  96% { opacity: 0; transform: none; }
+  100% { opacity: 0; transform: translateY(8px); }
 }
 @keyframes demo-check {
-  0%, 64% { opacity: 0; transform: scale(0.5); animation-timing-function: var(--ease-rise); }
-  67% { opacity: 1; transform: scale(1.12); animation-timing-function: var(--ease-out); }
-  69% { opacity: 1; transform: scale(1); }
-  90% { opacity: 1; transform: scale(1); }
-  97%, 100% { opacity: 0; transform: scale(1); }
+  0%, 55% { opacity: 0; transform: scale(0.5); animation-timing-function: var(--ease-rise); }
+  57.5% { opacity: 1; transform: scale(1.12); animation-timing-function: var(--ease-out); }
+  59% { opacity: 1; transform: scale(1); }
+  88% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(1); }
 }
+/* The teal leaf: hidden while the amber one grows, then takes over. */
 @keyframes demo-leaf {
-  0%, 72% { opacity: 0; transform: scale(0); animation-timing-function: var(--ease-rise); }
+  0%, 76% { opacity: 0; transform: scale(1); animation-timing-function: ease-in-out; }
   82% { opacity: 1; transform: scale(1); }
-  90% { opacity: 1; transform: scale(1); }
-  97% { opacity: 0; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0); }
+  88% { opacity: 1; transform: scale(1); animation-timing-function: ease-in-out; }
+  95%, 100% { opacity: 0; transform: scale(1); }
+}
+/* The amber leaf: the demo's one celebration. Grows, holds, settles away. */
+@keyframes demo-leaf-amber {
+  0%, 62% { opacity: 0; transform: scale(0); animation-timing-function: var(--ease-rise); }
+  70% { opacity: 1; transform: scale(1); }
+  76% { opacity: 1; transform: scale(1); animation-timing-function: ease-in-out; }
+  82%, 100% { opacity: 0; transform: scale(1); }
 }
 
-/* The pause control only makes sense when the loop runs. */
+/* The pause control only makes sense when the loop runs. It shows the
+   action available now: Pause while playing, Play while paused. */
 .demo-toggle {
   display: none;
+}
+.demo-when-paused,
+.demo.is-paused .demo-when-playing {
+  display: none;
+}
+.demo.is-paused .demo-when-paused {
+  display: inline-flex;
 }
 @media (prefers-reduced-motion: no-preference) {
   .js .demo-toggle {

@@ -2,7 +2,7 @@
 
 Front end for Abide, a faith learning companion for The Waterbrook Church discipleship classes. It is built for Nigeria and West Africa, so it has to run well on cheap Android phones on weak data.
 
-Stack: React, Vite, TypeScript, Tailwind CSS v4, deployed on Vercel. The landing page is prerendered to static HTML at build time and then hydrated.
+Stack: React, Vite, TypeScript, Tailwind CSS v4, deployed on Vercel. React renders the landing page to static HTML at build time (`src/entry-server.tsx`, `scripts/prerender.mjs`, which also inlines the CSS). The browser gets no React: `src/client.ts` (under 1KB) adds the scroll reveals and the demo's pause behavior. In dev, `src/dev-render.tsx` renders the page client side instead. Keep it that way for the landing route: interactivity there goes in `client.ts`, not in component state or hooks.
 
 ## Before any UI work
 
@@ -34,7 +34,8 @@ node scripts/screenshot.mjs http://localhost:4173/ <outDir> 360 414 768 1024 128
      '#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(' src --exclude=theme.css
    ```
 
-3. `npm run build` and confirm the landing route ships under 150KB of compressed JavaScript.
+3. `npm run build` and confirm the landing route ships under 150KB of compressed JavaScript (it ships about 0.7KB today).
+4. `npm run check:responsive` passes, and a Lighthouse mobile run stays at 100 / 100 / 100 / 100.
 
 ## Performance budget
 

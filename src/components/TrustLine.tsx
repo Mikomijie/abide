@@ -1,3 +1,4 @@
+import { Church } from './Church'
 import { LowDataIcon, PhoneIcon } from './Icons'
 import { container } from './layout'
 import { SproutMark } from './SproutMark'
@@ -8,7 +9,9 @@ export function TrustLine() {
       <ul className={`${container} flex flex-col gap-3 py-6 text-ink sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-10`}>
         <li className="flex items-center gap-3 font-semibold text-primary">
           <SproutMark size={24} className="shrink-0" />
-          Made for The Waterbrook Church discipleship classes
+          <span>
+            Made for <Church /> discipleship classes
+          </span>
         </li>
         <li className="flex items-center gap-3">
           <PhoneIcon className="shrink-0 text-teal" />

@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { PlantIcon, SeedIcon, SproutIcon } from './Icons'
 import { container } from './layout'
-import { revealIndex, useReveal } from './useReveal'
+import { revealIndex } from './reveal'
 
 type Stage = { Icon: ComponentType<{ className?: string; size?: number }>; title: string; body: string }
 
@@ -34,10 +34,8 @@ function Sunday({ label, i }: { label: string; i: number }) {
 }
 
 export function HowItWorks() {
-  const pathRef = useReveal<HTMLDivElement>()
-
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="section-pad">
+    <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-4 section-pad">
       <div className={`${container} grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20`}>
         <div className="lg:sticky lg:top-12 lg:self-start">
           <h2 id="how-title" className="text-3xl">
@@ -50,7 +48,7 @@ export function HowItWorks() {
         </div>
 
         {/* The growth path: the line from one Sunday to the next, turned upright. */}
-        <div ref={pathRef} className="relative">
+        <div data-reveal-group className="relative">
           <div className="absolute top-2 bottom-2 left-[1.375rem] w-0.5 -translate-x-1/2 bg-border" aria-hidden="true" />
           <div
             className="reveal-grow absolute top-2 bottom-2 left-[1.375rem] w-0.5 -translate-x-1/2 bg-teal"

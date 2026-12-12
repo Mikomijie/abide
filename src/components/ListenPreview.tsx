@@ -41,7 +41,7 @@ export function ListenPreview({ className = '' }: { className?: string }) {
           <div className="h-1 rounded-full bg-surface-sunk">
             <div className="h-1 w-2/5 rounded-full bg-teal" />
           </div>
-          <div className="mt-1.5 flex justify-between text-2xs text-ink-muted">
+          <div className="mt-1.5 flex justify-between text-2xs text-ink-muted tabular-nums">
             <span>2:24</span>
             <span>6:00</span>
           </div>

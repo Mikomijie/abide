@@ -5,10 +5,10 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border">
       <div className={`${container} flex h-16 items-center justify-between gap-4`}>
-        <a href="/" className="flex items-center gap-2 text-primary no-underline" aria-label="Abide home">
+        <a href="/" className="flex items-center gap-2 text-primary no-underline hover:text-primary-hover" aria-label="Abide home">
           {/* The one load moment: the sprout draws itself once, then stays still. */}
           <SproutMark size={30} draw />
-          <span className="font-heading text-[1.375rem] font-semibold leading-none [font-variation-settings:'SOFT'_100,'WONK'_0]">
+          <span translate="no" className="font-heading text-[1.375rem] font-semibold leading-none [font-variation-settings:'SOFT'_100,'WONK'_0]">
             Abide
           </span>
         </a>

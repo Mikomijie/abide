@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react'
+import type { ReactNode } from 'react'
 
 type Props = {
   children: ReactNode
@@ -9,7 +9,8 @@ type Props = {
   captionAfter?: ReactNode
   className?: string
   frameClassName?: string
-  ref?: Ref<HTMLElement>
+  /** A soft cream panel behind the phone, so it stands in the layout. */
+  ground?: boolean
 }
 
 /** A phone frame around a static, token-built screen, always labelled as a preview. */
@@ -20,26 +21,34 @@ export function PhoneFrame({
   captionAfter,
   className = '',
   frameClassName = '',
-  ref,
+  ground = false,
 }: Props) {
   return (
-    <figure className={className} ref={ref}>
-      <div className={`rounded-phone bg-ink p-2 shadow-lift ${frameClassName}`}>
-        <div
-          className="flex aspect-[9/18.5] flex-col rounded-[calc(var(--radius-phone)-0.5rem)] bg-surface"
-          aria-hidden="true"
-        >
-          <div className="flex items-center justify-between px-5 pt-3 text-2xs font-semibold text-ink">
-            <span>7:15</span>
-            <svg viewBox="0 0 16 12" width="16" height="12">
-              <path d="M2 10.5v-2M6 10.5v-4.5M10 10.5V4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              <path d="M14 10.5V1.5" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
+    <figure className={className}>
+      <div className="relative">
+        {ground && (
+          <div
+            className="absolute -inset-x-3 top-[14%] -bottom-4 rounded-ui border border-border bg-surface-sunk sm:-inset-x-6 sm:-bottom-6"
+            aria-hidden="true"
+          />
+        )}
+        <div className={`relative rounded-phone bg-ink p-2 shadow-lift ${frameClassName}`}>
+          <div
+            className="flex aspect-[9/18.5] flex-col rounded-[calc(var(--radius-phone)-0.5rem)] bg-surface"
+            aria-hidden="true"
+          >
+            <div className="flex items-center justify-between px-5 pt-3 text-2xs font-semibold text-ink">
+              <span>7:15</span>
+              <svg viewBox="0 0 16 12" width="16" height="12">
+                <path d="M2 10.5v-2M6 10.5v-4.5M10 10.5V4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M14 10.5V1.5" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </div>
+            {children}
           </div>
-          {children}
         </div>
       </div>
-      <figcaption className="mt-4 text-center text-sm text-ink-muted">
+      <figcaption className={`${ground ? 'mt-8 sm:mt-10' : 'mt-4'} text-center text-sm text-ink-muted`}>
         <span className="sr-only">{description} </span>
         {caption}
         {captionAfter}

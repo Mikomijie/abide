@@ -74,7 +74,7 @@
   --duration-rise: 650ms;
   --stagger: 130ms;       /* hero entrance, between items */
   --stagger-reveal: 90ms; /* scroll reveals, between grouped items */
-  --demo-loop: 9s;        /* the hero phone's lesson demo, one shared timeline */
+  --demo-loop: 12s;       /* the hero phone's lesson demo, one shared timeline */
   --shadow-hover: 0 6px 16px -6px color-mix(in oklab, #5E5670 35%, transparent);
 }
 

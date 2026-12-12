@@ -1,5 +1,5 @@
 import { container } from './layout'
-import { revealIndex, useReveal } from './useReveal'
+import { revealIndex } from './reveal'
 
 const week = [
   ['Monday', 'The lesson is still fresh. Your notes are in your bag.'],
@@ -9,8 +9,6 @@ const week = [
 ] as const
 
 export function Problem() {
-  const weekRef = useReveal<HTMLDivElement>()
-
   return (
     <section aria-labelledby="problem-title" className="on-primary bg-primary text-on-primary section-pad">
       <div className={`${container} grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20`}>
@@ -31,7 +29,7 @@ export function Problem() {
           </figure>
         </div>
 
-        <div ref={weekRef}>
+        <div data-reveal-group>
           <dl className="border-b border-on-primary/20">
             {week.map(([day, line], i) => (
               <div key={day} style={revealIndex(i)} className="reveal-item grid gap-1 border-t border-on-primary/20 py-5 sm:grid-cols-[9rem_1fr] sm:gap-6">

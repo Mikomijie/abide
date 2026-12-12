@@ -117,7 +117,7 @@ Set: listen, question, low-data, progress, book, seed, sprout, plant, chevron.
 
 ## Logo
 
-The sprout is one continuous stroke (`design/sprout.svg`): a ground swoosh rises into the stem, a small leaf, then a larger leaf. Stroke `primary` on cream, `on-primary` on purple. The only amber variant is the single leaf on the final CTA band. The path uses `pathLength="1"` so it can draw itself with `stroke-dashoffset`.
+The sprout is one continuous stroke (`design/sprout.svg`): a ground swoosh rises into the stem, a small leaf, then a larger leaf. Stroke `primary` on cream, `on-primary` on purple. Amber appears in exactly two places: the single leaf on the final CTA band, and the brief reward leaf in the hero demo, which settles to teal. The path uses `pathLength="1"` so it can draw itself with `stroke-dashoffset`.
 
 ## Motion
 
@@ -132,14 +132,14 @@ Crafted but light. All content is readable without JavaScript: every hidden star
 | `--ease-out` | cubic-bezier(0.22, 1, 0.36, 1) | UI interactions |
 | `--duration-ui` | 200ms | UI interactions (150 to 250, never above 300) |
 | `--duration-draw` | 900ms | Sprout logo draw |
-| `--demo-loop` | 9s | The hero phone's lesson demo |
+| `--demo-loop` | 12s | The hero phone's lesson demo |
 | `--shadow-hover` | cream tinted | The soft shadow under a hovered button |
 
 - **Sprout logo:** the header mark draws itself once on load in under 1s, then stays still.
 - **Hero entrance:** headline, subline, actions and phone fade up 17px, 130ms apart.
 - **Scroll reveals:** two groups, the problem week and the how it works growth path. Each starts hidden only if it is below the fold, fires once at about 12% visibility with a 40px negative bottom margin, and its items fade up 16px in turn, 90ms apart. The growth path’s teal line grows down alongside. Hiding is instant; only the reveal transitions.
-- **Hero lesson demo:** one 9s CSS timeline shared by every moving part, looping after the entrance: the lesson text settles in, the audio bar fills, the week bar grows a little, the reflection question appears with an answer and a Done check lands, the sprout grows one more leaf, then it all fades softly back. The static markup is the final frame. It pauses on mouse hover, with the Pause preview button (touch and keyboard), and whenever the phone is off screen.
-- **Phone tilt:** the hero phone rests at 1.5° on mouse devices and straightens on hover. Straight on touch.
+- **Hero lesson demo:** one 12s CSS timeline shared by every moving part, looping after the entrance: the lesson text settles in, the audio bar fills, the reflection question appears with an answer, the week bar grows a little, a Done check lands, the sprout grows one more leaf in amber which then settles to teal, and a gentle reset follows. The text holds for about 9.5s and the question for about 5s. The phone is never blank: at the reset the text only dims to 45% and the bars drain. The static markup is the final frame (teal leaf, no amber). It pauses on mouse hover, with the Pause preview button (touch and keyboard), and whenever the phone is off screen.
+- **Phone tilt:** the hero phone rests at 1.5° on mouse devices and straightens on hover. Straight on touch. It stands on a soft `surface-sunk` ground panel that does not tilt, and grows to 22rem wide from 1280px.
 - **Buttons (`press`):** lift 2px with `--shadow-hover` on mouse hover (lift only on purple), press to `scale(0.97)`. The shadow sits on `::after` so only its opacity animates. There are no cards on the landing page, so nothing else lifts.
 - **Hover** effects only inside `@media (hover: hover) and (pointer: fine)`.
 - **No** parallax, counting numbers, typing text, or other looping motion beyond the one demo.
@@ -176,7 +176,9 @@ No testimonials section.
 ## Performance budget
 
 - Under 150KB compressed JavaScript on the landing route.
-- Landing page is prerendered to static HTML at build time, then hydrated.
+- Landing page is prerendered to static HTML at build time with the stylesheet inlined. No React ships to the browser; `src/client.ts` (about 0.7KB compressed) adds the reveals and the demo pause.
+- Animate `<svg>` elements, not paths inside them: transforms on SVG paths run on the main thread. The one exception is the sprout logo’s one time stroke draw, which the brief asks for.
+- No layout reads (`getBoundingClientRect` and friends) at load; use IntersectionObserver entries.
 - No autoplay video.
 - Images in WebP or AVIF with explicit width and height.
 - Everything below the fold lazy loaded.

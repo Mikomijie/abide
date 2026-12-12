@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
+import { Church } from './Church'
 import { ChevronIcon } from './Icons'
 import { container } from './layout'
 
-const faqs = [
+const faqs: { q: string; a: ReactNode }[] = [
   {
     q: 'Does Abide replace my discipleship class?',
     a: 'No. Abide is a companion to your class, not a replacement for it. Your class, your leader and the fellowship you share stay at the centre. Abide helps you carry the lesson through the week.',
@@ -20,7 +22,11 @@ const faqs = [
   },
   {
     q: 'How do I join my class?',
-    a: 'Ask your class leader at The Waterbrook Church. They will share how to join your class in Abide.',
+    a: (
+      <>
+        Ask your class leader at <Church />. They will share how to join your class in Abide.
+      </>
+    ),
   },
 ]
 
@@ -34,7 +40,7 @@ export function Faq() {
         <div className="border-t border-border">
           {faqs.map(({ q, a }) => (
             <details key={q} className="group border-b border-border">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-ink hover:text-primary [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-ink decoration-teal decoration-2 underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
                 {q}
                 <ChevronIcon className="chevron shrink-0 text-teal" />
               </summary>

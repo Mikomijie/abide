@@ -1,9 +1,10 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
+import { Church } from './Church'
 import { ListenIcon, LowDataIcon, ProgressIcon, QuestionIcon } from './Icons'
 import { container } from './layout'
 import { ListenPreview } from './ListenPreview'
 
-type Feature = { Icon: ComponentType<{ className?: string; size?: number }>; title: string; body: string }
+type Feature = { Icon: ComponentType<{ className?: string; size?: number }>; title: string; body: ReactNode }
 
 const more: Feature[] = [
   {
@@ -19,7 +20,12 @@ const more: Feature[] = [
   {
     Icon: ProgressIcon,
     title: 'Progress for class leaders',
-    body: 'Class leaders at The Waterbrook Church see who has opened the lesson and answered the questions, so they know who to encourage during the week.',
+    body: (
+      <>
+        Class leaders at <Church /> see who has opened the lesson and answered the questions, so
+        they know who to encourage during the week.
+      </>
+    ),
   },
 ]
 
