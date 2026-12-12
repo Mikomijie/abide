@@ -257,7 +257,7 @@ function landingFollowUp() {
     </div>
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
-        <img src="art/room-sunday.jpg" alt="" width="884" height="441" loading="lazy">
+        <img src="art/chapel-hills.jpg" alt="" width="884" height="441" loading="lazy">
         <div><h3>Session notes</h3><p>Find the passage, recap the teaching, and take a question into the week.</p><span>Read Walking by Faith</span></div>
       </a>
       <a href="#learn" class="follow-up-card">
@@ -306,11 +306,16 @@ function renderLanding() {
     </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
-      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">See what’s coming up</a></div>
+      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">Calendar ${icon('arrow-right')}</a></div>
       <div class="landing-cards">
-        <a href="#room/evening-fellowship" style="--card:#8a5400">${icon('hands-praying')}<h3>Fellowship</h3><p>Take 15 minutes for prayer and conversation.</p><span>Preview fellowship</span></a>
-        <a href="#room/sunday-school" style="--card:#57398f">${icon('book-bible')}<h3>Sunday School</h3><p>Open the Bible, ask questions, and grow together.</p><span>Preview the classroom</span></a>
-        <a href="#room/ministry-meeting" style="--card:#1f5a3d">${icon('people-group')}<h3>Church Meetings</h3><p>Bring your ministry team together and agree on what’s next.</p><span>Preview a meeting</span></a>
+        ${[
+          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400', 'room-fellowship'],
+          ['sunday-school', 'Sunday School', 'Open the Bible and ask questions.', '#57398f', 'room-sunday'],
+          ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d', 'room-meeting']
+        ].map(([id, title, text, color, art]) => `<a href="#room/${id}" style="--card:${color}">
+          <span class="room-art"><img src="art/${art}.jpg" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
+          <span class="room-body"><span><h3>${title}</h3><p>${text}</p></span><span class="room-go">${icon('arrow-right')}</span></span>
+        </a>`).join('')}
       </div>
     </section>
     ${landingFollowUp()}

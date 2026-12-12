@@ -124,15 +124,10 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .landing-section-head a{font-weight:800;text-decoration:underline;text-underline-offset:4px}
 .landing h2{font-size:clamp(1.9rem,4.6vw,3.25rem);letter-spacing:-.07em;line-height:1}
 .landing-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.landing-cards a{background:var(--card);border:1px solid #252219;border-radius:21px;padding:21px;display:flex;align-items:flex-start;flex-direction:column;gap:9px;transition:transform .22s,box-shadow .22s}
-.landing-cards a > i{background:#252219;color:var(--card);width:39px;height:39px;border-radius:13px;display:grid;place-items:center}
-.landing-cards h3{margin:2px 0 0;font-size:1.25rem;letter-spacing:-.04em}
-.landing-cards p{line-height:1.4}
-.landing-cards span{margin-top:auto;padding-top:6px;text-decoration:underline;text-underline-offset:3px;font-weight:800;font-size:.91rem}
 .landing-close{isolation:isolate;position:relative;background:#d2beff;border:1px solid #252219;border-radius:25px;display:flex;justify-content:space-between;align-items:center;min-height:170px;padding:28px clamp(21px,5vw,54px);overflow:hidden}
 .landing-close h2{margin-bottom:16px}
 .landing-close img{display:block;width:clamp(100px,28vw,290px);height:auto;margin:-33px -10px -35px 8px;rotate:-6deg;filter:drop-shadow(0 7px 0 #35254f34);transition:rotate .25s,scale .25s}
-@media(hover:hover){.landing-cards a:hover{transform:translateY(-4px);box-shadow:0 5px 0 #252219}.landing-close:hover img{rotate:1deg;scale:1.04}}
+@media(hover:hover){.landing-cards a:hover{transform:translateY(-5px)}.landing-close:hover img{rotate:1deg;scale:1.04}}
 @media(max-width:720px){.landing-hero{grid-template-columns:1fr}.landing-visual{min-height:0;aspect-ratio:1.58;border-left:0;border-top:1px solid #252219}.landing-cards{grid-template-columns:1fr}.landing-section-head{align-items:flex-start}.landing-section-head a{max-width:130px;text-align:right;font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){.landing-close:hover img{rotate:-6deg;scale:1}}
 .leaf-sticker{position:absolute;right:0;bottom:-9px;width:clamp(70px,10vw,135px);height:auto;rotate:12deg;filter:drop-shadow(0 4px 0 #241d2855)}
@@ -485,8 +480,6 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .landing .demo-heading a,.landing .demo-heading .eyebrow,.follow-up-intro p{color:inherit}
 .follow-up-card{color:#211e17}
 .landing .landing-rooms,.landing .landing-close{margin-block:44px}
-.landing-cards a{color:#fff8e8;border-color:var(--card)}
-.landing-cards a > i{background:#fff8e8;color:var(--card)}
 .ticker{display:flex;overflow:hidden;width:104vw;margin:34px 0 0 calc(50% - 52vw);padding:8px 0;background:#e4f180;color:#211e17;border-block:2px solid #232018;box-shadow:0 7px 0 #232018;rotate:-1.6deg}
 .landing .ticker + section{margin-top:38px}
 .ticker-track{flex:none;display:flex;align-items:center;white-space:nowrap;font:italic clamp(1.6rem,4vw,2.3rem) "Instrument Serif",Georgia,serif;animation:ticker 40s linear infinite}
@@ -571,3 +564,14 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .demo-present{justify-self:center;width:min(100%,340px);min-height:52px;border:0;border-radius:999px;background:#ffdb73;color:#211e17;font:inherit;font-weight:800;cursor:pointer}
 .demo-present:disabled{background:transparent;color:#fff8e8cc;cursor:default}
 .board-demo button:focus-visible{outline:3px solid #e4f180;outline-offset:3px}
+
+/* Landing room cards */
+.landing-cards a{display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:#fff8e8;border:2px solid #232018;border-radius:24px;box-shadow:0 7px 0 #232018;transition:transform .22s}
+.room-art{position:relative;display:block;aspect-ratio:2/1;border-bottom:2px solid #232018}
+.room-art img{display:block;width:100%;height:100%;object-fit:cover}
+.room-when{position:absolute;left:12px;bottom:12px;padding:5px 12px;border:1.5px solid #232018;border-radius:999px;background:#fff8e8;color:#232018;font-size:.78rem;font-weight:800}
+.room-body{flex:1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px}
+.landing-cards h3{margin:0 0 4px;font-size:1.35rem;letter-spacing:-.04em}
+.landing-cards p{margin:0;font-size:.95rem;line-height:1.4}
+.room-go{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#fff8e8;color:var(--card)}
+.landing-cards{margin-bottom:7px}
