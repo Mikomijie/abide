@@ -22,7 +22,7 @@ const roomContent = document.querySelector('#room-content');
 let audio;
 let soundEnabled = false;
 let lastTone = 0;
-const newClassroom = () => ({ dock: 'closed', mic: 'muted', hand: 'down', lastTool: 'layer-group', chat: [], questions: [] });
+const newClassroom = () => ({ dock: 'closed', mic: 'muted', hand: 'down', lastTool: 'layer-group', chat: [], questions: [], amens: 0 });
 let room = newClassroom();
 
 const icon = name => '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i>';
@@ -97,7 +97,7 @@ function calendar() {
         <p class="calendar-demo">Sample weekly schedule</p><a class="learn-entry" href="#learn">${icon('book-open')} Continue learning</a>
       </section>
       <section class="up-next" aria-labelledby="up-next-title">
-        <img src="art/photo-chapel.jpg" alt="" width="1200" height="500">
+        <img src="art/cathedral-lagos.webp" alt="" width="1200" height="500">
         <div class="up-next-content">
           <div><p class="eyebrow">Up next</p><h2 id="up-next-title">${upcoming?.details.title ?? 'No more sessions this week'}</h2>
           ${upcoming ? `<p>${upcoming.date.getTime() === today ? 'Today' : weekday.format(upcoming.date) + ' ' + upcoming.date.getUTCDate()} · ${upcoming.label}</p>` : ''}</div>
@@ -109,7 +109,7 @@ function calendar() {
   </div>`;
 }
 
-const roomArt = ['photo-sunday.jpg', 'photo-study.jpg', 'photo-team.jpg', 'photo-prayer.jpg'];
+const roomArt = ['room-fellowship.webp', 'room-sunday-school.webp', 'room-ministry-team.webp', 'room-midweek-prayer.webp'];
 const roomCategories = ['All rooms', 'Fellowship', 'Sunday School', 'Church Meeting'];
 let roomFilter = 0;
 
@@ -185,7 +185,7 @@ function noteReading() {
       </div>
       ${note.quote ? `<blockquote class="note-quote"><p>“${note.quote}”</p><cite>${note.citation}</cite></blockquote>` : ''}
       <div class="note-summary"><h3>Session notes</h3><p>${note.summary}</p></div>
-      <div class="note-reflection"><img class="reflection-sticker" src="art/${event.kind === 'Church Meeting' ? 'fellowship' : 'prayer'}-sticker.png" alt="" width="44" height="44"><div><h3>${note.heading || 'Reflection'}</h3><p>${note.reflection || event.prompt}</p></div></div>
+      <div class="note-reflection"><img class="reflection-sticker" src="art/${event.kind === 'Church Meeting' ? 'fellowship' : 'prayer'}-sticker.webp" alt="" width="44" height="44"><div><h3>${note.heading || 'Reflection'}</h3><p>${note.reflection || event.prompt}</p></div></div>
     </div>`;
 }
 
@@ -229,7 +229,7 @@ function demoPage(index) {
 function landingDemo() {
   return `<section class="landing-demo" aria-labelledby="landing-demo-title">
     <div class="landing-section-head demo-heading">
-      <div class="sticker-heading"><img src="art/lamp-sticker.png" alt="" width="68" height="68" loading="lazy"><h2 id="landing-demo-title" tabindex="-1">Try the board.</h2></div>
+      <h2 id="landing-demo-title" tabindex="-1">Try the board.</h2>
       <a href="#room/sunday-school">Classroom ${icon('arrow-right')}</a>
     </div>
     <div class="board-demo">
@@ -252,16 +252,16 @@ function landingDemo() {
 function landingFollowUp() {
   return `<section class="landing-follow-up" aria-labelledby="landing-follow-up-title">
     <div class="follow-up-intro">
-      <div class="sticker-heading"><img src="art/prayer-sticker.png" alt="" width="68" height="68" loading="lazy"><h2 id="landing-follow-up-title">Keep learning through the week.</h2></div>
+      <h2 id="landing-follow-up-title">Keep learning through the week.</h2>
       <p>Recap it, then live it.</p>
     </div>
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
-        <img src="art/photo-chapel.jpg" alt="" width="884" height="441" loading="lazy">
+        <img src="art/notes-bible.webp" alt="" width="900" height="600" loading="lazy">
         <div><h3>Session notes</h3><p>Find the passage, recap the teaching, and take a question into the week.</p><span>Read Walking by Faith</span></div>
       </a>
       <a href="#learn" class="follow-up-card">
-        <img src="art/photo-bible.jpg" alt="" width="884" height="441" loading="lazy">
+        <img src="art/lesson-reader.webp" alt="" width="1200" height="800" loading="lazy">
         <div><h3>Your next lesson</h3><p>Study in English, Pidgin, or Yoruba, then try a quiz or flashcard.</p><span>Try a sample lesson</span></div>
       </a>
     </div>
@@ -328,17 +328,17 @@ function renderLanding() {
         <p>Short fellowships, Sunday School and team meetings, wherever you are.</p>
         <div class="landing-hero-actions">
           <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
-          <a class="landing-demo-link" href="/app/login">Sign in</a>
+          <a class="landing-demo-link" href="#learn">${icon('book-open')} Try a lesson</a>
         </div>
       </div>
       <figure class="landing-visual">
-        <img class="landing-scene" src="art/photo-fellowship.jpg" alt="Black young adults gathered in a living room, holding hands in prayer" width="1200" height="800" fetchpriority="high">
+        <img class="landing-scene" src="art/hero-bible-friends.webp" alt="Three young women on a sofa in Lagos, laughing as they read the Bible together" width="1400" height="933" fetchpriority="high">
         <a class="hero-next" href="#room/${roomIds[1]}"><span>${icon('book-bible')}</span><span><strong>${events[1].title}</strong><small>${events[1].time}</small></span>${icon('arrow-right')}</a>
       </figure>
     </section>
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">${[['Pray together', 'fellowship'], ['Open the Word', 'bible'], ['Grow in faith', 'faith']]
-        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.png" alt="" width="52" height="52">').join('').repeat(4)}</div>
+        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.webp" alt="" width="52" height="52">').join('').repeat(4)}</div>
     </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
@@ -362,8 +362,9 @@ function renderLanding() {
         <nav aria-label="Get started"><h2>Get started</h2><a href="#join">Join</a><a href="/app/login">Sign in</a><a href="#companion">Companion</a></nav>
       </div>
       <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/church-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
-      <div class="footer-base"><p>For The Waterbrook Church discipleship classes</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
+      <div class="footer-base"><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
+    <a class="buddy-launcher" href="#companion">${window.abideCompanion.buddy('small')}<span>Something on your mind?</span></a>
   </div>`;
   typeHeadline(main.querySelector('[data-typed]'));
 }
@@ -465,16 +466,47 @@ function avatar(person) {
   return '<span class="avatar" style="--avatar:' + person.color + '" aria-hidden="true">' + person.initials + '</span>';
 }
 
+const roomColors = { 'Fellowship': '#8a5400', 'Sunday School': '#57398f', 'Church Meeting': '#1f5a3d' };
+
+// Amen: a few praying hands drift up from the island. Purely visual; the status line says it for screen readers.
+function sayAmen(button) {
+  room.amens += 1;
+  main.querySelector('.amen-status').textContent = 'You said amen' + (room.amens > 1 ? ' ' + room.amens + ' times.' : '.');
+  button.querySelector('.amen-count').textContent = room.amens;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = button.getBoundingClientRect();
+  for (let i = 0; i < 4; i++) {
+    const bubble = document.createElement('span');
+    bubble.className = 'amen-bubble' + (i ? ' is-small' : '');
+    bubble.setAttribute('aria-hidden', 'true');
+    bubble.innerHTML = icon(i === 2 ? 'heart' : 'hands-praying');
+    bubble.style.left = box.left + box.width / 2 + 'px';
+    bubble.style.top = box.top + 'px';
+    bubble.style.setProperty('--drift', (Math.random() * 120 - 60).toFixed(0) + 'px');
+    bubble.style.setProperty('--spin', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+    bubble.style.animationDelay = i * 90 + 'ms';
+    bubble.addEventListener('animationend', () => bubble.remove());
+    document.body.append(bubble);
+  }
+}
+
 function renderClassroom(event) {
   document.title = event.title + ' — Abide';
   main.innerHTML = `<div class="view classroom">
     <div class="classroom-heading">
       <a class="back-link" href="#rooms">${icon('chevron-left')} All rooms</a>
-      <div class="classroom-session">
-        <div><p class="eyebrow">${event.kind} · Demo classroom</p>
-          <h1 tabindex="-1">${event.title}</h1></div>
-        <img src="art/${roomArt[events.indexOf(event)]}" alt="" width="160" height="90">
-      </div>
+      <section class="room-hero" style="--room:${roomColors[event.kind]}">
+        <img class="room-hero-photo" src="art/${roomArt[events.indexOf(event)]}" alt="" width="1200" height="800">
+        <div class="room-hero-copy">
+          <p class="room-live"><span class="live-dot" aria-hidden="true"></span>Live now <span>· ${event.kind} · demo</span></p>
+          <h1 tabindex="-1">${event.title}</h1>
+          <p class="room-hero-meta"><span>${icon('book-bible')} ${event.passage}</span><span>${icon('clock')} ${event.time.replace(/ WAT$/, '')}</span></p>
+        </div>
+        <div class="room-stage">
+          <span class="stage-ring" aria-hidden="true"><i></i><i></i>${avatar(samplePeople[0])}</span>
+          <span><strong>${samplePeople[0].name} is ${event.kind === 'Church Meeting' ? 'leading' : 'teaching'}</strong><small>${samplePeople.length - 1} others listening</small></span>
+        </div>
+      </section>
     </div>
     <div class="classroom-grid">
       <aside class="class-menu" aria-label="Room menu">
@@ -495,6 +527,7 @@ function renderClassroom(event) {
       <div class="dock-controls">
         <button type="button" class="dock-control" data-mic aria-pressed="false" aria-label="Demo microphone" title="Demo microphone">${icon('microphone-slash')}<span>Mic</span></button>
         <button type="button" class="dock-control" data-hand aria-pressed="false" aria-label="Raise hand" title="Raise hand">${icon('hand')}<span>Hand</span></button>
+        <button type="button" class="dock-control dock-amen" data-amen aria-label="Say amen" title="Say amen">${icon('hands-praying')}<span>Amen</span><b class="amen-count" aria-hidden="true"></b></button>
         <button type="button" class="dock-control" data-dock-toggle aria-expanded="false" aria-controls="class-dock-tools" aria-label="Show class tools">${icon('layer-group')}<span>Tools</span></button>
       </div>
       <div class="dock-tools" id="class-dock-tools" hidden>
@@ -503,6 +536,7 @@ function renderClassroom(event) {
         <button data-class-section="notes" data-tool-icon="book-open" aria-controls="class-stage">${icon('book-open')} Notes</button>
       </div>
     </nav>
+    <p class="amen-status visually-hidden" role="status"></p>
   </div>`;
   showSection('board', event);
   main.querySelector('h1').focus({ preventScroll: true });
@@ -517,7 +551,7 @@ function showSection(section, event) {
   }
   if (section === 'people') {
     stage.innerHTML = '<h2>People in class</h2><p class="detail">Sample roster for this classroom preview.</p><ul class="roster-list">' +
-      samplePeople.map(person => '<li>' + avatar(person) + '<span><strong>' + person.name + '</strong><small>' + person.role +
+      samplePeople.map(person => '<li' + (person.role === 'Host' ? ' class="is-speaking"' : '') + '>' + (person.role === 'Host' ? '<span class="stage-ring" aria-hidden="true"><i></i><i></i>' + avatar(person) + '</span>' : avatar(person)) + '<span><strong>' + person.name + '</strong><small>' + (person.role === 'Host' ? 'Host · speaking' : person.role) +
         (person.role === 'You' && room.hand === 'raised' ? ' · Hand raised' : '') + '</small></span></li>').join('') + '</ul>';
   } else if (section === 'chat' || section === 'questions') {
     const isChat = section === 'chat';
@@ -646,6 +680,8 @@ main.addEventListener('click', event => {
     setClassDock('closed');
     showSection(button.dataset.classSection, events[roomIndex]);
     main.querySelector('#class-stage h2').focus();
+  } else if (button.hasAttribute('data-amen')) {
+    sayAmen(button);
   } else if (button.hasAttribute('data-mic')) {
     room.mic = room.mic === 'muted' ? 'live' : 'muted';
     button.setAttribute('aria-pressed', room.mic === 'live');
@@ -717,8 +753,28 @@ document.addEventListener('keydown', event => {
   }
 });
 
+// Landing navbar: a solid bar once the page scrolls, and a menu on small screens.
+const pageHeader = document.querySelector('.shell > header');
+const siteNav = document.querySelector('#site-nav');
+const menuToggle = document.querySelector('.menu-toggle');
+function setMenu(open) {
+  siteNav.classList.toggle('is-open', open);
+  menuToggle.setAttribute('aria-expanded', open);
+  menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  menuToggle.innerHTML = icon(open ? 'xmark' : 'bars');
+}
+menuToggle.addEventListener('click', () => setMenu(!siteNav.classList.contains('is-open')));
+siteNav.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && siteNav.classList.contains('is-open')) { setMenu(false); menuToggle.focus(); }
+});
+const markScrolled = () => pageHeader.classList.toggle('is-scrolled', scrollY > 8);
+addEventListener('scroll', markScrolled, { passive: true });
+
 window.addEventListener('hashchange', () => {
+  setMenu(false);
   render();
   window.scrollTo(0, 0);
+  markScrolled();
 });
 render();

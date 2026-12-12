@@ -172,7 +172,7 @@
 
   function markup() {
     return `<div id="abide-learning"><div class="learn-cover">
-        <div class="learn-cover-copy"><div class="sticker-heading"><h1>Learn</h1><img src="art/faith-sticker.png" alt="" width="58" height="58"></div><p>Study, practice, and review church teaching.</p></div>
+        <div class="learn-cover-copy"><div class="sticker-heading"><h1>Learn</h1><img src="art/faith-sticker.webp" alt="" width="58" height="58"></div><p>Study, practice, and review church teaching.</p></div>
         <img src="art/room-sunday.webp" alt="" width="884" height="441">
       </div>
       <p class="learn-local">Preview data is saved in this browser.</p>

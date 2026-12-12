@@ -26,7 +26,7 @@
         <p class="pass-role join-student">Member</p>
         <p class="pass-role join-leader">Facilitator</p>
       </div>
-      <img class="pass-art join-student" src="art/bible-sticker.png" alt="" width="240" height="240">
+      <img class="pass-art join-student" src="art/bible-sticker.webp" alt="" width="240" height="240">
       <img class="pass-art join-leader" src="art/church-sticker.webp" alt="" width="240" height="240">
     </div>
   </div>`;
