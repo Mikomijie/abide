@@ -18,6 +18,7 @@ npm run preview      # serve the production build
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
 npm run check:tokens # fails if a raw color appears outside theme.css
+npm run check:emoji   # fails on an emoji in the source or seed (lint runs it too)
 npm run check        # lint + typecheck + check:tokens
 npm run check:responsive  # landing, 320 to 1920: no sideways scroll, nothing past the edge, no clipped text
 npm run check:app         # every /app screen with mocked Supabase, 360 to 1280 (builds itself)

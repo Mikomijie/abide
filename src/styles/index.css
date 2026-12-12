@@ -413,7 +413,7 @@ details[open] .chevron {
     opacity var(--duration-ui) linear;
 }
 .quiz-tick {
-  visibility: hidden;
+  opacity: 0;
 }
 .quiz-option.is-picked {
   border-color: var(--color-primary);
@@ -424,7 +424,7 @@ details[open] .chevron {
   background-color: color-mix(in oklab, var(--color-sage) 12%, var(--color-surface));
 }
 .quiz-option.is-picked[data-option='right'] .quiz-tick {
-  visibility: visible;
+  opacity: 1;
 }
 [aria-disabled='true'] {
   cursor: default;

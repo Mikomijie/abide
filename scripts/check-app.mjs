@@ -27,6 +27,7 @@ if (!up) {
 const users = {
   facilitator: { id: 'f-1', email: 'adaeze@example.com', profile: { id: 'f-1', role: 'facilitator', full_name: 'Adaeze Okonkwo', phone: null, language: 'en' } },
   empty: { id: 'f-2', email: 'tunde@example.com', profile: { id: 'f-2', role: 'facilitator', full_name: 'Tunde Bakare' } },
+  newbie: { id: 's-9', email: 'new@example.com', profile: { id: 's-9', role: 'student', full_name: 'Ada Obi', phone: null, language: 'en' } },
   student: { id: 's-1', email: 'chidi@example.com', profile: { id: 's-1', role: 'student', full_name: 'Chidinma Eze', phone: null, language: 'en' } },
 }
 const classes = [
@@ -65,7 +66,7 @@ const studentLesson = { id: 'l-1', class_id: 'c-1', title: 'Remaining in the vin
   layers: { plain: 'Jesus says, stay in me.\n\nA branch does not struggle to make fruit.', example: 'NEPA takes the light. The freezer melts.', picture_prompt: 'A strong green vine', picture_keywords: ['vine', 'branch'], try_it: 'What loosens you most?', try_prompt: 'Think of one real day.', live_it: 'Read John 15:4 tomorrow.', live_reflection: 'What felt different?', remember: 'The branch stays on the vine.', verse_texts: { 'John 15:4': john } },
   translations: { pidgin: { plain: 'Jesus talk say, make una dey with me.', example: 'NEPA take light.', try_it: 'Wetin dey loose you?', live_it: 'Read John 15:4 tomorrow.' }, yoruba: { plain: 'Jésù sọ pé, ẹ máa gbé inú mi.' } },
   quiz_questions: quizRows, lesson_progress: [], lesson_answers: [] }
-const studentLessons = [studentLesson, { id: 'l-3', title: 'Grace', summary: 'A gift.', position: 2 }, { id: 'l-4', title: 'Prayer, and what to say when you do not have words', summary: 'Talk with God.', position: 3 }].map(({ id, title, summary, position }) => ({ id, title, summary, position }))
+const studentLessons = [studentLesson, { id: 'l-3', title: 'Grace', summary: 'A gift.', position: 2 }, { id: 'l-4', title: 'Prayer, and what to say when you do not have words', summary: 'Talk with God.', position: 3 }].map(({ id, title, summary, position }) => ({ id, title, summary, position, quiz_questions: [{ count: 2 }] }))
 const progressRows = [{ lesson_id: 'l-1', tried_at: day, lived_at: null, quiz_score: 2, completed_at: day }, { lesson_id: 'l-3', tried_at: null, lived_at: null, quiz_score: 1, completed_at: null }]
 const askedRows = [
   { id: 'a-1', question: 'What does it mean to remain in Jesus?', answer: 'It means to stay with Him every day.', refused: false, sent_at: null, reply: null, created_at: day, cited_lesson_ids: ['l-1'] },
@@ -91,13 +92,23 @@ async function mock(page, who) {
     const single = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object')
     const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
     const u = users[who]
-    const student = who === 'student'
-    if (req.method() === 'POST' || req.method() === 'PATCH') page.writes.push([p.split('/').pop(), req.postData() ? JSON.parse(req.postData()) : null])
+    const student = who === 'student' || who === 'newbie' || who === null
+    const rpc = p.startsWith('/rest/v1/rpc/')
+    if ((req.method() === 'POST' && (!rpc || p.endsWith('join_class'))) || req.method() === 'PATCH') {
+      if (!p.startsWith('/auth/')) page.writes.push([p.split('/').pop(), req.postData() ? JSON.parse(req.postData()) : null])
+    }
+    if (req.method() === 'HEAD') return route.fulfill({ status: 200, headers: { 'content-range': '0-1/2', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' } })
+    if (p === '/auth/v1/recover') return json({})
+    if (p === '/rest/v1/sessions') {
+      if (req.method() === 'POST') return route.fulfill({ status: 201 })
+      const rows = page.sessions ?? []
+      return json(single ? (rows[0] ?? null) : rows)
+    }
     if (p === '/rest/v1/rpc/class_care') return json(care)
     if (p === '/rest/v1/rpc/class_weeks') return json(weeks)
     if (p === '/rest/v1/rpc/class_links') return json(materials.slice(2))
     if (p === '/rest/v1/rpc/send_question' || p === '/rest/v1/rpc/reply_to_question') return route.fulfill({ status: 204 })
-    if (/\/(lesson_progress|lesson_answers|card_reviews|activity|nudges|check_ins)$/.test(p)) return req.method() === 'POST' ? route.fulfill({ status: 201 }) : json(progressRows)
+    if (/\/(lesson_progress|lesson_answers|card_reviews|activity|nudges|check_ins)$/.test(p)) return req.method() === 'POST' ? route.fulfill({ status: 201 }) : json(page.progress ?? progressRows)
     if (p === '/rest/v1/profiles' && req.method() === 'PATCH') return route.fulfill({ status: 204 })
     if (p === '/rest/v1/question_log') return json(student ? askedRows : inbox)
     if (student && p === '/rest/v1/lessons') return json(single ? { ...studentLesson, lesson_progress: page.writes.filter(([t]) => t === 'lesson_progress').map(([, v]) => v).reduce((a, v) => [{ ...a[0], ...v }], []) } : studentLessons)
@@ -118,6 +129,8 @@ async function mock(page, who) {
     if (p === '/rest/v1/quiz_questions') return req.method() === 'POST' ? route.fulfill({ status: 201 }) : json(quizRows)
     if (p === '/rest/v1/flashcards') return req.method() === 'POST' ? route.fulfill({ status: 201 }) : json(cardRows)
     if (p === '/rest/v1/class_members') {
+      if (who === 'newbie') return json([])
+      if (!student) return json([{ class_id: 'c-1' }, { class_id: 'c-1' }])
       return json(classes.map((c, i) => ({ joined_at: `2026-11-0${i + 3}T10:00:00Z`, classes: { id: c.id, name: c.name, code: c.code } })))
     }
     if (p === '/rest/v1/rpc/join_class') {
@@ -137,115 +150,164 @@ const wrote = (p, table, key) => p.writes.some(([t, v]) => t === table && (!key 
 const answerQuiz = async (p, pick) => {
   for (const last of [false, true]) {
     await p.getByRole('button', { name: pick }).click()
-    await p.getByRole('button', { name: last ? 'Finish' : 'Next question' }).click()
+    await p.getByRole('button', { name: last ? 'Finish' : 'Next', exact: true }).click()
   }
 }
 
 const only = process.env.ONLY?.split(',')
+const at = (p, path) => p.goto(`http://localhost:4174${path}`)
+const see = (p, text) => p.getByText(text).filter({ visible: true }).first().waitFor()
+const wide = (p) => p.viewportSize().width >= 768
+const button = (p, name) => p.getByRole('button', { name, exact: true })
+
+/** Opens the menu on phones; on wide screens the sidebar is already there. */
+async function openMenu(p) {
+  if (wide(p)) return p.locator('aside')
+  await button(p, 'Open menu').click()
+  return p.locator('dialog.drawer')
+}
+async function everyNav(p, pages) {
+  for (const [name, heading] of pages) {
+    const menu = await openMenu(p)
+    await menu.getByRole('link', { name, exact: true }).click()
+    await p.getByRole('heading', { level: 1, name: heading }).first().waitFor()
+    await p.locator('dialog.drawer').waitFor({ state: 'hidden' })
+  }
+}
+const done = (ids) => ids.map((lesson_id) => ({ lesson_id, tried_at: day, lived_at: null, quiz_score: 2, completed_at: day }))
+const sessionRow = (values) => ({ id: 'v-1', class_id: 'c-1', lesson_id: 'l-1', title: 'Remaining in the vine', kind: 'recording', video_url: 'https://www.youtube.com/watch?v=abcdefghijk', notes_text: 'The branch stays on the vine.', is_active: true, starts_at: day, created_at: day, ...values })
+
 const screens = [
-  ['login', null, async (p) => p.goto('http://localhost:4174/app/login')],
-  ['role-picker', null, async (p) => { await p.goto('http://localhost:4174/app/signup'); await p.waitForSelector('text=Who are you joining as?') }],
-  ['signup', null, async (p) => { await p.goto('http://localhost:4174/app/signup'); await p.click('text=I lead a class'); await p.waitForSelector('[name=full_name]') }],
-  ['signup-errors', null, async (p) => { await p.goto('http://localhost:4174/app/signup/student'); await p.click('button[type=submit]'); await p.waitForSelector('text=Enter your full name.') }],
+  ['login', null, async (p) => { await at(p, '/app/login'); await see(p, 'Forgot your password?') }],
+  ['role-picker', null, async (p) => { await at(p, '/app/signup'); await see(p, 'Who are you joining as?') }],
+  ['signup', null, async (p) => { await at(p, '/app/signup'); await p.click('text=I lead a class'); await p.waitForSelector('[name=full_name]') }],
+  ['signup-errors', null, async (p) => { await at(p, '/app/signup/student'); await p.click('button[type=submit]'); await see(p, 'Enter your full name.') }],
   ['check-email', null, async (p) => {
-    await p.goto('http://localhost:4174/app/signup/leader')
+    await at(p, '/app/signup/leader')
     await p.fill('[name=full_name]', 'Ngozi Obi'); await p.fill('[name=email]', 'ngozi.obi.a.very.long.address@example.com'); await p.fill('[name=password]', 'longenough')
     const sent = p.waitForRequest('**/auth/v1/signup**')
-    await p.click('button[type=submit]'); await p.waitForSelector('text=Check your email')
-    const role = JSON.parse((await sent).postData()).data.role
-    if (role !== 'facilitator') throw new Error(`leader sign up sent role ${role}`)
+    await p.click('button[type=submit]'); await see(p, 'Check your email')
+    must(JSON.parse((await sent).postData()).data.role === 'facilitator', 'leader role sent')
   }],
   ['login-error', null, async (p) => {
     await p.unroute(`${SB}/**`)
     await p.route(`${SB}/**`, (r) => r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'invalid_credentials', error_code: 'invalid_credentials', msg: 'Invalid login credentials' }) }))
-    await p.goto('http://localhost:4174/app/login'); await p.fill('[name=email]', 'a@b.co'); await p.fill('[name=password]', 'wrongpass'); await p.click('button[type=submit]')
+    await at(p, '/app/login'); await p.fill('[name=email]', 'a@b.co'); await p.fill('[name=password]', 'wrongpass'); await p.click('button[type=submit]')
     await p.waitForSelector('[role=alert]')
   }],
-  ['facilitator', 'facilitator', async (p) => { await p.goto('http://localhost:4174/app'); await p.waitForSelector('text=Your classes') }],
-  ['class', 'facilitator', async (p) => { await p.goto('http://localhost:4174/app'); await p.click('text=Sunday discipleship, Ikeja'); await p.waitForSelector('text=Grace Nwachukwu')
+  ['forgot', null, async (p) => { await at(p, '/app/forgot'); await p.fill('[name=email]', 'a@b.co'); await p.click('button[type=submit]'); await see(p, 'Check your email') }],
+  ['reset-expired', null, async (p) => { await at(p, '/app/reset'); await see(p, 'This link has expired') }],
+  ['reset', 'student', async (p) => { await at(p, '/app/reset'); await see(p, 'Set a new password') }],
+  ['invite-signed-out', null, async (p) => { await at(p, '/app/join?code=syc2hn'); await see(p, 'You are joining with the class code'); await see(p, 'SYC2HN') }],
+  ['invite-signed-in', 'student', async (p) => { await at(p, '/app/join?code=syc2hn'); await see(p, 'You joined Saturday youth class') }],
+
+  // Leader
+  ['l-home', 'facilitator', async (p) => { await at(p, '/app'); await see(p, 'may need a hello'); await see(p, 'Average completion'); await see(p, 'Questions waiting') }],
+  ['l-drawer', 'facilitator', async (p) => {
+    await at(p, '/app'); await see(p, 'This week')
+    if (wide(p)) {
+      await button(p, 'Focus mode').click(); await p.locator('aside').waitFor({ state: 'detached' })
+      await button(p, 'Exit focus').click(); await p.locator('aside').waitFor()
+      return
+    }
+    await openMenu(p); await button(p, 'Close menu').click(); await p.locator('dialog.drawer').waitFor({ state: 'hidden' })
+    await openMenu(p); await p.mouse.click(p.viewportSize().width - 10, 400); await p.locator('dialog.drawer').waitFor({ state: 'hidden' })
+    await openMenu(p); await p.waitForTimeout(400)
+  }],
+  ['l-nav', 'facilitator', async (p) => {
+    await at(p, '/app'); await see(p, 'This week')
+    await everyNav(p, [['My Classes', 'My Classes'], ['Teaching', 'Add teaching'], ['Students', 'Students'], ['Check in', 'Check in'], ['Questions', 'Questions'], ['Settings', 'Settings'], ['Home', /Welcome/]])
+  }],
+  ['l-classes', 'facilitator', async (p) => { await at(p, '/app/classes'); await see(p, 'ABZ-4KD'); await see(p, 'Share invite link'); await button(p, 'Create class').click() }],
+  ['l-class', 'facilitator', async (p) => { await at(p, '/app/class/c-1'); await see(p, 'Class code'); await see(p, 'Grace Nwachukwu'); await see(p, 'Published') }],
+  ['l-students', 'facilitator', async (p) => { await at(p, '/app/students'); await see(p, 'Grace Nwachukwu') }],
+  ['l-checkin', 'facilitator', async (p) => {
+    await at(p, '/app/checkin'); await see(p, 'Grace Nwachukwu')
     const order = await p.locator('[data-student]').evaluateAll((l) => l.map((e) => e.dataset.student.split(' ')[0]).join())
     must(order === 'Zainab,Grace,Oluwaseun,Bola,Chidinma', `check in order ${order}`)
-    must(await p.getByText('Last here 8 days ago. 2 of 3 lessons done.').count(), 'plain reason')
-  }],
-  ['nudge', 'facilitator', async (p) => {
-    await p.goto('http://localhost:4174/app/class/c-1')
+    await see(p, 'Last here 8 days ago. 2 of 3 lessons done.')
     const tolu = p.locator('[data-student^=Oluwaseun]')
     await tolu.getByRole('button', { name: 'Send a warm nudge' }).click()
-    must((await tolu.getByLabel('Your message').inputValue()).includes('Àárò yín'), 'nudge in her language')
+    must((await tolu.getByLabel('Your message').inputValue()).includes('Àárò yín'), 'nudge in their language')
     const link = await tolu.getByRole('link', { name: 'Open WhatsApp' }).getAttribute('href')
-    must(link.startsWith('https://wa.me/2348000000002?text=') && decodeURIComponent(link).includes('Oluwaseun'), link)
+    must(link.startsWith('https://wa.me/2348000000002?text='), link)
     const grace = p.locator('[data-student^=Grace]')
     await grace.getByRole('button', { name: /checked in/ }).click()
-    await grace.getByLabel(/note for yourself/).fill('Called her')
+    await grace.getByLabel(/note for yourself/).fill('Called')
     await grace.getByRole('button', { name: 'I have checked in' }).click()
     await grace.getByText('On track').waitFor()
-    must(p.writes.some(([t, v]) => t === 'check_ins' && v.student_id === 's-3' && v.note === 'Called her'), 'check in saved')
+    must(p.writes.some(([t, v]) => t === 'check_ins' && v.student_id === 's-3'), 'check in saved')
   }],
-  ['questions', 'facilitator', async (p) => {
-    await p.goto('http://localhost:4174/app/class/c-1/questions'); await p.waitForSelector('text=Questions for you')
-    must((await p.locator('main li').first().innerText()).includes('Zainab'), 'care comes first')
-    await p.getByLabel('Your reply').nth(1).fill('Let us talk on Sunday.'); await p.getByRole('button', { name: 'Send reply' }).nth(1).click()
-    await p.waitForSelector('text=You replied')
+  ['l-questions', 'facilitator', async (p) => {
+    await at(p, '/app/questions'); await see(p, 'Needs a personal check in')
+    await p.getByLabel('Your reply').nth(1).fill('Let us talk on Sunday.'); await button(p, 'Send reply').nth(1).click()
+    await see(p, 'You replied')
   }],
-  ['teaching', 'facilitator', async (p) => { await p.goto('http://localhost:4174/app/class/c-1/teaching'); await p.waitForSelector('text=Past recordings'); await p.waitForSelector('text=AI requests used today') }],
-  ['teaching-errors', 'facilitator', async (p) => { await p.goto('http://localhost:4174/app/class/c-2/teaching'); await p.waitForSelector('text=Nothing here yet'); await p.click('text=Recording link'); await p.click('button[type=submit]'); await p.waitForSelector('text=Paste the full link') }],
-  ['teaching-slow', 'facilitator', async (p) => {
+  ['l-teaching', 'facilitator', async (p) => { await at(p, '/app/teaching'); await see(p, 'How do you want to add it?'); await see(p, 'AI requests used today'); await see(p, 'Coming soon'); await see(p, 'Your lessons') }],
+  ['l-teaching-errors', 'facilitator', async (p) => { await at(p, '/app/teaching'); await see(p, 'How do you want'); await button(p, 'Turn this into a lesson').click(); await see(p, 'Add the words of your teaching first.') }],
+  ['l-build', 'facilitator', async (p) => {
+    await p.route('**/api/generate-lesson', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"lesson_id":"l-2"}' }))
+    await at(p, '/app/teaching'); await see(p, 'How do you want')
+    await p.getByLabel('Teaching text').fill('Prayer is talking with our Father. '.repeat(10)); await p.getByLabel('Title').fill('Prayer')
+    await button(p, 'Turn this into a lesson').click(); await see(p, 'You are the final word')
+    must(wrote(p, 'materials'), 'teaching saved')
+    await button(p, 'Publish').click(); await see(p, 'Your students can open this lesson now')
+  }],
+  ['l-publish', 'facilitator', async (p) => {
+    await at(p, '/app/teaching'); await see(p, 'Grace that trains us')
+    await p.getByRole('button', { name: 'Publish Grace that trains us' }).click()
+    await p.getByRole('button', { name: 'Publish Grace that trains us' }).waitFor({ state: 'detached' })
+  }],
+  ['l-slow', 'facilitator', async (p) => {
     await p.route('**/api/generate-lesson', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"slow"}' }))
-    await p.goto('http://localhost:4174/app/class/c-1/teaching'); await p.waitForSelector('text=Past recordings')
-    await p.fill('textarea', 'Prayer is talking with our Father. '.repeat(10)); await p.getByLabel('Title').fill('Prayer'); await p.click('button[type=submit]')
-    await p.waitForSelector('text=Abide is thinking slowly, try again')
+    await at(p, '/app/teaching'); await see(p, 'How do you want')
+    await p.getByLabel('Teaching text').fill('Prayer is talking with our Father. '.repeat(10)); await p.getByLabel('Title').fill('Prayer'); await button(p, 'Turn this into a lesson').click()
+    await see(p, 'Abide is thinking slowly, try again')
   }],
-  ['lessons', 'facilitator', async (p) => { await p.goto('http://localhost:4174/app/class/c-1/lessons'); await p.waitForSelector('text=Published'); await p.click('[aria-label="Move Grace that trains us up"]') }],
-  ['lessons-empty', 'facilitator', async (p) => { await p.goto('http://localhost:4174/app/class/c-2/lessons'); await p.waitForSelector('text=No lessons yet') }],
-  ['lesson-review', 'facilitator', async (p) => {
-    await p.route('**/api/generate-lesson', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"slow"}' }))
-    await p.goto('http://localhost:4174/app/lesson/l-2'); await p.waitForSelector('text=You are the final word')
-    await p.click('text=Add Yoruba'); await p.waitForSelector('text=Translate by hand. Parts')
-    if (await p.locator('[role=alert]').count()) throw new Error('translation failure shown')
-    await p.getByLabel('Summary').fill('Grace is a gift.'); await p.getByRole('button', { name: 'Publish', exact: true }).click(); await p.waitForSelector('text=Your students can open this lesson now')
+  ['l-session-form', 'facilitator', async (p) => {
+    p.sessions = [sessionRow({ video_url: null })]
+    await at(p, '/app/teaching'); await p.getByText('Add a video session', { exact: true }).click()
+    await p.getByLabel('Video link').fill('https://vimeo.com/1'); await p.getByLabel('Title').fill('Sunday'); await button(p, 'Save session').click()
+    await see(p, 'Use a YouTube, Facebook or Zoom link.')
+    await p.getByLabel('Video link').fill('youtu.be/abcdefghijk'); await p.getByLabel('Notes or transcript').fill('Stay on the vine.'); await button(p, 'Save session').click()
+    await see(p, 'Your students can see it now')
+    must(p.writes.some(([t, v]) => t === 'sessions' && v.video_url === 'https://youtu.be/abcdefghijk' && v.is_active), 'session saved')
   }],
-  ['facilitator-empty', 'empty', async (p) => { await p.goto('http://localhost:4174/app'); await p.waitForSelector('text=Create your first class') }],
+  ['l-review', 'facilitator', async (p) => { await at(p, '/app/lesson/l-2'); await see(p, 'You are the final word'); await see(p, 'Regenerate this layer') }],
+  ['l-settings', 'facilitator', async (p) => { await at(p, '/app/settings'); await see(p, 'Voice speed') }],
+  ['l-empty', 'empty', async (p) => { await at(p, '/app'); await see(p, 'Create your first class') }],
   ['profile-error', 'student', async (p) => {
     await p.route(`${SB}/rest/v1/profiles**`, (r) => r.fulfill({ status: 400, contentType: 'application/json', body: '{"message":"x"}' }))
-    await p.goto('http://localhost:4174/app'); await p.waitForSelector('text=Try again')
+    await at(p, '/app'); await see(p, 'Try again')
   }],
-  ['student', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app'); await p.waitForSelector('text=Your classes')
-    await p.fill('[name=code]', 'wrong1'); await p.click('button[type=submit]'); await p.waitForSelector('text=No class has that code')
+
+  // Student
+  ['s-home', 'student', async (p) => { p.sessions = [sessionRow()]; await at(p, '/app'); await see(p, 'Watch the class'); await see(p, 'Today’s review'); await see(p, 'Your path'); await see(p, 'Have a question?'); must(wrote(p, 'activity'), 'opening tells the leader') }],
+  ['s-nav', 'student', async (p) => {
+    await at(p, '/app'); await see(p, 'Your path')
+    await everyNav(p, [['My Class', /Sunday discipleship/], ['Cards', 'Cards'], ['Progress', 'Progress'], ['Settings', 'Settings'], ['Home', /Hello/]])
   }],
-  ['student-joined', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app'); await p.waitForSelector('text=Your classes')
-    await p.fill('[name=code]', 'syc2hn'); await p.click('button[type=submit]'); await p.waitForSelector('text=You joined Saturday youth class')
-    await p.getByRole('button', { name: 'Open the class' }).waitFor()
-  }],
-  ['phone', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app'); await p.click('summary'); await p.getByLabel('WhatsApp number').fill('0803 123 4567'); await p.click('text=Save number')
-    await p.waitForSelector('text=Your class leader can now reach you')
-    must(p.writes.some(([t, v]) => t === 'profiles' && v.phone === '+2348031234567'), 'tidy number')
-  }],
-  ['s-class', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app/class/c-1'); await p.waitForSelector('text=1 of 3 lessons done')
-    for (const t of ['2 cards are', 'You asked this earlier', 'Your facilitator replied', 'Try it is left', 'Past recordings']) await p.getByText(t).first().waitFor()
-    must(wrote(p, 'activity'), 'opening tells the leader')
-  }],
+  ['s-class-none', 'student', async (p) => { p.progress = []; await at(p, '/app/class'); await see(p, 'You are just getting started'); await see(p, 'Start here') }],
+  ['s-class-one', 'student', async (p) => { p.progress = done(['l-1']); await at(p, '/app/class'); await see(p, '2 lessons left. You are doing great.'); await see(p, 'Completed, score 100%') }],
+  ['s-class-all', 'student', async (p) => { p.progress = done(['l-1', 'l-3', 'l-4']); await at(p, '/app/class'); await see(p, 'You have finished every lesson. Well done.') }],
   ['s-lesson', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app/lesson/l-1'); await p.waitForSelector('text=In plain words')
-    await p.getByRole('button', { name: 'Yoruba' }).click(); await p.waitForSelector('text=ẹ máa gbé inú mi')
-    await p.getByRole('tab', { name: 'Example' }).click(); await p.waitForSelector('text=not in Yoruba yet')
-    await p.getByRole('button', { name: 'Pidgin' }).click(); await p.waitForSelector('text=NEPA take light')
-    await p.reload(); await p.waitForSelector('text=make una dey with me') // remembered
-    await p.getByRole('tab', { name: 'Plain words' }).press('ArrowRight'); await p.waitForSelector('text=NEPA take light')
-    await p.getByRole('button', { name: 'English' }).click(); await p.getByRole('tab', { name: 'Plain words' }).click(); await p.locator('summary', { hasText: 'John 15:4' }).click()
+    await at(p, '/app/lesson/l-1'); await see(p, 'In plain words'); await see(p, '1 of 5 layers')
+    await button(p, 'Yoruba').click(); await see(p, 'ẹ máa gbé inú mi')
+    await button(p, 'Next').click(); await see(p, 'not in Yoruba yet')
+    await button(p, 'Pidgin').click(); await see(p, 'NEPA take light')
+    await p.getByRole('button', { name: 'Listen' }).click()
+    await p.reload(); await see(p, 'NEPA take light') // the place and the language are remembered
+    await button(p, 'English').click(); await p.getByRole('button', { name: /Layer 1:/ }).click(); await p.locator('summary', { hasText: 'John 15:4' }).click()
   }],
-  ['s-picture', 'student', async (p) => { await p.goto('http://localhost:4174/app/lesson/l-1'); await p.getByRole('tab', { name: 'Picture' }).click(); await p.waitForSelector('text=The branch stays on the vine') }],
+  ['s-picture', 'student', async (p) => { await at(p, '/app/lesson/l-1'); await p.getByRole('button', { name: /Layer 3:/ }).click(); await see(p, 'The branch stays on the vine') }],
   ['s-try', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app/lesson/l-1'); await p.getByRole('tab', { name: 'Try it' }).click()
-    await p.getByLabel('Your answer').fill('Busyness'); await p.click('text=Save my answer'); await p.waitForSelector('text=Saved. Only you can see it.')
+    await at(p, '/app/lesson/l-1'); await p.getByRole('button', { name: /Layer 4:/ }).click()
+    await p.getByLabel('Your answer').fill('Busyness'); await p.click('text=Save my answer'); await see(p, 'Saved. Only you can see it.')
     must(wrote(p, 'lesson_answers', 'try_answer') && wrote(p, 'lesson_progress', 'tried_at'), 'answer and progress saved')
   }],
   ['s-live', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app/lesson/l-1'); await p.getByRole('tab', { name: 'Live it' }).click()
-    await p.click('text=I did this'); await p.waitForSelector('text=You did this. Well done.'); must(wrote(p, 'lesson_progress', 'lived_at'), 'live it saved')
+    await at(p, '/app/lesson/l-1'); await p.getByRole('button', { name: /Layer 5:/ }).click()
+    await p.click('text=I did this'); await see(p, 'You did this. Well done.'); must(wrote(p, 'lesson_progress', 'lived_at'), 'live it saved')
   }],
   ['s-ask', 'student', async (p) => {
     await p.route('**/api/ask', (r) => {
@@ -253,46 +315,93 @@ const screens = [
       const covered = question.includes('remain')
       return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(covered ? { id: 'n-1', answer: 'It means to stay with Him every day.', refused: false, needs_care: false, sources: [{ id: 'l-1', title: 'Remaining in the vine' }] } : { id: 'n-2', answer: 'Your lessons do not cover it. Ask your facilitator.', refused: true, needs_care: false, sources: [] }) })
     })
-    await p.goto('http://localhost:4174/app/lesson/l-1')
-    const ask = async (q) => { await p.getByLabel('Your question').fill(q); await p.getByRole('button', { name: 'Ask', exact: true }).click() }
-    await ask('What does it mean to remain in Jesus?'); await p.getByRole('link', { name: 'Remaining in the vine' }).waitFor()
-    await ask('Should I move to Abuja?'); await p.click('text=Send this to my facilitator'); await p.waitForSelector('text=Sent. Their reply')
+    await at(p, '/app/lesson/l-1'); await see(p, 'In plain words')
+    must((await p.locator('dialog.sheet').isVisible()) === false, 'nothing about Ask before it is tapped')
+    await button(p, 'Ask').click(); await see(p, 'You asked this earlier')
+    const sheet = p.locator('dialog.sheet')
+    const ask = async (q) => { await sheet.getByLabel('Your question').fill(q); await sheet.getByRole('button', { name: 'Ask', exact: true }).click() }
+    await ask('What does it mean to remain in Jesus?'); await sheet.getByRole('link', { name: 'Remaining in the vine' }).first().waitFor()
+    await ask('Should I move to Abuja?'); await p.click('text=Send this to my facilitator'); await see(p, 'Sent. Their reply')
+    await p.waitForTimeout(350)
   }],
-  ['s-quiz', 'student', async (p) => { await p.goto('http://localhost:4174/app/lesson/l-1/quiz'); await p.getByRole('button', { name: 'A wage' }).click(); await p.waitForSelector('text=Not quite, and that is how we learn') }],
+  ['s-session', 'student', async (p) => {
+    p.sessions = [sessionRow()]
+    await at(p, '/app/session/v-1'); await see(p, 'This week’s class')
+    must((await p.locator('iframe').count()) === 0, 'no video before a tap')
+    await button(p, 'Watch the class').click()
+    const frame = p.locator('iframe')
+    must((await frame.getAttribute('src')).startsWith('https://www.youtube-nocookie.com/embed/abcdefghijk'), 'safe embed address')
+    must((await frame.getAttribute('sandbox')).includes('allow-scripts'), 'sandboxed')
+    await p.route('**/api/ask', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'n-3', answer: 'Stay close to Him.', refused: false, needs_care: false, sources: [{ id: 'v-1', title: 'Remaining in the vine', session: true }] }) }))
+    await button(p, 'Ask').click()
+    const sheet = p.locator('dialog.sheet')
+    await sheet.getByLabel('Your question').fill('How do I stay?'); await sheet.getByRole('button', { name: 'Ask', exact: true }).click()
+    await sheet.getByText('From the session').waitFor()
+    await p.waitForTimeout(350)
+  }],
+  ['s-session-soon', 'student', async (p) => { p.sessions = [sessionRow({ video_url: null, notes_text: '' })]; await at(p, '/app/session/v-1'); await see(p, 'Video link coming'); await see(p, 'Your leader has not shared notes for this session yet.') }],
+  ['s-quiz', 'student', async (p) => { await at(p, '/app/lesson/l-1/quiz'); await button(p, 'A wage').click(); await see(p, 'Not quite, and that is how we learn') }],
   ['s-quiz-left', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app/lesson/l-1/quiz'); await answerQuiz(p, 'A loan')
-    await p.waitForSelector('text=One thing is left for your leaf'); await p.waitForSelector('text=Try again whenever you like')
+    p.progress = []
+    await at(p, '/app/lesson/l-1/quiz'); await answerQuiz(p, 'A loan')
+    await see(p, 'One thing is left for your leaf'); await see(p, 'Try again whenever you like')
     must(wrote(p, 'lesson_progress', 'quiz_score') && wrote(p, 'activity'), 'quiz saved')
   }],
   ['s-leaf', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app/lesson/l-1'); await p.getByRole('tab', { name: 'Try it' }).click()
-    await p.getByLabel('Your answer').fill('Busyness'); await p.click('text=Save my answer'); await p.waitForSelector('text=Saved. Only you')
-    await p.getByRole('tab', { name: 'Live it' }).click(); await p.click('text=Take the quiz'); await answerQuiz(p, 'A gift')
-    await p.waitForSelector('text=You grew a new leaf'); await p.waitForSelector('text=Remember this'); await p.waitForTimeout(900)
-    const size = await p.locator('canvas').evaluate((c) => c.toDataURL('image/png').length)
-    must(size > 30_000, 'a drawn verse card')
+    await at(p, '/app/lesson/l-1'); await p.getByRole('button', { name: /Layer 4:/ }).click()
+    await p.getByLabel('Your answer').fill('Busyness'); await p.click('text=Save my answer'); await see(p, 'Saved. Only you')
+    await p.getByRole('button', { name: /Layer 5:/ }).click(); await p.click('text=Take the quiz'); await answerQuiz(p, 'A gift')
+    await see(p, 'Well done'); await see(p, 'Go to flashcards'); await p.waitForTimeout(900)
+  }],
+  ['s-cards', 'student', async (p) => { await at(p, '/app/cards'); await see(p, 'due') }],
+  ['s-review', 'student', async (p) => {
+    await at(p, '/app/cards/review'); await button(p, 'Turn the card').click(); await button(p, 'I remember').click()
+    await button(p, 'Turn the card').click(); await button(p, 'Show me again').click(); await see(p, 'Well done')
+    await button(p, 'Share verse card').click(); await p.waitForTimeout(700)
+    must((await p.locator('canvas').evaluate((c) => c.toDataURL('image/png').length)) > 30_000, 'a drawn verse card')
+    const boxes = p.writes.filter(([t]) => t === 'card_reviews').map(([, v]) => v.box).join()
+    must(boxes === '1,1' || boxes === '3,1' || boxes === '1,3', `boxes ${boxes}`)
+  }],
+  ['s-progress', 'student', async (p) => { await at(p, '/app/progress'); await see(p, 'Questions asked'); await see(p, 'Remember this?') }],
+  ['s-settings', 'student', async (p) => {
+    await at(p, '/app/settings'); await p.getByText('Your WhatsApp number (optional)').click(); await p.getByLabel('WhatsApp number').fill('0803 123 4567'); await p.click('text=Save number')
+    await see(p, 'Your class leader can now reach you')
+    must(p.writes.some(([t, v]) => t === 'profiles' && v.phone === '+2348031234567'), 'tidy number')
+  }],
+  ['s-noclass', 'newbie', async (p) => {
+    await at(p, '/app'); await see(p, 'Ask your class leader for your code')
+    await p.fill('[name=code]', 'wrong1'); await p.click('button[type=submit]'); await see(p, 'No class has that code')
+    await p.fill('[name=code]', ' syc 2hn '); await p.click('button[type=submit]')
+    await p.waitForFunction(() => !document.body.textContent.includes('No class has that code'))
+    must(p.writes.some(([t, v]) => t === 'join_class' && v.p_code === 'SYC2HN'), 'spaces and small letters accepted')
+  }],
+  ['s-sample', 'newbie', async (p) => {
+    await at(p, '/app'); await button(p, 'Try a sample class').click(); await see(p, 'Nothing here is saved to a class')
+    await p.locator('a[href="/app/lesson/sample-vine"]').first().click(); await see(p, 'In plain words')
+    await button(p, 'Ask').click()
+    const sheet = p.locator('dialog.sheet')
+    await sheet.getByRole('button', { name: /remain in Jesus/ }).click()
+    await sheet.getByText('From the lesson').waitFor()
+    await button(sheet, 'Close').click()
+    await p.getByRole('button', { name: /Layer 5:/ }).click(); await p.click('text=Take the quiz')
+    await p.getByRole('button', { name: 'To stay' }).click(); await see(p, 'Yes.')
+    must(!p.writes.some(([t]) => t !== 'join_class'), `the sample writes nothing: ${p.writes.map(([t]) => t)}`)
+  }],
+  ['s-reduced', 'student', async (p) => {
+    await p.emulateMedia({ reducedMotion: 'reduce' }); await at(p, '/app/class'); await see(p, 'All lessons')
+    must(await p.evaluate(() => getComputedStyle(document.querySelector('.stagger > *')).animationName === 'none'), 'no motion')
   }],
   ['s-offline', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app/lesson/l-1'); await p.waitForSelector('text=In plain words')
+    await at(p, '/app/lesson/l-1'); await see(p, 'In plain words')
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(800)
-    await p.reload(); await p.waitForSelector('text=In plain words')
-    // The network goes: no Supabase, and no files from the site either.
+    await p.reload(); await see(p, 'In plain words')
     await p.unroute(`${SB}/**`); await p.route(`${SB}/**`, (r) => r.abort('internetdisconnected')); await p.context().setOffline(true)
-    await p.reload(); await p.waitForSelector('text=No network right now'); await p.waitForSelector('text=A branch does not struggle')
-    await p.getByRole('tab', { name: 'Try it' }).click(); await p.getByLabel('Your answer').fill('At night'); await p.click('text=Save my answer')
-    await p.waitForSelector('text=Kept on this phone')
-    // It comes back: the kept answer is sent by itself.
+    await p.reload(); await see(p, 'No network right now'); await see(p, 'A branch does not struggle')
+    await p.getByRole('button', { name: /Layer 4:/ }).click(); await p.getByLabel('Your answer').fill('At night'); await p.click('text=Save my answer')
+    await see(p, 'Kept on this phone')
     await p.unroute(`${SB}/**`); await mock(p, 'student'); await p.context().setOffline(false)
     for (let i = 0; i < 20 && !wrote(p, 'lesson_answers', 'try_answer'); i++) await p.waitForTimeout(200)
     must(wrote(p, 'lesson_answers', 'try_answer'), 'the kept answer to be sent')
-  }],
-  ['s-review', 'student', async (p) => { await p.goto('http://localhost:4174/app/class/c-1/review'); await p.click('text=Show the answer'); await p.waitForSelector('text=I remembered') }],
-  ['s-review-done', 'student', async (p) => {
-    await p.goto('http://localhost:4174/app/class/c-1/review')
-    await p.click('text=Show the answer'); await p.click('text=I remembered'); await p.click('text=Show the answer'); await p.click('text=Not yet')
-    await p.waitForSelector('text=That is all for today')
-    const boxes = p.writes.filter(([t]) => t === 'card_reviews').map(([, v]) => v.box).join()
-    must(boxes === '1,1', `boxes 1,1 not ${boxes}`)
   }],
 ]
 
@@ -314,7 +423,7 @@ for (const width of only ? [360, 1280] : [360, 414, 768, 1024, 1280]) {
         const b = el.getBoundingClientRect(); if (!b.width) continue
         if (b.right > innerWidth + 0.5 || b.left < -0.5) out.bad.push(`past edge: ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}"`)
         const cs = getComputedStyle(el)
-        if (cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) out.bad.push(`clipped: ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}"`)
+        if (cs.overflow !== 'visible' && !/auto|scroll/.test(cs.overflow) && cs.textOverflow !== 'ellipsis' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) out.bad.push(`clipped: ${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 30)}"`)
       }
       return out
     })

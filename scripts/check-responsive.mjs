@@ -23,11 +23,16 @@ for (const width of widths) {
     const out = { overflow: document.documentElement.scrollWidth - innerWidth, past: [], clipped: [] }
     for (const el of document.querySelectorAll('body *')) {
       if (el.closest('.sr-only')) continue
+      // Rows that are meant to swipe sideways: their contents may sit past the edge.
+      const swipes = (n) => n && /auto|scroll/.test(getComputedStyle(n).overflowX)
+      let inRow = false
+      for (let n = el.parentElement; n && !inRow; n = n.parentElement) inRow = swipes(n)
+      if (inRow) continue
       const r = el.getBoundingClientRect()
       if (r.width === 0) continue
       if (r.right > innerWidth + 0.5 || r.left < -0.5) out.past.push(`${el.tagName.toLowerCase()}.${el.className}`.slice(0, 90))
       const cs = getComputedStyle(el)
-      if (cs.overflow !== 'visible' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1))
+      if (cs.overflow !== 'visible' && !/auto|scroll/.test(cs.overflow) && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1))
         out.clipped.push(`${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 40)}"`)
     }
     return out

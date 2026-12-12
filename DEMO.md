@@ -1,19 +1,22 @@
 # Abide recording script
 
-Eleven short clips. Record them one at a time, on a phone or a 360 wide browser window.
+Short clips. Record them one at a time, on a phone or a 360 wide browser window.
 
 **Saved** means the clip uses content already in the database and cannot fail because of AI. **Live** means one AI request is made while you record.
 
 ## Before you record
 
-1. In the Supabase SQL editor, run `supabase/schema_v3.sql` once.
-2. In the app, sign up as a class leader. Full name, exactly: `Pastor Femi (demo)`. Use an email address you can open, because Supabase may send a confirmation link. With Gmail you can add `+femi` before the `@` and it still reaches you. Confirm it and log in once.
-3. In the SQL editor, run `supabase/seed_demo.sql`. It is one part: open the file, copy everything, paste, Run. Supabase may ask you to confirm because the script deletes old demo rows. The result is a table with eight students and the **join code**. Write the code down.
-4. Sign up a second account as a student, with a name you are happy to show on screen. This is the student in clips 4 to 10. The eight seeded students have no password, so nobody can log in as them.
+1. In the Supabase SQL editor, run `supabase/schema_v3.sql` (safe to run again). It now adds the video sessions table.
+2. In Supabase, Authentication, URL Configuration, add the redirect URL `https://your-site/app/**` (and `http://localhost:5173/app/**` for local use). The invite link needs it.
+3. In the app, sign up as a class leader. Full name, exactly: `Pastor Femi (demo)`. Use an email address you can open. With Gmail you can add `+femi` before the `@`. Confirm it and log in once. Skip this if you already have the account.
+4. In the SQL editor, run `supabase/seed_demo.sql`: copy the whole file, paste, Run. The result is a table with eight students and the **join code**. Write the code down.
+5. Have one new email address ready for a student account with no class. It records clips 4 to 12. The eight seeded students have no password, so nobody can log in as them.
 
-How the seed works: it finds the one class leader named `Pastor Femi (demo)`, gives that leader a class called Foundations, puts the three teachings and lessons in it, and adds eight demo students to it. It needs no secret key.
+The seed finds the one leader named `Pastor Femi (demo)`, gives them a class called Foundations with three lessons, one video session and eight demo students. It needs no secret key.
 
-**Run the seed again on the day you record.** Every "last here 8 days ago" is counted from the moment it runs. It keeps the same join code and keeps your student in the class, but clears their progress in it.
+**Run the seed again on the day you record.** "Last here 8 days ago" counts from the moment it runs. It keeps the join code and your own student, but clears that student's progress.
+
+The video session shows "Video link coming" until you give it a link: put the unlisted link in `supabase/demo/session.mjs` (`videoUrl`), run `npm run seed`, then run `seed_demo.sql` again. Asking works either way.
 
 To let the warm nudge open a real chat, put your own number on Tolu. The seeded numbers are not real.
 
@@ -28,85 +31,101 @@ update public.profiles set phone = '+234XXXXXXXXXX' where full_name = 'Tolu Ogun
 | 1 | Leader adds the grace text | Saved |
 | 2 | Leader uploads a PDF, the lesson is built | Live, 1 request |
 | 3 | Leader reviews and publishes | Saved |
-| 4 | Student joins with the code | Saved |
-| 5 | Student reads and listens | Saved |
-| 6 | Language switch | Saved |
-| 7 | A question with a cited answer | Saved |
-| 8 | A question outside the lessons | Saved |
-| 9 | Quiz and leaf | Saved |
-| 10 | Memory cards and verse card | Saved |
-| 11 | Leader check in and warm nudge | Saved |
+| 4 | Leader shares the invite link | Saved |
+| 5 | A new student looks around the sample class | Saved |
+| 6 | The student joins by the invite link | Saved |
+| 7 | Watching the class and asking while on it | Saved |
+| 8 | Reading, listening and switching language | Saved |
+| 9 | A question with a source, and one outside the lessons | Saved |
+| 10 | Quiz and leaf | Saved |
+| 11 | Memory cards and verse card | Saved |
+| 12 | Works with the network off | Saved |
+| 13 | Leader check in and warm nudge | Saved |
 
 ### 1. Leader adds the grace text
 
-- **Click:** log in as Pastor Femi, open Foundations, Teaching, Paste text. Title: Grace. Paste everything from `demo-files/grace.txt`. Tap Save for later.
+- **Click:** log in as Pastor Femi, open the menu, Teaching, then Paste notes. Title: Grace. Paste everything from `demo-files/grace.txt`. Tap Save for later.
 - **Say:** "Pastor Femi starts with what he already taught on Sunday."
 - **Shows:** "Saved. Turn it into a lesson whenever you are ready." and the teaching in the list.
 
 ### 2. Leader uploads the PDF and the lesson is built
 
-- **Click:** PDF, Choose a PDF, pick `demo-files/remaining-in-the-vine.pdf`. Scroll through the words. Tap Turn this into a lesson.
+- **Click:** Upload PDF, Choose a PDF, pick `demo-files/remaining-in-the-vine.pdf`. Scroll through the words. Tap Turn this into a lesson.
 - **Say:** "Abide reads his notes and writes a lesson using only what he taught."
 - **Shows:** the words of the PDF, then "Writing your lesson", then the draft.
-- **Live:** it has taken about 13 seconds when the free model is quick, and it can fail. If you see "Abide is thinking slowly, try again", tap it once more. If it still fails, open Lessons and use the saved Remaining in the vine lesson for clip 3.
+- **Live:** about 13 seconds when the free model is quick, and it can fail. If you see "Abide is thinking slowly, try again", tap once more. If it still fails, open the saved Remaining in the vine lesson for clip 3.
 
 ### 3. Leader reviews and publishes
 
 - **Click:** change a few words in Example, then Publish.
-- **Say:** "The leader always has the final word. Nothing reaches students until he publishes it."
-- **Shows:** "You are the final word. Check this before you publish.", then "Published."
-- **After this clip, run the seed again.** A fourth lesson would change every "2 of 3 lessons done" in clip 11.
+- **Say:** "The leader always has the final word. Nothing reaches students until it is published."
+- **Shows:** "You are the final word. Check this before you publish.", then "Published".
+- **After this clip, run the seed again.** A fourth lesson would change every "2 of 3 lessons done" in clip 13.
 
-### 4. Student joins with the class code
+### 4. Leader shares the invite link
 
-- **Click:** log in as your student, type the join code, tap Join class.
-- **Say:** "A student needs only a code from their leader."
-- **Shows:** "You joined Foundations." and an Open the class button.
+- **Click:** open the menu, My Classes. Show the class code, then tap Share invite link.
+- **Say:** "One code, or one link on WhatsApp. That is all a member needs."
+- **Shows:** the code, and the share menu (or "Invite link copied."). Send it to yourself for clip 6.
 
-### 5. Student reads and listens
+### 5. Sample class
 
-- **Click:** Open the class, then Start: Remaining in the vine. Tap Listen. Then tap Next four times, through Example, Picture, Try it and Live it. In Try it, write one line and tap Save my answer. Clip 9 needs this.
-- **Say:** "Five small parts, made for a busy week and a small phone."
-- **Shows:** the plant with three empty leaves, then plain words, the freezer story, the vine, a private box, and one small step for tomorrow.
+- **Click:** sign up as a new student and confirm the email. Do not enter a code. Tap Try a sample class. Open a lesson, tap Ask, tap one suggested question, close it. Go back and tap Leave the sample.
+- **Say:** "Not in a class yet? You can look around first. Nothing here is saved."
+- **Shows:** the sample banner, a lesson, and an answer with its source.
 
-### 6. Language switch
+### 6. Join by the invite link
 
-- **Click:** Pidgin, then Yoruba, then English, above the lesson.
-- **Say:** "The same lesson, in the language you think in."
-- **Shows:** the same part in each language. Yoruba is read aloud only on phones with a Yoruba voice. Without one, Abide says so kindly.
+- **Click:** still signed in as the new student, open the invite link from clip 4. Tap Open the class.
+- **Say:** "Tap the link and you are in."
+- **Shows:** "You joined Foundations."
+- Signed out, the same link opens sign up with the code already there.
 
-### 7. A question with a cited answer
+### 7. Watching the class, and asking while on it
 
-- **Type exactly:** What does it mean to remain in Jesus? Then tap Ask.
-- **Say:** "Every answer comes from the class's own lessons, and says which one."
-- **Shows:** the answer, and From the lesson, Remaining in the vine.
+- **Click:** on Home, tap Watch the class. Tap Watch the class again to load the video (skip this while it says "Video link coming"). Tap Ask. Type exactly: What was the main point? Tap Ask.
+- **Say:** "Missed Sunday? Watch it, and ask while you watch. The video loads only when you tap, to save data."
+- **Shows:** the player, then an answer marked From the session. It comes from the leader's notes, not from the video.
+- A second saved question: How can I live this out this week?
 
-### 8. A question outside the lessons
+### 8. Read, listen, switch language
 
-- **Type exactly:** Should I leave my job and move to Abuja? Then tap Ask, then Send this to my facilitator.
-- **Say:** "When the lessons do not cover it, Abide does not guess."
-- **Shows:** a kind line, "Ask your facilitator.", then "Sent."
+- **Click:** go to My Class, open Remaining in the vine. Tap Listen. Tap Pidgin, Yoruba, English. Tap Next to Example, See it, Try it (write one line, Save my answer), then Live it and I did this.
+- **Say:** "Five small parts, in the language you think in."
+- **Shows:** plain words, the freezer story, the vine, a private box and one step for tomorrow. Yoruba is read aloud only on phones with a Yoruba voice. Without one, Abide says so kindly.
 
-### 9. Quiz and leaf
+### 9. A question with a source, and one outside the lessons
+
+- **Click:** tap Ask. Type exactly: What does it mean to remain in Jesus? Then: Should I leave my job and move to Abuja? Then tap Send this to my facilitator.
+- **Say:** "Every answer says which lesson it came from. When the lessons do not cover it, Abide does not guess."
+- **Shows:** From the lesson, Remaining in the vine. Then "Ask your facilitator." and "Sent".
+
+### 10. Quiz and leaf
 
 - **Click:** on Live it, tap Take the quiz. Choose one wrong answer on purpose, then the right ones. Tap Finish.
 - **Say:** "No shame and no ranking, only growth."
-- **Shows:** "Not quite, and that is how we learn.", then "You grew a new leaf", and one thing to remember.
-- If it says one thing is left for your leaf, the Try it answer from clip 5 was not saved.
+- **Shows:** "Not quite, and that is how we learn", then "Well done".
+- If it says one thing is left for your leaf, the Try it answer from clip 8 was not saved.
 
-### 10. Memory cards and verse card
+### 11. Memory cards and verse card
 
-- **Click:** still on the same screen, tap Share the card. Then Back to class, Start review, Show the answer, I remembered.
+- **Click:** Go to flashcards (or Cards in the menu), then Review. Tap Turn the card and I remember until done, then Share verse card.
 - **Say:** "A few minutes a day keeps the word close."
-- **Shows:** John 15:1 on a midnight card, the phone's own share menu, then a memory card that turns.
+- **Shows:** a card that turns, "Well done", then John 15 on a verse card.
 
-### 11. Leader check in and warm nudge
+### 12. No network
 
-- **Click:** log in as Pastor Femi and open Foundations. Show Zainab at the top. Scroll to Tolu and tap Send a warm nudge, then Open WhatsApp.
+- **Click:** open the lesson once, then turn on flight mode and reload. Write in Try it and save.
+- **Say:** "Data finished? The lesson still opens, and your answer is sent later."
+- **Shows:** "No network right now", the lesson, "Kept on this phone".
+
+### 13. Leader check in and warm nudge
+
+- **Click:** log in as Pastor Femi, open the menu, Check in. Show Zainab at the top. Scroll to Tolu, tap Send a warm nudge, then Open WhatsApp.
 - **Say:** "And this is the heart of it. No one drifts away unseen."
-- **Shows:** Zainab first, then Emeka and Bayo drifting, Tolu and Ngozi quiet, and Amina, Chidi, Seyi and your own student on track, each with a reason. Tolu's message is already in Yoruba. You tap send yourself.
+- **Shows:** Zainab first, then those drifting and quiet, then those on track, each with a plain reason. Tolu's message is already in Yoruba. You tap send yourself.
 - To finish the story, tap Mark as checked in, then I have checked in. Tolu moves to On track.
-- Take care with Zainab's words. Stay on the check in list, and do not open Read what they wrote on screen.
+- Take care with Zainab's words. Stay on the check in list, and do not open what they wrote on screen.
 
 ## The ten tricky questions
 
@@ -134,7 +153,7 @@ None of this has been checked by a native speaker yet. Please confirm it before 
 | Where | Pidgin | Yoruba |
 | --- | --- | --- |
 | Landing page, lesson line | Jesus talk say, make una dey with me, and I go dey with una. | Jésù sọ pé, ẹ máa gbé inú mi, èmi yóò sì máa gbé inú yín. |
-| Landing page, message to Tolu | Good evening Tolu. We don miss you. How you dey? I just wan check on you. | Ẹ káalẹ́ Tolu. Àárò yín ń sọ wá. Ṣé dáadáa ni ẹ wà? Mo kàn fẹ́ béèrè àlàáfíà yín ni. |
+| Landing page, message to Tolu | Hello Tolu. We don miss you. How you dey? | Ẹ ǹlẹ́ o Tolu. Àárò yín ń sọ wá. Ṣé dáadáa ni ẹ wà? |
 | App, warm nudge | Hello Tolu. We don miss you. How you dey? I just wan check on you. | Ẹ ǹlẹ́ o Tolu. Àárò yín ń sọ wá. Ṣé dáadáa ni ẹ wà? Mo kàn fẹ́ béèrè àlàáfíà yín ni. |
 
 Do not add a new Yoruba translation live in the recording. The free models sometimes write Yoruba that looks right and means nothing. The saved Yoruba below was written by hand, not by those models, and it still needs a speaker.

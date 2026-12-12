@@ -11,11 +11,11 @@ export function WatchCard({ classId }: { classId: string }) {
     <section aria-label="Watch the class" className={card}>
       <div className="flex flex-wrap items-center gap-4">
         <IconTile Icon={VideoIcon} small />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-[10rem] flex-1">
           <Chip tone={session.kind === 'live' ? 'sage' : 'navy'}>{session.kind === 'live' ? 'Live now' : 'This week’s class'}</Chip>
           <p className="mt-1 font-semibold [overflow-wrap:anywhere]">{session.title}</p>
         </div>
-        <AppLink href={`/app/session/${session.id}`} className={secondary}>
+        <AppLink href={`/app/session/${session.id}`} className={`${secondary} w-full sm:w-auto`}>
           Watch the class
           <ArrowIcon size={18} />
         </AppLink>

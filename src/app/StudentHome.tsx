@@ -87,12 +87,12 @@ function Home({ cls, name }: { cls: StudentClass; name: string }) {
       <section aria-label="Ask a question" className={card}>
         <div className="flex flex-wrap items-center gap-4">
           <IconTile Icon={ChatIcon} small />
-          <p className="min-w-0 flex-1">
+          <p className="min-w-[10rem] flex-1">
             <span className="block font-semibold">Have a question?</span>
             <span className="text-sm text-ink-muted">Answers come from what your leader taught.</span>
           </p>
           {replied && <Chip tone="sage">New reply</Chip>}
-          <button type="button" onClick={() => setAsking(true)} className={primary}>
+          <button type="button" onClick={() => setAsking(true)} className={`${primary} w-full sm:w-auto`}>
             Ask
           </button>
         </div>

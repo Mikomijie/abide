@@ -420,7 +420,7 @@ export function SeeItWork() {
 
 export function JoinDemo() {
   return (
-    <div className="rounded-card border border-border bg-surface p-5 shadow-lift sm:p-6">
+    <div data-demo="join" className="rounded-card border border-border bg-surface p-5 shadow-lift sm:p-6">
       <label htmlFor="join-demo" className="font-semibold">
         Class code
       </label>

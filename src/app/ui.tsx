@@ -8,7 +8,7 @@ import { primary, secondary } from './styles'
 /* Form and feedback pieces for the app, built only from DESIGN.md tokens. */
 
 const inputClass =
-  'block w-full min-h-12 rounded-control border border-border-strong bg-surface px-4 py-2.5 text-[1rem] text-ink placeholder:text-ink-muted focus:border-primary focus:outline-3 focus:outline-offset-0 focus:outline-primary/20 aria-[invalid=true]:border-error'
+  'block w-full min-h-12 rounded-control border border-ink-muted/70 bg-surface px-4 py-2.5 text-[1rem] text-ink placeholder:text-ink-muted focus:border-primary focus:outline-3 focus:outline-offset-0 focus:outline-primary/20 aria-[invalid=true]:border-error'
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
