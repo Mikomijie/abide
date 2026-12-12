@@ -10,7 +10,7 @@
           <label><input type="radio" name="role" value="student" checked><span><i class="fa-solid fa-user" aria-hidden="true"></i> Member</span></label>
           <label><input type="radio" name="role" value="leader"><span><i class="fa-solid fa-book-open" aria-hidden="true"></i> Facilitator</span></label>
         </fieldset>
-        <label class="join-name">First name <small>Optional · preview only</small><input type="text" maxlength="24" autocomplete="off" placeholder="Your name" data-pass-name></label>
+        <label class="join-name">First name <small>Optional</small><input type="text" maxlength="24" autocomplete="off" placeholder="Your name" data-pass-name></label>
         <a class="primary join-student" href="/app/signup/student">Sign up as a member</a>
         <a class="primary join-leader" href="/app/signup/leader">Sign up as a facilitator</a>
         <nav class="join-links" aria-label="Other ways to get started">

@@ -200,7 +200,7 @@
       <div class="learn-main">
         <section class="learn-card"><h2>Upload teaching</h2>
           <form data-learn-form="upload"><label>Title<input name="title" maxlength="120" required></label><label>Teaching file<input type="file" name="file" accept="video/*,audio/*,image/*,.pdf,.doc,.docx,.txt" required></label><button class="primary">Save file</button></form>
-          <ul class="learn-list">${data.media.map(item => `<li>${escapeHtml(item.title)} · ${item.published ? 'Published' : 'Private draft'} <button type="button" class="learn-button" data-publish-media="${item.id}">${item.published ? 'Unpublish' : 'Publish'}</button></li>`).join('')}</ul>
+          <ul class="learn-list">${data.media.map(item => `<li>${escapeHtml(item.title)}, ${item.published ? 'published' : 'private draft'} <button type="button" class="learn-button" data-publish-media="${item.id}">${item.published ? 'Unpublish' : 'Publish'}</button></li>`).join('')}</ul>
         </section>
         <section class="learn-card"><h2>${draft ? 'Edit lesson' : 'Create a lesson'}</h2><p>Write a draft from your teaching, then review and publish it. Automatic drafting needs the server-side AI integration.</p>
           <form data-learn-form="lesson">
@@ -216,7 +216,7 @@
             <button class="primary">Save lesson draft</button>
           </form>
           <h3>Review and publish</h3>
-          <ul class="learn-list">${data.lessons.filter(item => item.id !== sample.id).map(item => `<li><details><summary>${escapeHtml(item.title)} · ${item.published ? 'Published' : 'Draft'}</summary><p>${escapeHtml(item.source)}</p><ol>${item.content.en.map(layer => '<li>' + escapeHtml(layer) + '</li>').join('')}</ol><button type="button" class="learn-button" data-edit-lesson="${item.id}">Edit draft</button> <button type="button" class="learn-button" data-publish-lesson="${item.id}">${item.published ? 'Unpublish' : 'Publish reviewed lesson'}</button></details></li>`).join('')}</ul>
+          <ul class="learn-list">${data.lessons.filter(item => item.id !== sample.id).map(item => `<li><details><summary>${escapeHtml(item.title)}, ${item.published ? 'published' : 'draft'}</summary><p>${escapeHtml(item.source)}</p><ol>${item.content.en.map(layer => '<li>' + escapeHtml(layer) + '</li>').join('')}</ol><button type="button" class="learn-button" data-edit-lesson="${item.id}">Edit draft</button> <button type="button" class="learn-button" data-publish-lesson="${item.id}">${item.published ? 'Unpublish' : 'Publish reviewed lesson'}</button></details></li>`).join('')}</ul>
         </section>
       </div>
     </div>`;
@@ -303,7 +303,7 @@
     }
     ctx.fillText(line, 66, y, 760);
     ctx.font = 'bold 34px sans-serif';
-    ctx.fillText(lesson.reference + ' · Lesson reflection', 66, 820, 760);
+    ctx.fillText(lesson.reference + ', lesson reflection', 66, 820, 760);
     canvas.toBlob(blob => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);

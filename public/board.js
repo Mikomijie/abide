@@ -192,7 +192,7 @@
       ${editing ? `<div class="board-stage-head">
         <p class="board-mode" data-previewing="${!live}">${live
           ? 'Presenting page ' + (state.current + 1)
-          : 'Preview · Members on page ' + (state.current + 1)}</p>
+          : 'Preview. Members see page ' + (state.current + 1)}</p>
         <div class="board-present-actions">
           <button type="button" class="board-button" data-board-preview aria-pressed="${!live}">${live ? 'Preview pages' : 'Exit preview'}</button>
           ${live ? '' : '<button type="button" class="primary board-present" data-board-present>Present page</button>'}

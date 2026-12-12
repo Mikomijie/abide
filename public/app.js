@@ -28,7 +28,7 @@ const icon = name => '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i
 function rows(items, action = 'event') {
   return '<div class="event-list">' + items.map(event =>
     '<button class="event" data-' + action + '="' + events.indexOf(event) + '"><span class="event-main"><span class="event-icon" style="--event:' + event.color + '">' + icon(event.icon) +
-    '</span><span><strong>' + event.title + '</strong><small>' + (action === 'note' ? event.passage : event.kind + ' · ' + event.time) +
+    '</span><span><strong>' + event.title + '</strong><small>' + (action === 'note' ? event.passage : event.kind + ', ' + event.time) +
     '</small></span></span>' + icon('chevron-right') + '</button>'
   ).join('') + '</div>';
 }
@@ -598,8 +598,8 @@ function showSection(section, event) {
   }
   if (section === 'people') {
     stage.innerHTML = '<h2>People in class</h2><p class="detail">Sample roster.</p><ul class="roster-list">' +
-      samplePeople.map(person => '<li' + (person.role === 'Host' ? ' class="is-speaking"' : '') + '>' + (person.role === 'Host' ? '<span class="stage-ring" aria-hidden="true"><i></i><i></i>' + avatar(person) + '</span>' : avatar(person)) + '<span><strong>' + person.name + '</strong><small>' + (person.role === 'Host' ? 'Host · speaking' : person.role) +
-        (person.role === 'You' && room.hand === 'raised' ? ' · Hand raised' : '') + '</small></span></li>').join('') + '</ul>';
+      samplePeople.map(person => '<li' + (person.role === 'Host' ? ' class="is-speaking"' : '') + '>' + (person.role === 'Host' ? '<span class="stage-ring" aria-hidden="true"><i></i><i></i>' + avatar(person) + '</span>' : avatar(person)) + '<span><strong>' + person.name + '</strong><small>' + (person.role === 'Host' ? 'Host, speaking' : person.role) +
+        (person.role === 'You' && room.hand === 'raised' ? ', hand raised' : '') + '</small></span></li>').join('') + '</ul>';
   } else if (section === 'chat' || section === 'questions') {
     const isChat = section === 'chat';
     const entries = isChat ? room.chat : room.questions;
@@ -773,7 +773,7 @@ const finderResults = finder.querySelector('.finder-results');
 const quickLinks = [
   ...events.flatMap((event, index) => [
     { title: event.title, detail: event.kind, icon: event.icon, href: '#room/' + roomIds[index] },
-    { title: event.title, detail: 'Session notes · ' + event.passage, icon: 'book-open', href: '#notes/' + roomIds[index] }
+    { title: event.title, detail: 'Notes on ' + event.passage, icon: 'book-open', href: '#notes/' + roomIds[index] }
   ]),
   { title: 'Learning workspace', detail: 'Lessons, flashcards, and review', icon: 'book-open', href: '#learn' },
   { title: 'Weekly calendar', detail: 'Upcoming sessions', icon: 'calendar-days', href: '#calendar' }

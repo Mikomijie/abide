@@ -53,7 +53,7 @@
       '<p>If you are in danger or might hurt yourself, call <a href="tel:112">112</a> or go to the nearest hospital.</p>' +
       '<p>Then tell one person you trust today: a family member, a friend, or a church leader. You do not have to carry this alone.</p></div>';
     if (state.status === 'empty') return '<div class="companion-card"><h2>I couldn’t find that in Abide.</h2><p>Try a feeling, a topic, or a passage. For anything personal or about doctrine, ask your facilitator.</p></div>';
-    return state.verses.map(([, reference, text]) => '<figure class="companion-card companion-verse"><blockquote>' + text + '</blockquote><figcaption><span>' + reference + ' · KJV</span>' +
+    return state.verses.map(([, reference, text]) => '<figure class="companion-card companion-verse"><blockquote>' + text + '</blockquote><figcaption><span>' + reference + ' (KJV)</span>' +
       (speech ? '<button type="button" class="companion-listen" data-listen="' + clean(reference + '. ' + text) + '"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Listen</button>' : '') + '</figcaption></figure>').join('') +
       state.places.map(place => '<div class="companion-card"><h2>' + place.title + '</h2><p>' + place.detail + '</p><p><a href="' + place.notes + '">Read notes</a> <a href="' + place.room + '">Open room</a></p></div>').join('');
   }
