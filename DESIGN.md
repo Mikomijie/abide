@@ -140,12 +140,13 @@ Crafted but light. All content is readable without JavaScript: every hidden star
 
 - **Sprout logo:** the header mark draws itself once on load in under 1s, then stays still.
 - **Hero entrance:** headline, subline, actions and phone fade up 17px, 130ms apart.
-- **Scroll reveals:** two groups, the problem and the how it works growth path. Each starts hidden only if it is below the fold, fires once at about 12% visibility with a 40px negative bottom margin, and its items fade up 16px in turn, 90ms apart. The growth path’s teal line grows down alongside. Hiding is instant; only the reveal transitions.
+- **Scroll reveals:** each section’s text and demo, and the growth path. Each group starts hidden only if it is below the fold, fires once at about 12% visibility with a 40px negative bottom margin, and its items fade up 16px in turn, 90ms apart. The growth path’s teal line grows down alongside. Hiding is instant; only the reveal transitions.
+- **Demo panels:** new content fades in and rises 8px over 260ms. The ask demo shows its answer word by word, because the visitor asked for it; with reduced motion it appears at once.
 - **Hero story demo:** one 20s CSS timeline shared by every moving part, looping after the entrance. In order: a lesson in plain words, a question with its cited answer, a quiz, the sprout grows a leaf in amber which settles to teal, then the leader’s phone rises in front with “Tolu has been quiet for 8 days” and Send a warm nudge. Scenes are opaque and fade in over each other, so the phone is never blank. The static markup is the final frame. It pauses on mouse hover, with the Pause preview button (touch and keyboard), and whenever the phone is off screen.
 - **Phone tilt:** the hero phone rests at 1.5° on mouse devices and straightens on hover. Straight on touch. It stands on a soft `surface-sunk` ground panel that does not tilt, and grows to 22rem wide from 1280px.
 - **Buttons (`press`):** lift 2px with `--shadow-hover` on mouse hover (lift only on purple), press to `scale(0.97)`. The shadow sits on `::after` so only its opacity animates. There are no cards on the landing page, so nothing else lifts.
 - **Hover** effects only inside `@media (hover: hover) and (pointer: fine)`.
-- **No** parallax, counting numbers, typing text, or other looping motion beyond the one demo.
+- **No** parallax, counting numbers, typing headlines, or other looping motion beyond the one demo.
 - **Reduced motion:** opacity fades only, no movement, no demo loop (the final frame shows), no tilt, no pause button.
 
 ## Copy voice
@@ -178,24 +179,27 @@ Core message: “Not a smarter class, a class that comes looking for you.” Pro
 
 1. **Header:** thin, sprout mark plus the word Abide, a quiet outlined Log in button to `/app`.
 2. **Hero:** the promise as the headline, one plain sentence on who it is for, the Join a class button to `/app/signup`, a quiet See how it works link, and the story demo.
-3. **Problem:** purple band. Three honest sentences, then the core message. No statistics.
-4. **For students:** the five lesson layers, each beside its piece of the lesson screen (on desktop they join into one page), then languages, read aloud and weak data.
-5. **Answers you can trust:** one cited answer, one “Ask your facilitator”.
-6. **For leaders:** the check in list, the warm nudge, and the line on what stays with people.
-7. **How it works:** one growth path shared by leader and student steps. No numbers.
-8. **What is coming next:** live board and recordings, labelled Coming soon.
-9. **FAQ:** native `<details>` elements.
-10. **Final CTA:** deep purple band, one sentence, Join a class and Log in, a single amber sprout leaf allowed.
-11. **Footer:** quiet.
+3. **Problem:** purple band. Two sentences, then the core message. No statistics.
+4. **Language demo:** English, Pidgin and Yoruba tabs, one line at a time, with Listen.
+5. **Lesson demo:** the five parts as tabs. Try it takes typing, Live it grows a leaf.
+6. **Ask demo:** one question with a cited answer, one that gets “Ask your facilitator”.
+7. **Quiz demo:** one question, kind feedback, a leaf.
+8. **Leader demo:** the check in list, the warm nudge, mark as checked in.
+9. **Offline demo:** a network switch, and the saved lesson still opens.
+10. **How it works:** one growth path with six labels, beside the class code demo.
+11. **What is coming next:** live board and recordings, labelled Coming soon.
+12. **FAQ:** native `<details>` elements, all closed.
+13. **Final CTA:** deep purple band, one sentence, Join a class and Log in, a single amber sprout leaf allowed.
+14. **Footer:** quiet.
 
-App screens on this page come from `src/components/AppScreens.tsx`: the app’s own styling, never icons standing in for a screen. Each section says plainly that they are previews until the matching app screen ships. When it does, match the copy here to the real screen and remove the note.
+**Show, do not tell.** Each demo section has one heading under 8 words, one line under 18 words, and one demo to tap on a `surface-sunk` ground. The markup is in `src/components/Demos.tsx` and the behavior in `src/demos.ts`. Demos are prefilled and need no network or account. They use real buttons with 44px targets, and panels share one space so a tap never moves the page. One small line under the hero phone says everything is a preview.
 
 No testimonials section.
 
 ## Performance budget
 
 - Under 150KB compressed JavaScript on the landing route.
-- Landing page is prerendered to static HTML at build time with the stylesheet inlined. No React ships to the browser; `src/client.ts` (about 0.7KB compressed) adds the reveals and the demo pause.
+- Landing page is prerendered to static HTML at build time with the stylesheet inlined. No React ships to the browser; `src/client.ts` (about 1KB compressed) adds the reveals and the demo pause, and loads `src/demos.ts` (about 2KB) when the first demo comes near.
 - Animate `<svg>` elements, not paths inside them: transforms on SVG paths run on the main thread. The one exception is the sprout logo’s one time stroke draw, which the brief asks for.
 - No layout reads (`getBoundingClientRect` and friends) at load; use IntersectionObserver entries.
 - No autoplay video.

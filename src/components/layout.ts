@@ -9,3 +9,7 @@ export const primaryButton =
 
 /** Fraunces for text that is not a real heading, such as a quote or a pictured screen. */
 export const serif = "font-heading [font-variation-settings:'SOFT'_100,'WONK'_0]"
+
+/** A quieter outlined button, for everything that is not the main action. */
+export const quietButton =
+  'press inline-flex min-h-11 items-center justify-center rounded-ui border border-border-strong bg-surface px-4 text-sm font-semibold text-primary hover:border-primary'

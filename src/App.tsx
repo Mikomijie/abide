@@ -1,14 +1,12 @@
-import { Answers } from './components/Answers'
 import { ComingNext } from './components/ComingNext'
+import { AskDemo, LanguageDemo, LeaderDemo, LessonDemo, OfflineDemo, QuizDemo } from './components/Demos'
 import { Faq } from './components/Faq'
-import { Leaders } from './components/Leaders'
 import { FinalCta } from './components/FinalCta'
 import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
 import { Problem } from './components/Problem'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
-import { Students } from './components/Students'
 
 export default function App() {
   return (
@@ -23,9 +21,12 @@ export default function App() {
       <main id="main">
         <Hero />
         <Problem />
-        <Students />
-        <Answers />
-        <Leaders />
+        <LanguageDemo />
+        <LessonDemo />
+        <AskDemo />
+        <QuizDemo />
+        <LeaderDemo />
+        <OfflineDemo />
         <HowItWorks />
         <ComingNext />
         <Faq />

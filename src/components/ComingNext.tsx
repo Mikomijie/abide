@@ -1,19 +1,19 @@
 import { container } from './layout'
 
 const next = [
-  { title: 'Live board', body: 'Follow what your leader is sharing while the class is going on.' },
-  { title: 'Recordings', body: 'Go back to a past class when you missed it, or want to hear it again.' },
+  { title: 'Live board', body: 'Follow along while the class is going on.' },
+  { title: 'Recordings', body: 'Hear a past class again.' },
 ]
 
 export function ComingNext() {
   return (
-    <section aria-labelledby="next-title" className="pt-18 lg:pt-28">
+    <section aria-labelledby="next-title" className="border-t border-border py-14 lg:py-22">
       <div className={`${container} grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20`}>
         <div>
           <h2 id="next-title" className="text-2xl">
             What is coming next
           </h2>
-          <p className="mt-4 text-ink-muted">We would rather tell you plainly. These two are not ready yet.</p>
+          <p className="mt-4 text-ink-muted">These two are not ready yet.</p>
         </div>
         <dl className="border-b border-border">
           {next.map(({ title, body }) => (

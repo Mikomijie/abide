@@ -357,6 +357,92 @@ details[open] .chevron {
   99%, 100% { opacity: 0; transform: none; }
 }
 
+/* ------------------------------------------------------------------------
+   Interactive demos (src/components/Demos.tsx, src/demos.ts).
+   Panels share one grid cell; the ones that are off keep their space, so a
+   tap never moves the page. New content fades and rises.
+   ------------------------------------------------------------------------ */
+[role='tabpanel'].demo-panel,
+[data-answer],
+[data-answer-hint] {
+  grid-area: 1 / 1;
+}
+.demo-panel[data-off] {
+  visibility: hidden;
+}
+.demo-panel.is-entering {
+  animation: panel-in 260ms var(--ease-rise) both;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.js .leaf-new {
+  opacity: 0;
+  transform: scale(0.2);
+}
+.js .is-grown .leaf-new {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform var(--duration-rise) var(--ease-rise),
+    opacity var(--duration-ui) linear;
+}
+.quiz-tick {
+  visibility: hidden;
+}
+.quiz-option.is-picked {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-tint);
+}
+.quiz-option.is-picked[data-option='right'] {
+  border-color: var(--color-teal);
+  background-color: color-mix(in oklab, var(--color-teal) 12%, var(--color-surface));
+}
+.quiz-option.is-picked[data-option='right'] .quiz-tick {
+  visibility: visible;
+}
+[aria-disabled='true'] {
+  cursor: default;
+}
+/* The network switch: a 44px target around a smaller track. */
+.network-switch {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.network-switch span {
+  display: block;
+  width: 3rem;
+  height: 1.75rem;
+  border: 2px solid var(--color-ink-muted);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+}
+.network-switch span::after {
+  content: '';
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  margin: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-ink-muted);
+  transition: transform var(--duration-ui) var(--ease-out);
+}
+.network-switch[aria-checked='true'] span {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+}
+.network-switch[aria-checked='true'] span::after {
+  background-color: var(--color-on-primary);
+  transform: translateX(1.25rem);
+}
+
 /* The pause control only makes sense when the loop runs. It shows the
    action available now: Pause while playing, Play while paused. */
 .demo-toggle {
@@ -393,7 +479,14 @@ details[open] .chevron {
   [data-reveal='pending'] .reveal-grow {
     transform: none;
   }
-  .chevron {
+  .chevron,
+  .network-switch span::after {
     transition: none;
+  }
+  .demo-panel.is-entering {
+    animation-name: fade-in;
+  }
+  .js .is-grown .leaf-new {
+    transition: opacity var(--duration-ui) linear;
   }
 }

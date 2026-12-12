@@ -58,7 +58,7 @@ export function StoryDemo({ className = '' }: { className?: string }) {
       frameClassName="phone-tilt"
       ground
       front={<LeaderPhone />}
-      caption="Preview with example names. We are finishing these screens now."
+      caption="Everything here is a preview with example names."
       description="Preview of Abide. A student reads a lesson in plain words, asks a question and gets an answer that names its lesson, takes a quiz and grows a new leaf. On the class leader’s phone, a card says Tolu has been quiet for 8 days, with a button to send a warm nudge."
       captionAfter={
         <>
@@ -92,7 +92,7 @@ export function StoryDemo({ className = '' }: { className?: string }) {
         <div className={scene}>
           <div className={sceneTitle}>In plain words</div>
           <p className="text-sm text-ink">
-            Jesus says, stay joined to me. A branch does not struggle to make fruit. It stays on the vine, and the fruit comes.
+            Jesus says, stay in me, and I will stay in you. A branch does not struggle to make fruit. It stays on the vine, and the fruit comes.
           </p>
           <div className="rounded-ui bg-primary-tint px-3 py-2.5">
             <div className={`${serif} text-sm leading-snug text-primary`}>“Abide in me, and I in you.”</div>
@@ -114,7 +114,7 @@ export function StoryDemo({ className = '' }: { className?: string }) {
         {/* 2. A question, answered from the lesson */}
         <div className={`demo-part demo-ask ${scene}`}>
           <div className={sceneTitle}>Ask a question</div>
-          <div className="ml-6 rounded-ui bg-primary-tint px-3 py-2.5 text-xs text-primary">What does it mean to remain in Jesus?</div>
+          <div className="ml-6 rounded-ui bg-primary-tint px-3 py-2.5 text-xs text-primary">What does it mean to stay in Jesus?</div>
           <div className="demo-part demo-answer mr-3 rounded-ui border border-border bg-canvas p-3">
             <p className="text-xs text-ink">
               It means staying joined to Him. The lesson says a branch does not struggle to make fruit. It stays on the vine, and the fruit

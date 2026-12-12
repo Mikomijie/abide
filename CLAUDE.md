@@ -2,7 +2,7 @@
 
 Front end for Abide, a faith learning companion for The Waterbrook Church discipleship classes. It is built for Nigeria and West Africa, so it has to run well on cheap Android phones on weak data.
 
-Stack: React, Vite, TypeScript, Tailwind CSS v4, deployed on Vercel. React renders the landing page to static HTML at build time (`src/entry-server.tsx`, `scripts/prerender.mjs`, which also inlines the CSS). The browser gets no React: `src/client.ts` (under 1KB) adds the scroll reveals and the demo's pause behavior. In dev, `src/dev-render.tsx` renders the page client side instead. Keep it that way for the landing route: interactivity there goes in `client.ts`, not in component state or hooks.
+Stack: React, Vite, TypeScript, Tailwind CSS v4, deployed on Vercel. React renders the landing page to static HTML at build time (`src/entry-server.tsx`, `scripts/prerender.mjs`, which also inlines the CSS). The browser gets no React: `src/client.ts` (about 1KB) adds the scroll reveals and the hero demo's pause button, and lazy loads `src/demos.ts` (about 2KB), which runs the interactive demos in `src/components/Demos.tsx`. In dev, `src/dev-render.tsx` renders the page client side instead. Keep it that way for the landing route: interactivity there goes in `client.ts`, not in component state or hooks.
 
 ## Before any UI work
 

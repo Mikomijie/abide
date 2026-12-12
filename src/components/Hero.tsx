@@ -13,8 +13,7 @@ export function Hero() {
           No one drifts away unseen.
         </h1>
         <p className="hero-rise hero-rise-2 mt-5 max-w-[34rem] text-lg text-ink-muted">
-          Abide is for the church discipleship classes at <Church />, for the people learning and the
-          leaders who care for them.
+          For the church discipleship classes at <Church />, and the leaders who care for them.
         </p>
         <div className="hero-rise hero-rise-3 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
           <a href="/app/signup" className={primaryButton}>

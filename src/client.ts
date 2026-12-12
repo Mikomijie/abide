@@ -1,9 +1,10 @@
 /**
  * The only JavaScript the landing page ships. The page itself arrives as
  * prerendered HTML and is complete without this; it adds:
- *   1. the two scroll reveals (the problem, the growth path),
+ *   1. the scroll reveals, once each,
  *   2. pausing the hero demo while it is off screen,
- *   3. the Pause preview button.
+ *   3. the Pause preview button,
+ *   4. loading src/demos.ts when the first interactive demo comes near.
  */
 import './styles/index.css'
 
@@ -35,6 +36,22 @@ function enhance() {
     )
     for (const group of document.querySelectorAll<HTMLElement>('[data-reveal-group]')) reveal.observe(group)
   }
+
+  // 4. The demos' script waits until someone scrolls towards them.
+  const first = document.querySelector('[data-demo]')
+  const wake = () => void import('./demos').then((m) => m.start())
+  if (io && first) {
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        // Also when a jump (such as See how it works) lands past the first demo.
+        if (!entry || (!entry.isIntersecting && entry.boundingClientRect.top > 0)) return
+        near.disconnect()
+        wake()
+      },
+      { rootMargin: '0px 0px 500px 0px' },
+    )
+    near.observe(first)
+  } else wake()
 
   for (const demo of document.querySelectorAll<HTMLElement>('.demo')) {
     // 2. No work for a phone nobody can see.

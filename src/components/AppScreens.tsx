@@ -1,68 +1,16 @@
 import type { ReactNode } from 'react'
-import { serif } from './layout'
 
 /*
  * Pieces of the app's screens for the landing page, built from the same tokens
- * as src/app. They are pictures of controls, so nothing in here is focusable.
+ * as src/app.
  * When a screen changes in the app, change it here too.
  */
-
-type ScreenProps = { label: string; children: ReactNode; className?: string }
-
-/** A cropped piece of an app screen. The label tells screen readers what it shows. */
-export function Screen({ label, children, className = '' }: ScreenProps) {
-  return (
-    <figure className={`rounded-ui border border-border bg-surface p-5 shadow-lift sm:p-6 ${className}`}>
-      <figcaption className="sr-only">Preview: {label}</figcaption>
-      {children}
-    </figure>
-  )
-}
-
-export function PreviewNote({
-  children = 'Previews with example names. We are finishing these screens now.',
-  className = '',
-}: {
-  children?: ReactNode
-  className?: string
-}) {
-  return <p className={`text-sm text-ink-muted ${className}`}>{children}</p>
-}
-
-export function PrimaryLook({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex min-h-11 items-center justify-center rounded-ui bg-primary px-5 font-semibold text-on-primary">
-      {children}
-    </span>
-  )
-}
-
-export function QuietLook({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex min-h-11 items-center justify-center rounded-ui border border-border-strong bg-surface px-4 text-sm font-semibold text-primary">
-      {children}
-    </span>
-  )
-}
 
 export function PlayGlyph({ size = 12 }: { size?: number }) {
   return (
     <svg viewBox="0 0 12 12" width={size} height={size} aria-hidden="true">
       <path d="M3.5 2.2v7.6L9.6 6z" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
     </svg>
-  )
-}
-
-/** The title bar of one lesson layer, with its Listen button. */
-export function LayerHead({ title }: { title: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <p className={`${serif} text-lg font-semibold text-primary`}>{title}</p>
-      <span className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-ui border border-border-strong px-3 text-sm font-semibold text-primary">
-        <PlayGlyph />
-        Listen
-      </span>
-    </div>
   )
 }
 

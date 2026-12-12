@@ -12,6 +12,7 @@
     "check:tokens": "node scripts/check-tokens.mjs",
     "check": "npm run lint && npm run typecheck && npm run check:tokens",
     "check:responsive": "node scripts/check-responsive.mjs",
+    "check:demos": "node scripts/check-demos.mjs",
     "check:app": "node scripts/check-app.mjs"
   },
   "dependencies": {
