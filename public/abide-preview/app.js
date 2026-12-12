@@ -109,7 +109,7 @@ function calendar() {
   </div>`;
 }
 
-const roomArt = ['room-fellowship.jpg', 'room-sunday.jpg', 'room-meeting.jpg', 'room-prayer.jpg'];
+const roomArt = ['fellowship-circle.jpg', 'room-sunday.jpg', 'team-table.jpg', 'room-prayer.jpg'];
 const roomCategories = ['All rooms', 'Fellowship', 'Sunday School', 'Church Meeting'];
 let roomFilter = 0;
 
@@ -309,9 +309,9 @@ function renderLanding() {
       <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">Calendar ${icon('arrow-right')}</a></div>
       <div class="landing-cards">
         ${[
-          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400', 'room-fellowship'],
+          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400', 'fellowship-circle'],
           ['sunday-school', 'Sunday School', 'Open the Bible and ask questions.', '#57398f', 'room-sunday'],
-          ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d', 'room-meeting']
+          ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d', 'team-table']
         ].map(([id, title, text, color, art]) => `<a href="#room/${id}" style="--card:${color}">
           <span class="room-art"><img src="art/${art}.jpg" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
           <span class="room-body"><span><h3>${title}</h3><p>${text}</p></span><span class="room-go">${icon('arrow-right')}</span></span>
