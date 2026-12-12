@@ -101,7 +101,7 @@
         <section class="learn-card lesson-card" aria-labelledby="lesson-title">
           <div class="lesson-heading">
             <div><h2 id="lesson-title">${escapeHtml(lesson.title)}</h2>
-              <p class="lesson-reference">${study.mode === 'review' ? 'Review of ' : ''}${escapeHtml(lesson.reference)}, ${lessonTabs.length} short steps</p></div>
+              <p class="lesson-reference">${study.mode === 'review' ? 'Review of ' : ''}${escapeHtml(lesson.reference)}</p></div>
             <div class="lesson-tools">
               <span class="abide-select"><select data-lesson-language aria-label="Language">${Object.entries(languages).map(([key, label]) => `<option value="${key}" ${available === key ? 'selected' : ''} ${lesson.content[key] ? '' : 'disabled'}>${label}</option>`).join('')}</select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span>
               ${iconAction('Listen', 'listen', 'headphones')}${iconAction('Save for offline', 'offline', 'download')}
@@ -129,7 +129,7 @@
         </div>
         <section class="learn-card" aria-labelledby="ask-title"><h2 id="ask-title">Ask about this lesson</h2>
           <form data-learn-form="question" class="learn-ask"><input name="question" required maxlength="250" aria-label="Your question" placeholder="What does Hebrews 11 say about Noah?"><button class="primary">Find in the source</button></form>
-          ${study.source ? `<blockquote class="learn-source">${escapeHtml(study.source.answer)}</blockquote>${study.source.from ? `<small>From ${escapeHtml(study.source.from)}</small>` : ''}` : '<p class="learn-hint">Answers come only from the lesson’s approved source, never made up.</p>'}
+          ${study.source ? `<blockquote class="learn-source">${escapeHtml(study.source.answer)}</blockquote>${study.source.from ? `<small>From ${escapeHtml(study.source.from)}</small>` : ''}` : '<p class="learn-hint">Answers come from the lesson source only.</p>'}
         </section>
         ${recordings.length ? `<section class="learn-card"><h2>Recordings and teaching files</h2><ul class="learn-list">${recordings.map(item => `<li><button type="button" data-media="${item.id}">${escapeHtml(item.title)}</button></li>`).join('')}</ul><div data-media-player></div></section>` : ''}
       </div>
@@ -141,7 +141,7 @@
         </section>
         <section class="learn-card"><h2>Lessons</h2>
           <ul class="learn-list">${data.lessons.filter(item => item.published).map(item => `<li><button type="button" data-lesson="${item.id}" aria-current="${item.id === lesson.id}"><span>${escapeHtml(item.title)}</span><small>${data.progress[item.id]?.completed ? '<i class="fa-solid fa-check" aria-hidden="true"></i> Done' : 'To study'}</small></button></li>`).join('')}</ul>
-          <p class="learn-reviews">${due.length ? `<strong>${due.length} review${due.length > 1 ? 's' : ''} due.</strong>` : progress.due ? `Next review on ${dateLabel(progress.due)}.` : 'Finish a lesson and Abide will bring it back for review.'}</p>
+          <p class="learn-reviews">${due.length ? `<strong>${due.length} review${due.length > 1 ? 's' : ''} due.</strong>` : progress.due ? `Next review on ${dateLabel(progress.due)}.` : 'Finished lessons come back for review.'}</p>
           ${due.length ? button('Start review', 'review') : ''}
         </section>
       </aside>
@@ -187,14 +187,14 @@
   function markup() {
     return `<div id="abide-learning">
       <div class="learn-top">
-        <div><h1>Learn</h1><p>Study this week’s lesson in five short steps, check it, and come back when a review is due.</p></div>
+        <div><h1>Learn</h1><p>This week’s lesson in five short steps.</p></div>
         <div class="learn-switch" role="group" aria-label="Workspace">
           <button type="button" data-learning="member" aria-pressed="${workspace === 'member'}">Member</button>
           <button type="button" data-learning="facilitator" aria-pressed="${workspace === 'facilitator'}">Facilitator</button>
         </div>
       </div>
       ${status()}${workspace === 'facilitator' ? facilitator() : student()}
-      <p class="learn-local"><i class="fa-solid fa-lock" aria-hidden="true"></i> This preview keeps everything in this browser.</p></div>`;
+      <p class="learn-local"><i class="fa-solid fa-lock" aria-hidden="true"></i> Preview: saved in this browser only.</p></div>`;
   }
 
   function refresh() {

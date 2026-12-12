@@ -87,11 +87,11 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 [data-layout="landing"]{max-width:1300px;padding-bottom:110px}
 .landing section+section{margin-top:40px}
 .landing-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
-.landing-section-head a{font-weight:800;text-decoration:underline;text-underline-offset:4px}
+
 .landing h2{font-size:clamp(1.9rem,4.6vw,3.25rem);letter-spacing:-.07em;line-height:1}
 .landing-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(hover:hover){.landing-cards a:hover{transform:translateY(-5px)}}
-@media(max-width:720px){.landing-cards{grid-template-columns:1fr}.landing-section-head{align-items:flex-start}.landing-section-head a{max-width:130px;text-align:right;font-size:.9rem}}
+@media(max-width:720px){.landing-cards{grid-template-columns:1fr}.landing-section-head{align-items:flex-start}}
 
 .class-island{display:flex;align-items:center;justify-content:space-between;gap:3px;width:max-content;max-width:calc(100% - 20px);padding:3px;background:#232018;color:#fff8e8;border:1px solid #4d4635;border-radius:999px;box-shadow:0 14px 35px #21190f4d}
 .roster-toggle{width:auto;flex:1;gap:6px;min-height:44px;padding:4px 7px;border:0;box-shadow:none}
@@ -594,7 +594,6 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 /* ---- Companion in the corner of every page, like a support chat ---- */
 .helper{position:fixed;z-index:30;right:max(16px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 84px);display:grid;justify-items:end;gap:12px}
 .helper[data-place="away"]{display:none}
-.helper[data-place="landing"]{bottom:max(16px,env(safe-area-inset-bottom))}
 .helper-launcher{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 18px 6px 6px;border:0;border-radius:999px;background:#232018;color:#fff8e8;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #00000026,0 12px 26px #21190f40;transition:transform .2s ease-out}
 .helper-launcher:hover{transform:translateY(-2px)}
 .helper-launcher:focus-visible,.helper-icon:focus-visible,.helper-form button:focus-visible{outline:3px solid #232018;outline-offset:3px}
@@ -627,7 +626,7 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .helper-form input{flex:1;min-width:0;min-height:46px;padding:0 16px;border:1.5px solid #8a8272;border-radius:999px;background:#fff;font:inherit;color:#211e17}
 .helper-form input:focus{outline:none;border-color:#232018;box-shadow:0 0 0 3px #e4f180}
 .helper-form button{width:46px;height:46px;border:0;border-radius:50%;background:#232018;color:#e4f180;cursor:pointer}
-@media(max-width:480px){.helper{right:12px}.helper-launcher span{display:none}.helper-launcher{padding:6px}.helper-panel{height:calc(100dvh - 180px)}}
+@media(max-width:480px){.helper{right:12px}.helper-launcher > span:not(.buddy){display:none}.helper-launcher{padding:6px}.helper-panel{height:calc(100dvh - 180px)}}
 @media(prefers-reduced-motion:reduce){.helper-panel,.helper-msg,.helper-typing span{animation:none}.helper-launcher{transition:none}}
 /* Companion page: starting points instead of empty space */
 
@@ -912,3 +911,14 @@ html.helper-full{overflow:hidden}
 }
 @media(max-width:480px){.note-pager{grid-template-columns:1fr}.note-pager .is-next{text-align:left}.note-pager .is-next strong{justify-content:flex-start}.note-actions{width:100%}.note-actions .ghost-button{flex:1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.note-item,.note-pager button{transition:none}}
+
+/* Section links: a quiet pill whose arrow moves on hover, the same on light and dark bands */
+.section-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 4px 4px 16px;border:1.5px solid currentColor;border-radius:999px;font-weight:800;white-space:nowrap;text-decoration:none!important;transition:background-color .2s ease-out}
+.section-arrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#232018;color:#fff8e8;font-size:.85rem;transition:transform .2s ease-out}
+.section-link:hover .section-arrow{transform:translateX(3px)}
+.section-link:hover{background:#2320180d}
+.landing .demo-heading .section-link:hover{background:#fff8e81a}
+.landing .demo-heading .section-arrow{background:#e4f180;color:#211e17}
+.section-link:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.section-link,.section-arrow{transition:none}}
+@media(max-width:340px){.landing .ticker-track{font-size:1rem;column-gap:10px}.landing .ticker-track img{width:34px;height:34px}}

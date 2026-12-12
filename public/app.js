@@ -18,7 +18,9 @@ const island = document.querySelector('.island');
 const navLinks = [...document.querySelectorAll('[data-nav]')];
 const dialog = document.querySelector('#room-dialog');
 const roomContent = document.querySelector('#room-content');
-const newClassroom = () => ({ dock: 'closed', mic: 'muted', hand: 'down', lastTool: 'layer-group', chat: [], questions: [], amens: 0 });
+// Everything about a classroom visit as named values: section 'board' | 'notes' | 'people' | 'chat' | 'questions',
+// dock 'closed' | 'open', mic 'muted' | 'live', hand 'down' | 'raised'.
+const newClassroom = () => ({ section: 'board', dock: 'closed', mic: 'muted', hand: 'down', lastTool: 'layer-group', chat: [], questions: [], amens: 0 });
 let room = newClassroom();
 
 const icon = name => '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i>';
@@ -72,9 +74,9 @@ function calendar() {
       <img src="art/${roomArt[event]}" alt="" width="1200" height="800" loading="lazy">
       <div class="agenda-body">
         <h3>${details.title}</h3>
-        <p class="agenda-when">${label} for ${details.kind === 'Church Meeting' ? 'about an hour' : '45 minutes'}, ${details.kind} room. Bring <strong>${details.passage}</strong>.</p>
+        <p class="agenda-when">${label}, ${details.kind === 'Church Meeting' ? '1 hour' : '45 minutes'}. Bring <strong>${details.passage}</strong>.</p>
         <p class="agenda-prompt">${details.prompt}</p>
-        <p class="agenda-people"><span class="avatar-stack">${people.map(avatar).join('')}</span> ${people[0].name} and ${people.length - 1} others are going</p>
+        <p class="agenda-people"><span class="avatar-stack">${people.map(avatar).join('')}</span> ${people[0].name} and ${people.length - 1} others going</p>
         <div class="agenda-actions">
           <a class="primary" href="#room/${roomIds[event]}">Join room ${icon('arrow-right')}</a>
           <button type="button" class="ghost-button" data-add-calendar="${event}" data-start="${startsAt(session)}">${icon('calendar-plus')} Add to my calendar</button>
@@ -84,12 +86,12 @@ function calendar() {
     </article>`;
   };
   return `<div class="calendar-lobby">
-    <div class="calendar-heading"><h1>Calendar</h1><p>${icon('globe')} <span>West Africa Time</span> (WAT)</p></div>
+    <div class="calendar-heading"><h1>Calendar</h1><p title="West Africa Time">${icon('clock')} Times in WAT</p></div>
     ${upcoming ? `<section class="countdown" style="--room:${upcoming.details.color}" aria-labelledby="up-next-title">
       <img src="art/cathedral-lagos.webp" alt="" width="1200" height="500">
       <div class="countdown-copy">
         <h2 id="up-next-title">Next up, ${upcoming.details.title}</h2>
-        <p>${upcoming.date.getTime() === today ? 'Today' : dayLong.format(upcoming.date)} at ${upcoming.label}. Read <strong>${upcoming.details.passage}</strong> before you come.</p>
+        <p>${upcoming.date.getTime() === today ? 'Today' : dayLong.format(upcoming.date)} at ${upcoming.label}. Read <strong>${upcoming.details.passage}</strong> first.</p>
         <div class="countdown-clock" data-countdown="${startsAt(upcoming)}" role="timer" aria-label="Time until it starts">${clock(startsAt(upcoming))}</div>
         <div class="agenda-actions">
           <a class="primary" href="#room/${roomIds[upcoming.event]}">Join room ${icon('arrow-right')}</a>
@@ -117,7 +119,7 @@ function calendar() {
     <section class="agenda" aria-labelledby="agenda-title">
       <h2 id="agenda-title">${active === today ? 'Today' : dayLong.format(new Date(active))}</h2>
       ${picked.length ? picked.map(agendaCard).join('') : `<div class="agenda-empty">
-        <p>Nothing planned. The next gathering is <a href="#room/${roomIds[nextAfter.event]}">${nextAfter.details.title}</a> on ${dayLong.format(nextAfter.date)} at ${nextAfter.label}.</p>
+        <p>Nothing planned. Next up: <a href="#room/${roomIds[nextAfter.event]}">${nextAfter.details.title}</a> on ${dayLong.format(nextAfter.date)} at ${nextAfter.label}.</p>
         <button type="button" class="ghost-button" data-calendar-day="${nextAfter.date.getTime() > active ? nextAfter.date.getTime() : nextAfter.date.getTime() + 7 * dayMilliseconds}">Go to ${weekday.format(nextAfter.date)} ${icon('arrow-right')}</button>
       </div>`}
       <p class="calendar-demo">This is a sample weekly schedule.</p>
@@ -159,7 +161,7 @@ function roomsDirectory() {
   const entries = events.map((event, index) => ({ event, index })).filter(({ event }) =>
     roomFilter === 0 || event.kind === roomCategories[roomFilter]);
   return `<div class="rooms-directory">
-    <div class="calendar-heading"><h1>Rooms</h1><p>${icon('globe')} <span>West Africa Time</span> (WAT)</p></div>
+    <div class="calendar-heading"><h1>Rooms</h1><p title="West Africa Time">${icon('clock')} Times in WAT</p></div>
     <div class="room-filters" role="group" aria-label="Filter rooms">
       ${roomCategories.map((label, index) => `<button type="button" data-room-filter="${index}" aria-pressed="${index === roomFilter}">${label}</button>`).join('')}
     </div>
@@ -230,7 +232,7 @@ function readAnswers() {
 }
 
 const answerStatus = {
-  empty: 'Only you see this. It stays on this phone.',
+  empty: 'Private to you, saved on this phone.',
   typing: 'Saving…',
   saved: 'Saved on this phone.',
   visit: 'Kept for this visit only. Your browser blocked saving.'
@@ -245,7 +247,7 @@ function noteReading() {
   return `<div class="note-body" style="--room:${event.color}">
       <div class="note-title-row">
         <div><h2 tabindex="-1">${event.title}</h2>
-          <p class="note-reference">${event.time.includes(',') ? event.kind + ' on ' + event.time.replace(/ WAT$/, '').replace(', ', ' at ') : event.kind + ', ' + event.time}. Read ${event.passage}.</p></div>
+          <p class="note-reference">${event.time.replace(/ WAT$/, '')}. ${event.passage}.</p></div>
         <div class="note-actions">
           <button class="ghost-button note-bookmark" type="button" data-note-bookmark aria-pressed="${saved}">${icon('bookmark')} ${saved ? 'Saved' : 'Save'}</button>
           <a class="ghost-button" href="#room/${id}">${icon('door-open')} Room</a>
@@ -318,7 +320,7 @@ function landingDemo() {
   return `<section class="landing-demo" aria-labelledby="landing-demo-title">
     <div class="landing-section-head demo-heading">
       <h2 id="landing-demo-title" tabindex="-1">Try the board.</h2>
-      <a href="#room/sunday-school">Classroom ${icon('arrow-right')}</a>
+      <a class="section-link" href="#room/sunday-school">Open a classroom <span class="section-arrow">${icon('arrow-right')}</span></a>
     </div>
     <div class="board-demo">
       <div class="demo-screen">
@@ -346,11 +348,11 @@ function landingFollowUp() {
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
         <img src="art/notes-bible.webp" alt="" width="900" height="600" loading="lazy">
-        <div><h3>Session notes</h3><p>Find the passage, recap the teaching, and take a question into the week.</p><span>Read Walking by Faith</span></div>
+        <div><h3>Session notes</h3><p>The passage, the recap, one question for your week.</p><span>Read Walking by Faith</span></div>
       </a>
       <a href="#learn" class="follow-up-card">
         <img src="art/lesson-reader.webp" alt="" width="1200" height="800" loading="lazy">
-        <div><h3>Your next lesson</h3><p>Study in English, Pidgin, or Yoruba, then try a quiz or flashcard.</p><span>Try a sample lesson</span></div>
+        <div><h3>Your next lesson</h3><p>English, Pidgin or Yoruba, then a quick quiz.</p><span>Try a sample lesson</span></div>
       </a>
     </div>
   </section>`;
@@ -384,27 +386,23 @@ const headlineWords = ['together.', 'as one.', 'in faith.'];
 
 function typeHeadline(target) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // One phase at a time: 'holding' a full word, 'deleting' it, then 'typing' the next.
+  let phase = 'holding';
   let word = 0;
   let length = headlineWords[0].length;
-  let deleting = true;
+  const pause = { holding: 1800, deleting: 60, typing: 110 };
   const step = () => {
     // Leaving the page replaces the headline, which ends this loop.
     if (!target.isConnected) return;
-    length += deleting ? -1 : 1;
+    if (phase === 'holding') phase = 'deleting';
+    length += phase === 'deleting' ? -1 : 1;
     // The zero width space keeps the line in place while the word is empty.
     target.textContent = headlineWords[word].slice(0, length) || '\u200b';
-    let wait = deleting ? 60 : 110;
-    if (!deleting && length === headlineWords[word].length) {
-      deleting = true;
-      wait = 1800;
-    } else if (deleting && length === 0) {
-      deleting = false;
-      word = (word + 1) % headlineWords.length;
-      wait = 300;
-    }
-    setTimeout(step, wait);
+    if (phase === 'deleting' && length === 0) { phase = 'typing'; word = (word + 1) % headlineWords.length; }
+    else if (phase === 'typing' && length === headlineWords[word].length) phase = 'holding';
+    setTimeout(step, phase === 'typing' && length === 0 ? 300 : pause[phase]);
   };
-  setTimeout(step, 1800);
+  setTimeout(step, pause.holding);
 }
 
 function renderLanding() {
@@ -413,7 +411,7 @@ function renderLanding() {
     <section class="landing-hero" aria-labelledby="landing-title">
       <div class="landing-copy">
         <h1 id="landing-title" aria-label="Faith grows together.">Faith grows <span class="type-slot"><em class="type-sizer">together.</em><em data-typed>together.</em></span></h1>
-        <p>Short fellowships, Sunday School and team meetings, wherever you are.</p>
+        <p>Fellowship, Sunday School and team meetings, on your phone.</p>
         <div class="landing-hero-actions">
           <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
           <a class="landing-demo-link" href="#learn">${icon('book-open')} Try a lesson</a>
@@ -430,7 +428,7 @@ function renderLanding() {
     </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
-      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">Calendar ${icon('arrow-right')}</a></div>
+      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a class="section-link" href="#calendar">Full calendar <span class="section-arrow">${icon('arrow-right')}</span></a></div>
       <div class="landing-cards">
         ${[
           ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400'],
@@ -591,6 +589,7 @@ function renderClassroom(event) {
 }
 
 function showSection(section, event) {
+  room.section = section;
   const stage = main.querySelector('#class-stage');
   window.abideBoard.clearMedia();
   for (const button of main.querySelectorAll('.class-menu [data-class-section]')) {
@@ -598,13 +597,13 @@ function showSection(section, event) {
     else button.removeAttribute('aria-current');
   }
   if (section === 'people') {
-    stage.innerHTML = '<h2>People in class</h2><p class="detail">Sample roster for this classroom preview.</p><ul class="roster-list">' +
+    stage.innerHTML = '<h2>People in class</h2><p class="detail">Sample roster.</p><ul class="roster-list">' +
       samplePeople.map(person => '<li' + (person.role === 'Host' ? ' class="is-speaking"' : '') + '>' + (person.role === 'Host' ? '<span class="stage-ring" aria-hidden="true"><i></i><i></i>' + avatar(person) + '</span>' : avatar(person)) + '<span><strong>' + person.name + '</strong><small>' + (person.role === 'Host' ? 'Host · speaking' : person.role) +
         (person.role === 'You' && room.hand === 'raised' ? ' · Hand raised' : '') + '</small></span></li>').join('') + '</ul>';
   } else if (section === 'chat' || section === 'questions') {
     const isChat = section === 'chat';
     const entries = isChat ? room.chat : room.questions;
-    stage.innerHTML = '<h2>' + (isChat ? 'Class chat' : 'Questions') + '</h2><p class="detail">Entries are visible only in this demo session.</p>' +
+    stage.innerHTML = '<h2>' + (isChat ? 'Class chat' : 'Questions') + '</h2><p class="detail">Demo only. Nothing is sent.</p>' +
       '<ul class="class-entries" aria-live="polite"></ul><form class="class-entry-form" data-entry="' + section + '">' +
       '<label for="class-entry">' + (isChat ? 'Message' : 'Question') + '</label><input id="class-entry" name="entry" maxlength="400" required>' +
       '<button class="primary">Send</button></form>';
@@ -717,16 +716,16 @@ main.addEventListener('click', event => {
     const noteId = roomIds[selectedNote];
     if (savedNotes.has(noteId)) savedNotes.delete(noteId);
     else savedNotes.add(noteId);
-    let savedToDevice = true;
+    let stored = 'device';
     try {
       localStorage.setItem(savedNotesKey, JSON.stringify([...savedNotes]));
     } catch {
-      savedToDevice = false;
+      stored = 'visit';
     }
     updateNote();
     main.querySelector('[data-note-bookmark]').focus({ preventScroll: true });
-    main.querySelector('.notes-status').textContent = savedToDevice ?
-      (savedNotes.has(noteId) ? 'Note bookmarked.' : 'Bookmark removed.') : 'Bookmark updated for this visit only.';
+    main.querySelector('.notes-status').textContent = stored === 'device' ?
+      (savedNotes.has(noteId) ? 'Saved.' : 'Removed from saved.') : 'Saved for this visit only.';
   } else if (button.dataset.roomFilter !== undefined) {
     roomFilter = Number(button.dataset.roomFilter);
     main.querySelector('.view').innerHTML = roomsDirectory();
@@ -758,7 +757,7 @@ main.addEventListener('click', event => {
     room.hand = room.hand === 'down' ? 'raised' : 'down';
     button.setAttribute('aria-pressed', room.hand === 'raised');
     button.setAttribute('aria-label', room.hand === 'raised' ? 'Lower hand' : 'Raise hand');
-    if (roomIndex >= 0 && main.querySelector('[data-class-section="people"][aria-current]')) {
+    if (roomIndex >= 0 && room.section === 'people') {
       showSection('people', events[roomIndex]);
     }
   }

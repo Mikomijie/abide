@@ -8,6 +8,7 @@
   let status = '';
   let composer = null; // null (closed) or the block type being added
   let removedBlock;
+  let upload = 'idle'; // 'idle' | 'saving': a media file is being stored
   const contentTypes = [
     ['text', 'font', 'Text'], ['verse', 'book-open', 'Bible verse'],
     ['image', 'image', 'Image'], ['video', 'video', 'Video']
@@ -385,14 +386,18 @@
         if (!matchesMedia(file, type) || file.size > 100 * 1024 * 1024) {
           return message('Choose a matching media file under 100 MB.');
         }
+        if (upload === 'saving') return;
         const submit = form.querySelector('button');
+        upload = 'saving';
         submit.disabled = true;
         try {
           await assetOperation(block.id, file);
           block.file = true;
         } catch {
-          submit.disabled = false;
           return message('This device could not store the media file.');
+        } finally {
+          upload = 'idle';
+          submit.disabled = false;
         }
       } else {
         block.url = externalUrl(value('url'));
