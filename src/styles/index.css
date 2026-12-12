@@ -1,0 +1,195 @@
+@import 'tailwindcss';
+@import './fonts.css';
+@import './theme.css';
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    font-weight: 560;
+    font-variation-settings: 'SOFT' 100, 'WONK' 0;
+    color: var(--color-primary);
+    text-wrap: balance;
+  }
+
+  p, li, dd {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--color-teal-text);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  input, select, textarea {
+    font-size: max(16px, 1em);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Inside purple sections, the focus ring turns cream (teal on purple is 2.95:1). */
+  .on-primary :focus-visible {
+    outline-color: var(--color-on-primary);
+  }
+
+  ::selection {
+    background-color: var(--color-primary-tint);
+    color: var(--color-primary);
+  }
+}
+
+@utility prose-width {
+  max-width: 65ch;
+}
+
+@utility section-pad {
+  padding-block: 4.5rem;
+  @media (width >= 64rem) {
+    padding-block: 7.5rem;
+  }
+}
+
+/* Real buttons: a 1px lift on mouse hover, a press to 0.97 on tap or click. */
+@utility press {
+  transition: transform var(--duration-ui) var(--ease-out);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+  &:active {
+    transform: scale(0.97);
+    transition-duration: 120ms;
+  }
+}
+
+/* Reduced motion: each animation keeps its opacity fade and drops movement.
+   Components handle that themselves; this covers the shared pieces. */
+@media (prefers-reduced-motion: reduce) {
+  .press:hover,
+  .press:active {
+    transform: none;
+  }
+}
+
+/* Hover only on devices that truly hover: overrides Tailwind's hover: variant. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+/* Hero entrance. Runs only when the inline script has added .js to <html>,
+   so without JavaScript everything is simply visible. CSS animations start at
+   first paint and run on the compositor, independent of React hydration. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+}
+
+.js .hero-rise {
+  animation: rise var(--duration-enter) var(--ease-out) both;
+}
+.js .hero-rise-2 {
+  animation-delay: 50ms;
+}
+.js .hero-rise-3 {
+  animation-delay: 100ms;
+}
+.js .sprout-draw path {
+  stroke-dasharray: 1;
+  animation: draw var(--duration-draw) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .hero-rise {
+    animation-name: fade-in;
+  }
+  .js .sprout-draw path {
+    stroke-dasharray: none;
+    animation-name: fade-in;
+  }
+}
+
+/* Smooth scroll for the in-page links (Join your class, See how a lesson works). */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Scroll reveals: exactly two on the page (the problem week and the growth
+   path), applied by useReveal only when the block starts below the fold, so
+   the prerendered page is always readable. Each block rises once, gently. */
+[data-reveal] {
+  transition:
+    opacity var(--duration-enter) var(--ease-out),
+    transform var(--duration-enter) var(--ease-out);
+}
+[data-reveal='pending'] {
+  opacity: 0;
+  transform: translateY(12px);
+}
+/* Inside the growth path the teal line then grows down from the first Sunday. */
+.reveal-grow {
+  transform-origin: top;
+  transition: transform var(--duration-draw) var(--ease-out) 120ms;
+}
+[data-reveal='pending'] .reveal-grow {
+  transform: scaleY(0);
+}
+
+/* FAQ chevron turns when an item opens. */
+.chevron {
+  transition: transform var(--duration-ui) var(--ease-out);
+}
+details[open] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal='pending'],
+  [data-reveal='pending'] .reveal-grow {
+    transform: none;
+  }
+  .chevron {
+    transition: none;
+  }
+}

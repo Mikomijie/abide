@@ -1,0 +1,84 @@
+/* Abide design tokens. The only file in src/ allowed to hold raw color values.
+   See DESIGN.md. Tailwind's default palette, fonts, radii and shadows are
+   cleared so only these tokens exist as utilities (bg-canvas, text-ink, ...). */
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+
+  /* Light theme */
+  --color-canvas: #F6F3E9;
+  --color-surface: #FBF9F3;
+  --color-surface-sunk: #EEE9DA;
+  --color-border: #E2DBC8;
+  --color-border-strong: #CFC6AE;
+  --color-ink: #2A2438;
+  --color-ink-muted: #5E5670;
+  --color-primary: #3A2E5C;
+  --color-primary-hover: #2E2449;
+  --color-primary-tint: #E9E5F0;
+  --color-accent: #3A2E5C;
+  --color-teal: #1C8C7D;
+  --color-teal-text: #156B60;
+  --color-amber: #E9A12B;
+  --color-amber-text: #8A5A0B;
+  --color-on-primary: #F6F3E9;
+  --color-on-amber: #3A2E5C;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Type families */
+  --font-heading: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type scale: mobile size at 360px viewport, desktop size at 1280px */
+  --text-body: clamp(1.0625rem, 1.038rem + 0.109vw, 1.125rem);        /* 17 → 18 */
+  --text-body--line-height: 1.6;
+  --text-sm: 1rem;                                                     /* 16, small UI */
+  --text-sm--line-height: 1.5;
+  --text-xs: 0.8125rem;   /* 13, phone preview only */
+  --text-xs--line-height: 1.45;
+  --text-2xs: 0.6875rem;  /* 11, phone preview only */
+  --text-2xs--line-height: 1.4;
+  --text-lg: clamp(1.3125rem, 1.288rem + 0.109vw, 1.375rem);          /* 21 → 22 */
+  --text-lg--line-height: 1.45;
+  --text-xl: clamp(1.6875rem, 1.614rem + 0.326vw, 1.875rem);          /* 27 → 30 */
+  --text-xl--line-height: 1.2;
+  --text-2xl: clamp(2.0625rem, 1.891rem + 0.761vw, 2.5rem);           /* 33 → 40 */
+  --text-2xl--line-height: 1.15;
+  --text-2xl--letter-spacing: -0.01em;
+  --text-3xl: clamp(2.5625rem, 2.391rem + 0.761vw, 3rem);             /* 41 → 48 */
+  --text-3xl--line-height: 1.12;
+  --text-3xl--letter-spacing: -0.015em;
+  --text-display: clamp(2.5625rem, 2.196rem + 1.63vw, 3.5rem);        /* 41 → 56 */
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+
+  /* Shape: one radius, one shadow (cream tinted, never black) */
+  --radius-ui: 14px;
+  --radius-phone: calc(14px * 2.5);
+  --radius-full: 9999px;
+  --shadow-lift:
+    0 1px 2px color-mix(in oklab, #5E5670 10%, transparent),
+    0 12px 32px -8px color-mix(in oklab, #CFC6AE 70%, transparent);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-ui: 200ms;
+  --duration-enter: 480ms;
+  --duration-draw: 900ms;
+}
+
+/* Dark theme, for inside the app later. The landing page is light only.
+   Tokens not listed in DESIGN.md yet keep their light values until designed. */
+[data-theme='dark'] {
+  --color-canvas: #17131F;
+  --color-surface: #211B2D;
+  --color-ink: #F6F3E9;
+  --color-accent: #B7A8E0;
+  --color-teal: #3FB3A2;
+  --color-amber: #E9A12B;
+}

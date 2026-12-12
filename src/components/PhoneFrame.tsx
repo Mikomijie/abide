@@ -1,0 +1,43 @@
+import type { ReactNode, Ref } from 'react'
+
+type Props = {
+  children: ReactNode
+  /** Read by screen readers in place of the miniature screen. */
+  description: string
+  caption?: string
+  className?: string
+  ref?: Ref<HTMLElement>
+}
+
+/** A phone frame around a static, token-built screen, always labelled as a preview. */
+export function PhoneFrame({
+  children,
+  description,
+  caption = 'Preview of a lesson screen. The app is still being built.',
+  className = '',
+  ref,
+}: Props) {
+  return (
+    <figure className={className} ref={ref}>
+      <div className="rounded-phone bg-ink p-2 shadow-lift">
+        <div
+          className="flex aspect-[9/18.5] flex-col rounded-[calc(var(--radius-phone)-0.5rem)] bg-surface"
+          aria-hidden="true"
+        >
+          <div className="flex items-center justify-between px-5 pt-3 text-2xs font-semibold text-ink">
+            <span>7:15</span>
+            <svg viewBox="0 0 16 12" width="16" height="12">
+              <path d="M2 10.5v-2M6 10.5v-4.5M10 10.5V4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              <path d="M14 10.5V1.5" stroke="currentColor" strokeOpacity=".3" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
+          </div>
+          {children}
+        </div>
+      </div>
+      <figcaption className="mt-4 text-center text-sm text-ink-muted">
+        <span className="sr-only">{description} </span>
+        {caption}
+      </figcaption>
+    </figure>
+  )
+}
