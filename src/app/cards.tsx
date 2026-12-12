@@ -83,9 +83,9 @@ export function Brand({ size = 28 }: { size?: number }) {
 }
 
 /** Signed out and in between screens: the brand on top, everything centered. */
-export function CenteredLayout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+export function CenteredLayout({ children, wide = false, className = '' }: { children: ReactNode; wide?: boolean; className?: string }) {
   return (
-    <main className={`${container} flex min-h-dvh flex-col items-center py-8 sm:py-12`}>
+    <main className={`${container} flex min-h-dvh flex-col items-center py-8 sm:py-12 ${className}`}>
       <Brand size={36} />
       <div className={`stagger my-auto w-full py-8 ${wide ? 'max-w-[46rem]' : 'max-w-[27.5rem]'}`}>{children}</div>
     </main>

@@ -29,6 +29,7 @@ const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Setti
 const StudentHome = lazy(() => import('./StudentHome').then((m) => ({ default: m.StudentHome })))
 const ClassHome = lazy(() => import('./student/ClassHome').then((m) => ({ default: m.ClassHome })))
 const Cards = lazy(() => import('./student/Cards').then((m) => ({ default: m.Cards })))
+const Live = lazy(() => import('./student/Live').then((m) => ({ default: m.Live })))
 const ProgressPage = lazy(() => import('./student/Progress').then((m) => ({ default: m.ProgressPage })))
 const LessonView = lazy(() => import('./student/LessonView').then((m) => ({ default: m.LessonView })))
 const Quiz = lazy(() => import('./student/Quiz').then((m) => ({ default: m.Quiz })))
@@ -143,6 +144,7 @@ function studentScreen(path: string, profile: Profile, onSignOut: () => void): R
   if (path === '/app') return <StudentHome profile={profile} />
   if (path === '/app/class') return <ClassHome />
   if (path === '/app/cards') return <Cards />
+  if (path === '/app/live') return <Live />
   if (path === '/app/progress') return <ProgressPage />
   if (path === '/app/settings') return <Settings profile={profile} onSignOut={onSignOut} />
   const [, classId, review] = /^\/app\/class\/([\w-]+)(\/review)?$/.exec(path) ?? []

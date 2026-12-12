@@ -1,5 +1,5 @@
 import { useRef, type ComponentType, type ReactNode } from 'react'
-import { BackIcon, BookIcon, CardsIcon, CheckIcon, CloseIcon, FocusIcon, HomeIcon, LogOutIcon, MenuIcon, NotesIcon, ProgressIcon, QuestionIcon, SettingsIcon, UsersIcon } from '../components/Icons'
+import { BackIcon, BookIcon, CardsIcon, CheckIcon, CloseIcon, FocusIcon, HomeIcon, LogOutIcon, MenuIcon, NotesIcon, ProgressIcon, QuestionIcon, SettingsIcon, UsersIcon, VideoIcon } from '../components/Icons'
 import { Brand } from './cards'
 import { useClasses } from './classes-context'
 import { setFocusMode, useFocusMode } from './focus'
@@ -10,7 +10,8 @@ type Item = { href: string; label: string; Icon: ComponentType<{ size?: number; 
 
 const studentNav: Item[] = [
   { href: '/app', label: 'Home', Icon: HomeIcon, match: /^\/app$/ },
-  { href: '/app/class', label: 'My Class', Icon: BookIcon, match: /^\/app\/(class|lesson|session)/ },
+  { href: '/app/class', label: 'My Class', Icon: BookIcon, match: /^\/app\/(class|lesson)/ },
+  { href: '/app/live', label: 'Live', Icon: VideoIcon, match: /^\/app\/(live|session)/ },
   { href: '/app/cards', label: 'Cards', Icon: CardsIcon, match: /^\/app\/cards/ },
   { href: '/app/progress', label: 'Progress', Icon: ProgressIcon, match: /^\/app\/progress/ },
   { href: '/app/settings', label: 'Settings', Icon: SettingsIcon, match: /^\/app\/settings/ },

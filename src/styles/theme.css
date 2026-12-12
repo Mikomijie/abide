@@ -187,3 +187,17 @@
   --color-error: var(--day-error);
   --color-error-tint: var(--day-error-tint);
 }
+/* The sign-up role picker only, matching the new homepage's cream look. Scoped so nothing else in /app changes. */
+.cream-screen {
+  --color-app-bg: #fffcf5;
+  --color-canvas: #fffcf5;
+  --color-surface: #fffcf5;
+  --color-border: #d8d1c4;
+  --color-border-strong: #b8ae98;
+  --color-ink: #232018;
+  --color-ink-muted: #595244;
+  --color-primary: #232018;
+  --color-primary-hover: #3a3426;
+  --color-primary-tint: #efe9d8;
+  --color-on-primary: #fffcf5;
+}

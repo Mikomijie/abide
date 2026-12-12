@@ -12,9 +12,9 @@ import { Field, FormAlert, PasswordField, PrimaryButton } from './ui'
 const emailPattern = /^\S+@\S+\.\S+$/
 const emailHelp = 'Enter an email address like name@example.com.'
 
-function AuthCard({ title, intro, children, footer }: { title: string; intro: ReactNode; children: ReactNode; footer: ReactNode }) {
+function AuthCard({ title, intro, children, footer, className = '' }: { title: string; intro: ReactNode; children: ReactNode; footer: ReactNode; className?: string }) {
   return (
-    <CenteredLayout>
+    <CenteredLayout className={className}>
       <div className={`${card} sm:p-8`}>
         <h1 className={pageTitle}>{title}</h1>
         <p className="mt-1 text-ink-muted">{intro}</p>
@@ -32,7 +32,7 @@ function focusFirst(form: HTMLFormElement, errors: object) {
 
 export function RolePicker() {
   return (
-    <CenteredLayout wide>
+    <CenteredLayout wide className="cream-screen">
       <h1 className={`text-center ${pageTitle}`}>Who are you joining as?</h1>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <ChoiceCard
@@ -164,6 +164,7 @@ export function SignUp({ role }: { role: Role }) {
   const note = roleNotes[role]
   return (
     <AuthCard
+      className={role === 'student' ? 'cream-screen' : ''}
       title="Create your account"
       intro={invite ? <>You are joining with the class code <strong translate="no" className="font-semibold text-ink">{invite}</strong>.</> : 'It takes about a minute.'}
       footer={

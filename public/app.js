@@ -338,7 +338,7 @@ function renderLanding() {
         <h1 id="landing-title" aria-label="Faith grows that lasts.">Faith grows <span class="type-slot"><em class="type-sizer">that lasts.</em><em data-typed>that lasts.</em></span></h1>
         <p>Pick up your class where you left off. Ask a question, finish a lesson, and nobody drifts away unseen.</p>
         <div class="landing-hero-actions">
-          <a class="primary" href="#rooms">${icon('door-open')} Start learning</a>
+            <a class="primary" href="/app/signup">${icon('door-open')} Start learning</a>
           <a class="landing-demo-link" href="/app/login">${icon('play')} Sign in</a>
         </div>
       </div>
