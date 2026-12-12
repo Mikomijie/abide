@@ -19,7 +19,8 @@ npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
 npm run check:tokens # fails if a raw color appears outside theme.css
 npm run check        # lint + typecheck + check:tokens
-npm run check:responsive  # 320 to 1920: no sideways scroll, nothing past the edge, no clipped text
+npm run check:responsive  # landing, 320 to 1920: no sideways scroll, nothing past the edge, no clipped text
+npm run check:app         # every /app screen with mocked Supabase, 360 to 1280 (builds itself)
 node scripts/screenshot.mjs http://localhost:4173/ <outDir> 360 414 768 1024 1280
                      # both need npm run preview running first
 ```
@@ -47,8 +48,15 @@ node scripts/screenshot.mjs http://localhost:4173/ <outDir> 360 414 768 1024 128
 
 ## Scope and security
 
-- Supabase keys and OpenRouter calls are server side only. They are not part of this front end task. Never put secrets or `VITE_` prefixed keys for them in this code.
-- Do not build the app screens yet. Only the landing page.
+- Supabase: the app reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the **publishable** key) from `.env.local`, which is git-ignored. The publishable key is meant for browsers; Row Level Security in `supabase/schema.sql` protects the data. Never put the secret / service_role key, or any OpenRouter key, in this front end. OpenRouter calls stay server side.
+- Database changes go in `supabase/schema.sql` (run by hand in the Supabase SQL editor).
+
+## The /app area
+
+- Separate Vite entry (`app/index.html`, `src/app/`), a client-side React app. Vercel rewrites `/app/*` to it; `vite.config.ts` does the same in dev and preview.
+- Routes: `/app/login`, `/app/signup` (role picker), `/app/signup/leader`, `/app/signup/student`, `/app` (facilitator dashboard or student home by role).
+- Keep it light on data: select only needed columns, no realtime subscriptions or polling, refresh on demand.
+- `npm run check:app` builds the app against a fake Supabase, mocks its responses in the browser, and checks every screen at 360 to 1280.
 
 ## Working style
 

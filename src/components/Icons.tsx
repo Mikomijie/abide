@@ -99,3 +99,42 @@ export const ChevronIcon = (p: IconProps) => (
     <path d="m6.5 9.5 5.5 5.5 5.5-5.5" />
   </Icon>
 )
+
+/** An open book with a sprout growing from its spine: someone who leads a class. */
+export const BookSproutIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 20.5c-2-1.6-4.7-2.2-8.5-2.2V10c3.8 0 6.5.6 8.5 2.2 2-1.6 4.7-2.2 8.5-2.2v8.3c-3.8 0-6.5.6-8.5 2.2Z" />
+    <path d="M12 20.5V7.5" />
+    <path d="M12 8.5c0-2.3-1.5-3.6-4-3.6 0 2.3 1.5 3.6 4 3.6Z" />
+    <path d="M12 7c0-2.5 1.6-4 4.4-4 0 2.5-1.6 4-4.4 4Z" />
+  </Icon>
+)
+
+export const MailIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5.5 5.5h13a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" />
+    <path d="m4.2 7.5 7.8 5.7 7.8-5.7" />
+  </Icon>
+)
+
+export const AlertIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.8v5" />
+    <path d="M12 16.2v.1" />
+  </Icon>
+)
+
+export const CheckIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="m8.3 12.3 2.5 2.5 5-5.2" />
+  </Icon>
+)
+
+export const ArrowIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M5 12h13.5" />
+    <path d="m13 6.5 5.5 5.5-5.5 5.5" />
+  </Icon>
+)

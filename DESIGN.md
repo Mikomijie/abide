@@ -30,6 +30,8 @@ Tokens live in `src/styles/theme.css` inside Tailwind v4 `@theme`. This file and
 | `teal-text` | #156B60 | Links and small teal text |
 | `amber` | #E9A12B | Highlight fills and badges only |
 | `amber-text` | #8A5A0B | Amber text, if ever needed |
+| `error` | #962D46 | Error text, icons and field borders only |
+| `error-tint` | #F6E8E6 | Background of a form error |
 | `on-primary` | #F6F3E9 | Text on purple |
 | `on-amber` | #3A2E5C | Text on amber |
 
@@ -60,6 +62,7 @@ Applied with `[data-theme="dark"]`. The landing page is light only.
 | teal on canvas | 3.7 | Large text (24px+, or 19px bold), icons, focus rings |
 | amber-text on canvas | 5.3 | All text |
 | on-amber on amber | 5.6 | All text |
+| error on surface / canvas / error-tint | 7.2 / 6.9 / 6.4 | Error text |
 | amber on primary | 5.6 | The single amber sprout leaf on the CTA band |
 | teal on primary | 2.95 | **Not allowed.** Use on-primary or amber on purple |
 | border-strong on canvas | 1.5 | Decoration only, never the sole edge of a control |
@@ -106,14 +109,14 @@ Two families only, self hosted as WOFF2, subset to Latin, `font-display: swap`.
 - Mobile first. Build for 360px, then scale up. Never design desktop first and patch mobile later.
 - Generous section padding: 72px block on mobile, 120px on desktop. One idea per section.
 - **One radius:** `--radius-ui: 14px` (class `rounded-ui`). `rounded-full` exists only for progress dots and circular controls. The phone frame uses a larger radius derived from it (`calc(var(--radius) * 2.5)`) because it depicts a physical object.
-- **One shadow:** `--shadow-lift`, cream-tinted, only on lifted objects (the phone preview, an open FAQ item at most).
+- **One shadow:** `--shadow-lift`, cream-tinted, only on lifted objects (the phone preview, an open FAQ item at most, and app cards).
 - Asymmetric layouts. No grids of identical cards.
 
 ## Iconography
 
 A small custom set drawn in the sprout's stroke style: 24px viewBox, 1.75 to 2px stroke, round caps and joins, no fills, `currentColor`. No Lucide or any default icon set. No emoji.
 
-Set: listen, question, low-data, progress, book, seed, sprout, plant, chevron.
+Set: listen, question, low-data, progress, phone, seed, sprout, plant, chevron, book with sprout, mail, alert, check, arrow.
 
 ## Logo
 
@@ -158,6 +161,16 @@ Plain, warm, specific, faith oriented and mature.
 ## Banned patterns (AI website tells)
 
 White default background. Inter. Purple gradients. Terracotta accent. An italic or coloured single accent word in a headline. A pill badge above the headline. All caps letterspaced eyebrow labels. Numbered 01 02 03 step markers. Three identical icon cards. Glassmorphism or glowing blobs. Emoji. Lucide or default icon sets. Count-up numbers. Typing headlines. Cards that fade in one by one (the staggered reveal items are rows of text, not cards). Testimonials until real ones exist.
+
+## App screens (/app)
+
+- **Signed out and in-between screens:** centered on the cream canvas, sprout and wordmark on top, content below.
+- **Card:** `surface`, `border` hairline, `rounded-ui`, `--shadow-lift`, 24px padding on mobile and 32px up from there. One definition, `card` in `src/app/cards.tsx`.
+- **Icon tile:** a rounded square holding one icon from our set. Purple on `primary-tint` for leading, `teal-text` on a 12% teal wash for joining and growth, `error` on `error-tint` for a failure.
+- **Role cards:** the only cards that respond to hover. On a mouse they lift 3px and the border turns purple (leader) or teal (student). Under reduced motion only the border changes.
+- **Status screens:** icon tile, short Fraunces heading, one line of copy, one primary button.
+- **Errors:** `error` color, always with the alert icon and plain words saying how to fix it. Never show a raw server message.
+- **Join code:** `text-display` Fraunces on a deep purple panel, the one purple block on the dashboard.
 
 ## Landing page structure
 

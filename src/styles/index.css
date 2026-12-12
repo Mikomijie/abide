@@ -127,6 +127,42 @@
   display: none;
 }
 
+/* The app's role cards: lift 3px under a mouse while the border takes the
+   card's accent (--card-accent). The accent border and shadow sit on ::after,
+   so only transform and opacity animate. */
+.choice-card {
+  position: relative;
+  transition: transform var(--duration-ui) var(--ease-out);
+}
+.choice-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--card-accent);
+  border-radius: inherit;
+  box-shadow: var(--shadow-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-ui) var(--ease-out);
+}
+.choice-arrow {
+  transition: transform var(--duration-ui) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .choice-card:hover {
+    transform: translateY(-3px);
+  }
+  .choice-card:hover::after {
+    opacity: 1;
+  }
+  .choice-card:hover .choice-arrow {
+    transform: translateX(4px);
+  }
+}
+.choice-card:active {
+  transform: scale(0.985);
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -350,6 +386,9 @@ details[open] .chevron {
   }
   .press:hover,
   .press:active,
+  .choice-card:hover,
+  .choice-card:active,
+  .choice-card:hover .choice-arrow,
   [data-reveal='pending'] .reveal-item,
   [data-reveal='pending'] .reveal-grow {
     transform: none;
