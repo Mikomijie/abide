@@ -7,6 +7,8 @@
   let status = '';
   let addedType = 'text';
   let composing = false;
+  let previewing = false;
+  let removedBlock;
   const contentTypes = [
     ['text', 'font', 'Text'], ['verse', 'book-open', 'Bible verse'],
     ['image', 'image', 'Image'], ['video', 'video', 'Video']
@@ -138,7 +140,8 @@
       body = '<p class="board-text" data-board-text="' + id + '">' + highlighted(block.text, block.highlights) + '</p>';
     }
     return '<article class="board-block" data-type="' + block.type + '"><div class="board-block-head"><strong>' + escapeHtml(block.title) + '</strong>' +
-      (editing ? '<button type="button" class="board-button" data-board-remove="' + id + '">Remove</button>' : '') +
+      (editing ? '<button type="button" class="board-remove" data-board-remove="' + id +
+        '" aria-label="Remove ' + escapeHtml(block.title || block.type) + '" title="Remove block"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>' : '') +
       '</div>' + body + '</article>';
   }
 
@@ -163,7 +166,7 @@
     clearMedia();
     const state = board();
     const editing = role() === 'facilitator';
-    pageIndex = editing || follow ? state.current : Math.min(pageIndex, state.pages.length - 1);
+    pageIndex = (editing ? !previewing : follow) ? state.current : Math.min(pageIndex, state.pages.length - 1);
     const page = state.pages[pageIndex];
     if (!page) return;
     const isMedia = ['image', 'video'].includes(addedType);
@@ -185,12 +188,25 @@
           <span>${index + 1}</span><strong>${escapeHtml(item.blocks[0]?.title || (item.blocks.length ? 'Untitled' : 'Empty page'))}</strong>
         </button>`).join('')}
       </div>
-      <p class="board-demo-label">${editing ? 'Board preview · Edits saved on this device' : follow ? 'Following the teaching page' : 'Browsing independently'}</p>
-      ${editing ? '<div class="board-highlight-tools"><button type="button" class="board-button" data-board-highlight disabled>Highlight selection</button><span>Select part of a text or verse block.</span></div>' : ''}
-      <div class="board-page">${page.blocks.length ? page.blocks.map(block => blockMarkup(block, editing)).join('') : '<p>This page is empty.</p>'}</div>
-      ${editing ? `<div class="board-add-types" role="group" aria-label="Add to this page">
+      <div class="board-stage-head">
+        <p class="board-mode" data-previewing="${previewing && editing}">${editing ?
+          (previewing ? 'Preview · Members on page ' + (state.current + 1) : 'Presenting page ' + (state.current + 1)) :
+          (follow ? 'Following facilitator' : 'Browsing pages')}</p>
+        ${editing ? `<div class="board-present-actions">
+          <button type="button" class="board-button" data-board-preview aria-pressed="${previewing}">${previewing ? 'Exit preview' : 'Preview pages'}</button>
+          ${previewing ? '<button type="button" class="primary board-present" data-board-present>Present page</button>' : ''}
+        </div>` : ''}
+      </div>
+      <div class="board-page">
+        ${page.blocks.length ? page.blocks.map(block => blockMarkup(block, editing)).join('') :
+          '<div class="board-empty"><p>Nothing on this page yet.</p>' + (editing ? '<p>Add text, a verse, or media below.</p>' : '') + '</div>'}
+      </div>
+      ${editing ? `<div class="board-add-types" role="group" aria-label="Board tools">
         ${contentTypes.map(([value, icon, label]) =>
-          '<button type="button" class="board-button" data-board-type="' + value + '" aria-expanded="' + (composing && addedType === value) + '" aria-controls="board-composer"><i class="fa-solid fa-' + icon + '" aria-hidden="true"></i> Add ' + label.toLowerCase() + '</button>').join('')}
+          '<button type="button" class="board-button" data-board-type="' + value + '" aria-expanded="' + (composing && addedType === value) +
+          '" aria-label="Add ' + label.toLowerCase() + '"' + (composing ? ' aria-controls="board-composer"' : '') +
+          '><i class="fa-solid fa-' + icon + '" aria-hidden="true"></i> ' + label + '</button>').join('')}
+        <button type="button" class="board-button board-highlight" data-board-highlight disabled aria-label="Highlight selection" title="Select text or a verse, then highlight it"><i class="fa-solid fa-highlighter" aria-hidden="true"></i> Highlight</button>
       </div>` : ''}
       ${editing && composing ? `<form class="board-editor" id="board-composer" data-board-form>
         <div class="board-block-head"><h3>Add ${contentTypes.find(([value]) => value === addedType)[2].toLowerCase()}</h3>
@@ -206,7 +222,8 @@
           `<label>${addedType === 'verse' ? 'Verse text' : 'Text'} <textarea name="text" rows="4" maxlength="6000" required></textarea></label>`}
         <button class="primary">Add ${addedType === 'verse' ? 'Bible verse' : addedType} to board</button>
       </form>` : ''}
-      <p class="board-status" role="status">${escapeHtml(status)}</p>`;
+      <div class="board-feedback"><p class="board-status" role="status">${escapeHtml(status)}</p>
+      ${editing && removedBlock?.page === pageIndex ? '<button type="button" class="board-button" data-board-undo>Undo removal</button>' : ''}</div>`;
     restoreAssets(mount);
   }
 
@@ -217,6 +234,8 @@
       selection = undefined;
       status = '';
       composing = false;
+      previewing = false;
+      removedBlock = undefined;
     }
     room = { event, id, verse };
     render();
@@ -277,30 +296,53 @@
       const next = control.dataset.boardJump === undefined ? pageIndex + Number(control.dataset.boardPage) : Number(control.dataset.boardJump);
       if (next === pageIndex || next < 0 || next >= state.pages.length) return;
       composing = false;
-      if (editing) {
+      if (editing && !previewing) {
         state.current = next;
         save(state);
       } else {
         pageIndex = next;
-        follow = false;
+        if (!editing) follow = false;
+      }
+    } else if (editing && control.hasAttribute('data-board-preview')) {
+      previewing = !previewing;
+      composing = false;
+      status = '';
+    } else if (editing && control.hasAttribute('data-board-present') && previewing) {
+      state.current = pageIndex;
+      if (save(state)) {
+        previewing = false;
+        status = 'Presenting page ' + (pageIndex + 1) + '.';
       }
     } else if (control.hasAttribute('data-board-follow')) {
       follow = !follow;
     } else if (editing && control.hasAttribute('data-board-add-page')) {
       composing = false;
       state.pages.push({ blocks: [] });
-      state.current = state.pages.length - 1;
-      save(state);
+      if (!previewing) state.current = state.pages.length - 1;
+      if (save(state) && previewing) pageIndex = state.pages.length - 1;
     } else if (editing && control.dataset.boardRemove) {
-      page.blocks = page.blocks.filter(block => block.id !== control.dataset.boardRemove);
-      save(state);
+      const index = page.blocks.findIndex(block => block.id === control.dataset.boardRemove);
+      if (index < 0) return;
+      const [block] = page.blocks.splice(index, 1);
+      if (save(state)) {
+        removedBlock = { page: pageIndex, index, block };
+        status = 'Block removed.';
+      }
+    } else if (editing && control.hasAttribute('data-board-undo') && removedBlock?.page === pageIndex) {
+      page.blocks.splice(removedBlock.index, 0, removedBlock.block);
+      if (save(state)) {
+        removedBlock = undefined;
+        status = 'Block restored.';
+      }
     } else if (editing && control.hasAttribute('data-board-highlight') && applyHighlight(state)) {
-      if (save(state)) status = 'Highlight added to the member board.';
+      if (save(state)) status = 'Highlight saved.';
     } else return;
     selection = undefined;
     const attribute = [...control.attributes].find(item => item.name.startsWith('data-board-'));
     render();
-    if (attribute) {
+    if (attribute?.name === 'data-board-present') {
+      document.querySelector('[data-board-preview]')?.focus({ preventScroll: true });
+    } else if (attribute) {
       const selector = '[' + attribute.name + (attribute.value ? '="' + CSS.escape(attribute.value) + '"' : '') + ']';
       document.querySelector('#abide-class-board ' + selector + ':not(:disabled)')?.focus({ preventScroll: true });
     }
@@ -311,6 +353,7 @@
       try { sessionStorage.setItem(namespace + 'role', event.target.value); } catch { return; }
       follow = true;
       composing = false;
+      previewing = false;
       selection = undefined;
       status = '';
       render();
