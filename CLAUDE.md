@@ -21,6 +21,9 @@ npm run check:tokens # fails if a raw color appears outside theme.css
 npm run check        # lint + typecheck + check:tokens
 npm run check:responsive  # landing, 320 to 1920: no sideways scroll, nothing past the edge, no clipped text
 npm run check:app         # every /app screen with mocked Supabase, 360 to 1280 (builds itself)
+npm run check:demos       # every landing demo by touch, mouse and keyboard, plus contrast
+npm run seed              # rewrite supabase/seed_demo.sql, demo-files/ and the language list in DEMO.md
+npm run test:questions    # the ten tricky questions, answered without AI
 node scripts/screenshot.mjs http://localhost:4173/ <outDir> 360 414 768 1024 1280
                      # both need npm run preview running first
 ```

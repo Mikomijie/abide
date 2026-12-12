@@ -225,6 +225,10 @@
   opacity: 0;
   transform: translateY(16px);
 }
+/* On light sections a hairline keeps the header apart from what scrolls under it. */
+[data-header].daylight {
+  box-shadow: 0 1px 0 var(--color-border);
+}
 /* A photo only fades: something this large should not move. */
 [data-reveal] .reveal-item.reveal-fade {
   transform: none;
@@ -459,6 +463,21 @@ details[open] .chevron {
 .network-switch[aria-checked='true'] span::after {
   background-color: var(--color-on-primary);
   transform: translateX(1.25rem);
+}
+
+/* The small signal beside the switch: full bars, or faint bars with a line through. */
+.network-bars {
+  stroke: var(--color-sage);
+}
+.network-cut {
+  opacity: 0;
+}
+.is-off .network-bars {
+  stroke: currentColor;
+  opacity: 0.35;
+}
+.is-off .network-cut {
+  opacity: 1;
 }
 
 /* The pause control only makes sense when the loop runs. It shows the

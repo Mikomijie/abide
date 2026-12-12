@@ -187,6 +187,7 @@ function offline(root: HTMLElement) {
     const off = toggle.getAttribute('aria-checked') !== 'true'
     toggle.setAttribute('aria-checked', String(off))
     note.textContent = (off ? note.dataset.offline : note.dataset.on)!
+    one(root, '[data-network-state]')!.classList.toggle('is-off', off)
     if (off) setLesson(true)
   })
   open.addEventListener('click', () => setLesson(Boolean(lesson.hidden)))

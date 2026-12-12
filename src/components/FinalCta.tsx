@@ -1,35 +1,28 @@
-import { Church } from './Church'
-import { container, primaryButton } from './layout'
+import { JoinDemo } from './Demos'
+import { container } from './layout'
 import { SproutMark } from './SproutMark'
 
 export function FinalCta() {
   return (
     <section aria-labelledby="join-title" className="midnight">
-      <div className={`${container} flex flex-col gap-8 py-18 sm:flex-row sm:items-center sm:justify-between lg:py-24`}>
-        <div className="max-w-2xl">
-          <SproutMark size={64} className="mb-6 sm:hidden" />
+      <div className={`${container} grid gap-9 py-18 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-20 lg:py-24`}>
+        <div>
+          <SproutMark size={96} className="mb-6 size-16 lg:size-24" />
           <h2 id="join-title" className="text-3xl">
-            Come and grow with people who will notice when you are missing.
+            Join a class that will miss you
           </h2>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <a
-              href="/app/signup"
-              className={primaryButton}
-            >
-              Join a class
-            </a>
+          <p className="mt-4 text-lg text-ink-muted">Your class leader gives you the code.</p>
+          <p className="mt-4 text-ink-muted">
+            Already have an account?{' '}
             <a
               href="/app"
-              className="inline-flex min-h-11 items-center px-1 font-medium text-link underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2"
+              className="inline-flex min-h-11 items-center font-medium text-link underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2"
             >
               Log in
             </a>
-          </div>
-          <p className="mt-5 text-sm text-ink-muted">
-            Create your account, then enter the class code from your class leader at <Church />.
           </p>
         </div>
-        <SproutMark size={144} className="hidden size-24 shrink-0 sm:block lg:size-36" />
+        <JoinDemo />
       </div>
     </section>
   )

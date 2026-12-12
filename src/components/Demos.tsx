@@ -210,7 +210,7 @@ export function LessonDemo() {
                     defaultValue="In traffic after work, when I am tired."
                     className="mt-3 block w-full resize-none rounded-ui border border-ink-muted/70 bg-surface px-4 py-3 text-ink"
                   />
-                  <p className={`mt-2 ${note}`}>Private. Only you can see this, not even your leader.</p>
+                  <p className={`mt-2 ${note}`}>Private. Only you can see this.</p>
                 </Part>
               ),
             },
@@ -420,9 +420,15 @@ export function OfflineDemo() {
             <span />
           </button>
         </div>
-        <p role="status" data-network-note data-on="You are online." data-offline="No network now. Your saved lesson still opens." className={`mt-2 ${note}`}>
-          You are online.
-        </p>
+        <div data-network-state className="network-state mt-3 flex items-center gap-2.5 text-sm text-ink-muted">
+          <svg viewBox="0 0 24 24" width="22" height="22" className="shrink-0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path className="network-bars" d="M4 19v-3M9.3 19v-6.5M14.6 19V9M20 19V5" />
+            <path className="network-cut" d="M4 4l16 16" />
+          </svg>
+          <p role="status" data-network-note data-on="You are online." data-offline="No network. Your saved lesson still opens.">
+            You are online.
+          </p>
+        </div>
         <div className="mt-4 border-t border-border pt-4">
           <button type="button" data-open-lesson aria-expanded="false" aria-controls="saved-lesson" className="group flex min-h-12 w-full items-center gap-3 rounded-ui text-left">
             <span className="grid size-11 shrink-0 place-items-center rounded-ui bg-sage/12 text-sage-text">
@@ -449,7 +455,7 @@ export function OfflineDemo() {
 
 export function JoinDemo() {
   return (
-    <div className={card}>
+    <div data-demo="join" className={card}>
       <label htmlFor="join-demo" className="font-semibold">
         Class code
       </label>
@@ -460,11 +466,14 @@ export function JoinDemo() {
         autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
-        className={`${serif} mt-2 block min-h-13 w-full rounded-ui border border-ink-muted/70 bg-surface px-4 text-xl tracking-[0.06em] text-primary uppercase`}
+        aria-describedby="join-demo-note"
+        className={`${serif} mt-2 block min-h-13 w-full rounded-ui border border-ink-muted/70 bg-canvas px-4 text-xl tracking-[0.06em] text-gold-text uppercase`}
       />
-      <p className={`mt-2 mb-4 ${note}`}>An example. Your leader shares the real one.</p>
-      <a href="/app/signup/student" className={`${quietButton} w-full no-underline`}>
-        Create my account
+      <p id="join-demo-note" className={`mt-2 mb-5 ${note}`}>
+        An example. Your leader shares the real one.
+      </p>
+      <a href="/app/signup" className={`${primaryButton} w-full`}>
+        Join a class
       </a>
     </div>
   )

@@ -186,11 +186,11 @@ Core message: “Not a smarter class, a class that comes looking for you.” Pro
 6. **Ask demo:** one question with a cited answer, one that gets “Ask your facilitator”.
 7. **Quiz demo:** one question, kind feedback, a leaf.
 8. **Leader demo:** the check in list, the warm nudge, mark as checked in.
-9. **Offline demo:** a network switch, and the saved lesson still opens.
-10. **How it works:** one growth path with six labels, beside the class code demo.
+9. **Offline demo:** a network switch with a small signal beside it, and the saved lesson still opens.
+10. **How it works:** one growth path with six labels.
 11. **What is coming next:** live board and recordings, labelled Coming soon.
 12. **FAQ:** native `<details>` elements, all closed.
-13. **Final CTA** (midnight): one sentence, Join a class and Log in.
+13. **Final CTA** (midnight): one heading, one line, the class code demo with Join a class, and Log in.
 14. **Footer:** quiet.
 
 **Show, do not tell.** Each demo section has one heading under 8 words, one line under 18 words, and one demo to tap on a `surface-sunk` ground. The markup is in `src/components/Demos.tsx` and the behavior in `src/demos.ts`. Demos are prefilled and need no network or account. They use real buttons with 44px targets, and panels share one space so a tap never moves the page. One small line under the hero phone says everything is a preview.
