@@ -283,16 +283,44 @@ function updateLandingDemo() {
   main.querySelectorAll('.demo-dots i').forEach((dot, index) => dot.toggleAttribute('data-on', index === demoPresented));
 }
 
+// The headline types a few endings in turn, always coming back to "together."
+const headlineWords = ['together.', 'as one.', 'in faith.', 'in hope.'];
+
+function typeHeadline(target) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let word = 0;
+  let length = headlineWords[0].length;
+  let deleting = true;
+  const step = () => {
+    // Leaving the page replaces the headline, which ends this loop.
+    if (!target.isConnected) return;
+    length += deleting ? -1 : 1;
+    // The zero width space keeps the line in place while the word is empty.
+    target.textContent = headlineWords[word].slice(0, length) || '\u200b';
+    let wait = deleting ? 60 : 110;
+    if (!deleting && length === headlineWords[word].length) {
+      deleting = true;
+      wait = 1800;
+    } else if (deleting && length === 0) {
+      deleting = false;
+      word = (word + 1) % headlineWords.length;
+      wait = 300;
+    }
+    setTimeout(step, wait);
+  };
+  setTimeout(step, 1800);
+}
+
 function renderLanding() {
   document.title = 'Abide — Faith grows together';
   main.innerHTML = `<div class="landing view">
     <section class="landing-hero" aria-labelledby="landing-title">
       <div class="landing-copy">
-        <h1 id="landing-title">Faith grows <em>together.</em></h1>
+        <h1 id="landing-title" aria-label="Faith grows together.">Faith grows <span class="type-slot"><em class="type-sizer">together.</em><em data-typed>together.</em></span></h1>
         <p>Short fellowships, Sunday School and team meetings, wherever you are.</p>
         <div class="landing-hero-actions">
-          <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
-          <button class="landing-demo-link" type="button" data-demo-open>${icon('play')} Try the board</button>
+          <a class="primary" href="#rooms">${icon('door-open')} Get started</a>
+          <a class="landing-demo-link" href="/app/login">${icon('play')} Sign in</a>
         </div>
       </div>
       <figure class="landing-visual">
@@ -329,6 +357,7 @@ function renderLanding() {
       <div class="footer-base"><p>For The Waterbrook Church discipleship classes</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
   </div>`;
+  typeHeadline(main.querySelector('[data-typed]'));
 }
 
 function render() {

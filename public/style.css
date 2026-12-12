@@ -611,3 +611,7 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .landing-visual{width:100%;max-width:920px;justify-self:center}
 .landing-scene{aspect-ratio:16/9}
 .hero-next{text-align:left}
+/* Typed headline word: the slot keeps the width of "together." so the line never shifts. */
+.type-slot{display:inline-grid;text-align:left}
+.type-slot > em{grid-area:1/1;justify-self:start}
+.type-sizer{visibility:hidden}
