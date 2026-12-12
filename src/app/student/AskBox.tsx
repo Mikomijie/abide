@@ -5,11 +5,11 @@ import { callApi, errorWords } from '../api'
 import { AppLink } from '../router'
 import { FormAlert, PrimaryButton, SecondaryButton, TextArea } from '../ui'
 
-type Reply = { id: string | null; answer: string; refused: boolean; needs_care: boolean; sources: { id: string; title: string }[] }
+type Reply = { id: string | null; answer: string; refused: boolean; needs_care: boolean; sources: { id: string; title: string; session?: boolean }[] }
 type Turn = { question: string; reply: Reply }
 
 /** A calm place to ask. Answers come only from the class's published lessons. */
-export function AskBox({ classId, lessonId = null, chips = [] }: { classId: string; lessonId?: string | null; chips?: string[] }) {
+export function AskBox({ classId, lessonId = null, sessionId, chips = [] }: { classId: string; lessonId?: string | null; sessionId?: string; chips?: string[] }) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [question, setQuestion] = useState('')
   const [asking, setAsking] = useState('')
@@ -21,7 +21,7 @@ export function AskBox({ classId, lessonId = null, chips = [] }: { classId: stri
     setError('')
     setAsking(words)
     try {
-      const reply = await callApi<Reply>('ask', { class_id: classId, lesson_id: lessonId, question: words })
+      const reply = await callApi<Reply>('ask', { class_id: classId, lesson_id: lessonId, ...(sessionId && { session_id: sessionId }), question: words })
       setTurns((old) => [...old, { question: words, reply }])
       setQuestion('')
     } catch (problem) {
@@ -37,7 +37,7 @@ export function AskBox({ classId, lessonId = null, chips = [] }: { classId: stri
 
   return (
     <div>
-      <p className="text-ink-muted">Answers come only from what your leader has taught.</p>
+      <p className="text-ink-muted">{sessionId ? 'Answers come only from the notes for this session.' : 'Answers come only from what your leader has taught.'}</p>
 
       <div aria-live="polite" className="mt-4 space-y-5 empty:hidden">
         {turns.map((turn, i) => (
@@ -49,7 +49,7 @@ export function AskBox({ classId, lessonId = null, chips = [] }: { classId: stri
         {asking && (
           <div className="space-y-3">
             <Asked>{asking}</Asked>
-            <p className="text-ink-muted">Looking in your lessons</p>
+            <p className="text-ink-muted">{sessionId ? 'Looking in the notes' : 'Looking in your lessons'}</p>
           </div>
         )}
       </div>
@@ -94,9 +94,9 @@ function Answer({ reply }: { reply: Reply }) {
       {points && <p className="mt-2 font-semibold text-primary">{ending}</p>}
       {reply.sources.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span className="text-sm text-ink-muted">From the lesson</span>
+          <span className="text-sm text-ink-muted">{reply.sources[0]!.session ? 'From the session' : 'From the lesson'}</span>
           {reply.sources.map((s) => (
-            <AppLink key={s.id} href={`/app/lesson/${s.id}`} className="inline-flex min-h-11 items-center no-underline">
+            <AppLink key={s.id} href={`/app/${s.session ? 'session' : 'lesson'}/${s.id}`} className="inline-flex min-h-11 items-center no-underline">
               <SourceChip>{s.title}</SourceChip>
             </AppLink>
           ))}

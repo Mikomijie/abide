@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChatIcon, CheckIcon, GlobeIcon, LeafIcon, ListenIcon, NotesIcon, PenIcon } from '../../components/Icons'
+import { ArrowIcon, ChatIcon, CheckIcon, GlobeIcon, LeafIcon, ListenIcon, NotesIcon, PenIcon } from '../../components/Icons'
 import { IconTile } from '../cards'
 import { languages, useLanguage } from '../language'
 import { navigate } from '../navigation'
+import { AppLink } from '../router'
 import { getSaved, logActivity, send, setSaved } from '../saved'
+import { useActiveSession } from '../sessions'
 import { Focused } from '../Shell'
 import { card, label } from '../styles'
 import type { Profile } from '../types'
@@ -46,6 +48,7 @@ function LessonScreen({ lesson, offline, profile, change }: ScreenProps) {
   const [asking, setAsking] = useState(false)
   const speech = useSpeech()
   const top = useRef<HTMLDivElement>(null)
+  const session = useActiveSession(class_id, id)
 
   // Opening the lesson is what tells the leader this person was here.
   useEffect(() => {
@@ -79,6 +82,13 @@ function LessonScreen({ lesson, offline, profile, change }: ScreenProps) {
           <h1 className="text-2xl [overflow-wrap:anywhere]">{lesson.title}</h1>
           {lesson.summary && <p className="mt-1 text-ink-muted">{lesson.summary}</p>}
         </div>
+
+        {session && (
+          <AppLink href={`/app/session/${session.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-control border border-primary bg-primary-tint/50 px-4 font-semibold text-primary no-underline">
+            Watch the class
+            <ArrowIcon size={18} />
+          </AppLink>
+        )}
 
         <fieldset>
           <legend className="sr-only">Lesson language</legend>

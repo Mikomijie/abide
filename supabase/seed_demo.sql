@@ -19,6 +19,7 @@ end $$;
 -- Start clean. Anyone else who joined the demo class stays in it.
 delete from auth.users where id in ('de300000-0000-4000-8000-000200000001', 'de300000-0000-4000-8000-000200000002', 'de300000-0000-4000-8000-000200000003', 'de300000-0000-4000-8000-000200000004', 'de300000-0000-4000-8000-000200000005', 'de300000-0000-4000-8000-000200000006', 'de300000-0000-4000-8000-000200000007', 'de300000-0000-4000-8000-000200000008');
 delete from public.question_log where class_id = 'de300000-0000-4000-8000-000100000001';
+delete from public.sessions where class_id = 'de300000-0000-4000-8000-000100000001';
 delete from public.activity where class_id = 'de300000-0000-4000-8000-000100000001';
 delete from public.lessons where class_id = 'de300000-0000-4000-8000-000100000001';
 delete from public.materials where class_id = 'de300000-0000-4000-8000-000100000001';
@@ -322,6 +323,86 @@ insert into public.flashcards (id, lesson_id, position, front, back, kind) value
   ('de300000-0000-4000-8000-000400000306', 'de300000-0000-4000-8000-000300000003', 6, 'What is the secret place?', 'Any place where you close the door on the audience and talk with your Father.', 'idea'),
   ('de300000-0000-4000-8000-000400000307', 'de300000-0000-4000-8000-000300000003', 7, 'What are the four stops in the pattern Jesus gave?', 'Start with who God is. Want what He wants. Ask for what you need today. Receive forgiveness, forgive others, and ask for help.', 'idea'),
   ('de300000-0000-4000-8000-000400000308', 'de300000-0000-4000-8000-000300000003', 8, 'What can you pray when prayer feels dry?', 'Father, I feel nothing today, but I am here. That is a real prayer.', 'idea');
+
+-- The video session for the recording, and two answers about it that cost no AI request.
+insert into public.sessions (id, class_id, lesson_id, title, kind, video_url, notes_text, is_active, starts_at, created_by)
+  select 'de300000-0000-4000-8000-000600000001', 'de300000-0000-4000-8000-000100000001', 'de300000-0000-4000-8000-000300000001', 'Remaining in the vine', 'recording', null, 'Remaining in the vine
+John 15:1 to 8, King James Version
+
+Good evening, family. Sit close. If you came straight from work and you are tired, you are in the right place, because tonight is for tired people.
+
+Here is the line I want you to carry home. Say it with me. The branch does not struggle to make fruit. The branch stays on the vine.
+
+The words of Jesus
+
+Jesus said these words on the night before He went to the cross. He had one evening left with His friends, and He used it to talk about a plant. John 15:1 says, "I am the true vine, and my Father is the husbandman." The husbandman is the farmer, the one who tends the vine.
+
+Then He said it plainly in John 15:4. "Abide in me, and I in you. As the branch cannot bear fruit of itself, except it abide in the vine; no more can ye, except ye abide in me."
+
+Abide is an old word for a simple thing. It means stay. Remain. Do not move out. Jesus is not asking you to visit Him on Sunday. He is asking you to live with Him from Monday to Saturday also.
+
+Point one: fruit is the result, not the effort
+
+Let me ask the room a question. Have you ever heard a mango tree groaning at night, trying to push out mangoes? No. The tree stands where it is planted, it drinks, and in its season the fruit comes.
+
+John 15:5 says, "I am the vine, ye are the branches: He that abideth in me, and I in him, the same bringeth forth much fruit: for without me ye can do nothing."
+
+Many of us have turned it around. We are trying to be patient, trying to be kind, trying to stop shouting at the children, and we are doing it alone. Then we fail and we feel ashamed, and shame makes us stay away from Jesus. But He did not say, produce fruit and then come to me. He said, stay with me, and fruit will come.
+
+Think of a freezer in a provisions shop. When NEPA takes the light, the freezer does not become warm at once. For some hours the ice blocks are still hard and the drinks are still cold. A customer can open it and say, this freezer is working. But it is not working. It is only living on yesterday''s light. By evening there is water on the floor.
+
+A believer can be like that. You stop praying, you stop opening the Word, and for some weeks nothing seems to change. You still sing. You still say amen. But the cold was never your own. It came from the connection. The branch does not struggle to make fruit. The branch stays on the vine.
+
+Point two: pruning is not punishment
+
+John 15:2 says, "Every branch in me that beareth not fruit he taketh away: and every branch that beareth fruit, he purgeth it, that it may bring forth more fruit."
+
+To purge a branch here is to prune it, to cut back what is growing in the wrong direction so that the good part can do better. Look at who is being pruned in that second part. It is the branch that is already bearing fruit. So when God corrects you, do not conclude that He is tired of you. The farmer does not waste his knife on a plant he does not care about.
+
+Picture a woman who sells fabric. Her shop was full, she was travelling every week, and everybody called her successful. But she had not sat quietly with God for months. Then one supplier disappointed her and the travelling stopped. She was angry. Yet in that quiet season she began to pray again in the early morning. Later she could say, I thought God was reducing me. He was giving me room to grow.
+
+What is God cutting back in your life now? Do not answer aloud. Just hold the question.
+
+Point three: know what disconnects you
+
+Most people do not leave Jesus in one day. They drift. Let me name three things that loosen the branch.
+
+The first is busyness. You are not doing anything bad. You are only doing everything, and by night there is nothing left for God but sleep.
+
+The second is hidden sin. When we are hiding something, we avoid the light. We pray short prayers so that the matter will not come up. Beloved, bring it. He already knows it, and He is still saying, abide in me.
+
+The third is comparison. Your mate has bought a car. Your younger sister is married. You open your phone for five minutes and you close it feeling small. A branch that is busy watching another branch forgets to drink from the vine.
+
+Which one is yours? Busyness, hidden sin or comparison? If you can name it, you can bring it to Him.
+
+Point four: stay connected through the week
+
+John 15:7 says, "If ye abide in me, and my words abide in you, ye shall ask what ye will, and it shall be done unto you." Look at how we stay. His words stay in us, and we speak with Him. So let us be practical.
+
+Start the day with one verse before you open any other app. Not a whole chapter. One verse, read slowly.
+
+Talk to Him on the road. In the danfo, in traffic at Ojota, while you are waiting for the bus, say one honest sentence. Lord, I am tired. Lord, help me with this meeting. That is prayer.
+
+Stay with His people. A branch is never alone on a vine. When you feel like hiding from class, that is the week to come. And if you notice that somebody has not been around, do not wait for me. Call them.
+
+Why it matters
+
+John 15:8 says, "Herein is my Father glorified, that ye bear much fruit; so shall ye be my disciples." Your life is not a private matter. When you remain, your home eats from it. Your office eats from it. The fruit on a branch is never for the branch.
+
+So do not go home tonight to try harder. Go home to stay closer. The branch does not struggle to make fruit. The branch stays on the vine.
+
+Let us pray
+
+Lord Jesus, You are the true vine. Forgive us for the weeks we lived on yesterday''s light. Where we are busy, slow us down. Where we are hiding, call us out gently. Where we are comparing, give us peace. Keep us in You, and let Your words stay in us. Amen.
+
+Take this home
+
+Every morning this week, read John 15:4 before you open any other app. Then tell Jesus one honest sentence about your day. On Sunday, tell one person in class what you noticed.
+', true, now() - interval '2 days 3 hours', d.id
+  from public.profiles d where d.role = 'facilitator' and lower(trim(d.full_name)) = 'pastor femi (demo)';
+insert into public.question_log (class_id, session_id, student_id, question, answer, refused, needs_care, shared, created_at) values
+  ('de300000-0000-4000-8000-000100000001', 'de300000-0000-4000-8000-000600000001', 'de300000-0000-4000-8000-000200000001', 'What was the main point?', 'The branch does not struggle to make fruit. The branch stays on the vine. To abide means to stay with Jesus every day, not only on Sunday.', false, false, true, now() - interval '2 days 3 hours'),
+  ('de300000-0000-4000-8000-000100000001', 'de300000-0000-4000-8000-000600000001', 'de300000-0000-4000-8000-000200000001', 'How can I live this out this week?', 'Abide is about staying with Jesus from Monday to Saturday also. Choose one small time each day to stay with Him, and keep it.', false, false, true, now() - interval '2 days 3 hours');
 
 -- What the students did
 insert into public.lesson_progress (lesson_id, student_id, class_id, opened_at, tried_at, lived_at, quiz_score, completed_at) values

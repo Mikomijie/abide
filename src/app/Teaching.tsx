@@ -9,6 +9,7 @@ import { Lessons } from './Lessons'
 import { formatDate } from './format'
 import { navigate } from './navigation'
 import { AppLink } from './router'
+import { ComingSoonCards, SessionList } from './SessionForm'
 import { card, label, textLink } from './styles'
 import type { Material, MaterialKind } from './types'
 import { FormAlert, LoadError, Loading, SecondaryButton, TextButton } from './ui'
@@ -47,6 +48,7 @@ export function Teaching({ classId }: { classId: string }) {
 
   const [making, setMaking] = useState<string | null>(null)
   const [problem, setProblem] = useState('')
+  const [sessions, setSessions] = useState(0)
 
   async function makeLesson(materialId: string, again = false) {
     if (making) return
@@ -86,6 +88,7 @@ export function Teaching({ classId }: { classId: string }) {
         <AddTeaching
           classId={classId}
           usedAi={used.reload}
+          onSession={() => setSessions((n) => n + 1)}
           onSaved={(id, make) => {
             items.reload()
             if (make) void makeLesson(id)
@@ -138,7 +141,11 @@ export function Teaching({ classId }: { classId: string }) {
             </ul>
           )}
         </section>
-        {items.data && <ClassLinks links={items.data} />}
+        <div className="mt-6 space-y-6">
+          <SessionList key={sessions} classId={classId} />
+          {items.data && <ClassLinks links={items.data} />}
+          <ComingSoonCards />
+        </div>
       </div>
     </>
   )

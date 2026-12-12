@@ -40,6 +40,7 @@ function LinkCard({ item, url, open }: { item: Material; url: string; open: stri
       {playing && player && (
         <iframe
           src={player}
+          sandbox="allow-scripts allow-same-origin allow-presentation"
           title={item.title}
           loading="lazy"
           allow="fullscreen; encrypted-media; picture-in-picture"

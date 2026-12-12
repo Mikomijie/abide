@@ -13,6 +13,7 @@ import { askModel } from '../server/openrouter.js'
 const body = z.object({
   class_id: z.uuid(),
   lesson_id: z.uuid().nullable().default(null),
+  session_id: z.uuid().nullable().default(null),
   question: z.string().trim().min(3).max(600),
 })
 
@@ -35,7 +36,7 @@ function toSource(l: LessonRow): Source {
 export const POST = route(4_000, async (input, caller) => {
   const parsed = body.safeParse(input)
   if (!parsed.success) throw new Problem('bad_request', 400)
-  const { class_id, question } = parsed.data
+  const { class_id, question, session_id } = parsed.data
   const { db, userId } = caller
 
   // Row Level Security already limits both. Asking for the membership makes a stranger's request a plain "not found".
@@ -48,8 +49,30 @@ export const POST = route(4_000, async (input, caller) => {
   const rows = lessons.data as LessonRow[]
   const lesson_id = rows.some((l) => l.id === parsed.data.lesson_id) ? parsed.data.lesson_id : null
 
+  // On a session screen the only source is that session's notes. Row Level Security lets students see active ones only.
+  let session: { id: string; title: string; notes_text: string } | null = null
+  if (session_id) {
+    const found = await db.from('sessions').select('id, title, notes_text').eq('id', session_id).eq('class_id', class_id).maybeSingle()
+    if (found.error) throw new Problem('failed', 500)
+    if (!found.data) throw new Problem('not_found', 404)
+    session = found.data as { id: string; title: string; notes_text: string }
+  }
+
+  async function decideFromSession({ id, title, notes_text }: NonNullable<typeof session>): Promise<Answer> {
+    const { data: saved } = await db.rpc('saved_session_answer', { p_session_id: id, p_question: question })
+    const found = (saved as { answer: string; refused: boolean; needs_care: boolean }[] | null)?.[0]
+    if (found) return { answer: found.answer, cited: [], refused: found.refused, needsCare: found.needs_care }
+
+    if (!notes_text.trim()) return { answer: REFUSAL, cited: [], refused: true, needsCare: false }
+    const sources = [{ id, title, text: notes_text.slice(0, MAX_SOURCES) }]
+    const reply = await askModel({ caller, kind: 'ask', ...askPrompt(question, sources), schema: answerSchema, maxTokens: 1500 })
+    // The session is not a lesson, so it is recorded as the session, not as a cited lesson.
+    return { ...judge(reply, sources), cited: [] }
+  }
+
   async function decide(): Promise<Answer> {
     if (soundsLikeDanger(question)) return { answer: CARE, cited: [], refused: true, needsCare: true }
+    if (session) return decideFromSession(session)
 
     const { data: saved } = await db.rpc('saved_answer', { p_class_id: class_id, p_question: question })
     const found = (saved as { answer: string; cited_lesson_ids: string[]; refused: boolean; needs_care: boolean }[] | null)?.[0]
@@ -75,6 +98,8 @@ export const POST = route(4_000, async (input, caller) => {
       cited_lesson_ids: result.cited,
       refused: result.refused,
       needs_care: result.needsCare,
+      // Left out for lessons, so they keep working before the sessions update is run.
+      ...(session && { session_id: session.id }),
     })
     .select('id')
     .single()
@@ -85,6 +110,10 @@ export const POST = route(4_000, async (input, caller) => {
     answer: error && result.needsCare ? CARE_NOT_TOLD : result.answer,
     refused: result.refused,
     needs_care: result.needsCare,
-    sources: rows.filter((l) => result.cited.includes(l.id)).map(({ id, title }) => ({ id, title })),
+    sources: session
+      ? result.refused
+        ? []
+        : [{ id: session.id, title: session.title, session: true }]
+      : rows.filter((l) => result.cited.includes(l.id)).map(({ id, title }) => ({ id, title })),
   }
 })

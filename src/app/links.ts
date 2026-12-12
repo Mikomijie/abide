@@ -12,15 +12,29 @@ export function cleanLink(text: string): string | null {
   }
 }
 
-/** The address of a small player, for the sites that allow one inside another page. */
+const YOUTUBE = /^(youtu\.be|((www|m)\.)?youtube\.com)$/
+const FACEBOOK = /^(fb\.watch|((www|web|m)\.)?facebook\.com)$/
+const ZOOM = /^([a-z0-9-]+\.)?zoom\.us$/
+
+/** A session link is YouTube, Facebook or Zoom. Returns the https address, or null. */
+export function sessionLink(text: string): string | null {
+  const link = cleanLink(text)
+  if (!link) return null
+  const url = new URL(link)
+  url.protocol = 'https:'
+  const ok = [YOUTUBE, FACEBOOK, ZOOM].some((host) => host.test(url.hostname))
+  return ok && !url.username && !url.port ? url.href : null
+}
+
+/** The address of a small player inside the page: YouTube and Facebook only. No other site is ever framed. */
 export function playerFor(link: string): string | null {
   const url = new URL(link)
-  const host = url.hostname.replace(/^(www|m)\./, '')
   const parts = url.pathname.split('/').filter(Boolean)
-  let id: string | null | undefined = null
-  if (host === 'youtu.be') id = parts[0]
-  else if (host === 'youtube.com') id = url.searchParams.get('v') ?? (['live', 'shorts', 'embed'].includes(parts[0] ?? '') ? parts[1] : null)
-  if (id && /^[\w-]{6,20}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}`
-  if (host === 'vimeo.com' && /^\d+$/.test(parts[0] ?? '')) return `https://player.vimeo.com/video/${parts[0]}`
-  return null
+  if (FACEBOOK.test(url.hostname)) return `https://www.facebook.com/plugins/video.php?show_text=false&href=${encodeURIComponent(url.href)}`
+  if (!YOUTUBE.test(url.hostname)) return null
+  const id =
+    url.hostname === 'youtu.be'
+      ? parts[0]
+      : (url.searchParams.get('v') ?? (['live', 'shorts', 'embed'].includes(parts[0] ?? '') ? parts[1] : null))
+  return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null
 }

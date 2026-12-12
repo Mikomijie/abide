@@ -31,6 +31,7 @@ const ProgressPage = lazy(() => import('./student/Progress').then((m) => ({ defa
 const LessonView = lazy(() => import('./student/LessonView').then((m) => ({ default: m.LessonView })))
 const Quiz = lazy(() => import('./student/Quiz').then((m) => ({ default: m.Quiz })))
 const Review = lazy(() => import('./student/Review').then((m) => ({ default: m.Review })))
+const SessionView = lazy(() => import('./student/SessionView').then((m) => ({ default: m.SessionView })))
 const Forgot = lazy(() => import('./AuthRecover').then((m) => ({ default: m.Forgot })))
 const Reset = lazy(() => import('./AuthRecover').then((m) => ({ default: m.Reset })))
 
@@ -103,7 +104,8 @@ function Routes() {
 }
 
 function SignedIn({ path, profile, onSignOut }: { path: string; profile: Profile; onSignOut: () => void }) {
-  const focused = profile.role === 'student' ? focusedScreen(path, profile) : null
+  const sessionId = /^\/app\/session\/([\w-]+)$/.exec(path)?.[1]
+  const focused = sessionId ? <SessionView key={sessionId} sessionId={sessionId} canAsk={profile.role === 'student'} /> : profile.role === 'student' ? focusedScreen(path, profile) : null
   if (focused) return <Suspense fallback={<Waiting />}>{focused}</Suspense>
   return (
     <Shell profile={profile} path={path} onSignOut={onSignOut}>

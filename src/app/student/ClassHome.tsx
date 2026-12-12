@@ -10,6 +10,7 @@ import { JoinClass } from './Join'
 import { lessonStates, type LessonState } from './lessons'
 import { NextLesson } from './NextLesson'
 import { StudentPage } from './StudentPage'
+import { WatchCard } from './WatchCard'
 
 export function ClassHome({ classId }: { classId?: string }) {
   const { choose } = useClasses()
@@ -61,6 +62,7 @@ function MyClass({ cls }: { cls: StudentClass }) {
             <p className="mt-3 text-sm text-ink-muted">{warm}</p>
           </section>
           {current && <NextLesson state={current} />}
+          <WatchCard classId={cls.id} />
           <section aria-labelledby="all-lessons">
             <h2 id="all-lessons" className={label}>
               All lessons

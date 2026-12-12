@@ -1,3 +1,4 @@
+import { db } from '../../lib/supabase'
 import { formatDate } from '../format'
 import { AppLink } from '../router'
 import { Sheet } from '../Sheet'
@@ -7,7 +8,7 @@ import { useLoad } from '../useLoad'
 import { AskBox, SendOn } from './AskBox'
 import { loadClass, type Asked } from './data'
 
-type Props = { open: boolean; onClose: () => void; classId: string; lessonId?: string; title?: string }
+type Props = { open: boolean; onClose: () => void; classId: string; lessonId?: string; sessionId?: string; title?: string }
 
 /** Ask stays out of sight until it is tapped. */
 export function AskSheet({ open, onClose, ...about }: Props) {
@@ -18,13 +19,31 @@ export function AskSheet({ open, onClose, ...about }: Props) {
   )
 }
 
-function AskContent({ classId, lessonId, title }: Omit<Props, 'open' | 'onClose'>) {
+function AskContent({ classId, lessonId, sessionId, title }: Omit<Props, 'open' | 'onClose'>) {
   const { data: cls, failed } = useLoad(`class:${classId}`, () => loadClass(classId), { keep: true })
   const asked = cls?.asked ?? []
-  const earlier = lessonId ? asked.find((q) => !q.refused && q.cited_lesson_ids.includes(lessonId)) : undefined
-  const chips = title
-    ? [`What is the main idea of ${title}?`, 'How can I live this out this week?']
-    : ['What did we learn in the last lesson?', 'How can I live it out this week?']
+  // Session questions are fetched on their own, so lessons never depend on the sessions update.
+  const before = useLoad<Asked[]>(`asked:${sessionId ?? ''}`, () =>
+    sessionId
+      ? db()
+          .from('question_log')
+          .select('id, question, answer, refused, sent_at, reply, created_at, cited_lesson_ids')
+          .eq('session_id', sessionId)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .then(({ data, error }) => ({ data: data as Asked[] | null, error }))
+      : Promise.resolve({ data: [], error: null }),
+  )
+  const earlier = sessionId
+    ? before.data?.find((q) => !q.refused)
+    : lessonId
+      ? asked.find((q) => !q.refused && q.cited_lesson_ids.includes(lessonId))
+      : undefined
+  const chips = sessionId
+    ? ['What was the main point?', 'How can I live this out this week?']
+    : title
+      ? [`What is the main idea of ${title}?`, 'How can I live this out this week?']
+      : ['What did we learn in the last lesson?', 'How can I live it out this week?']
 
   return (
     <div className="space-y-5">
@@ -35,7 +54,7 @@ function AskContent({ classId, lessonId, title }: Omit<Props, 'open' | 'onClose'
           <p className="mt-1 text-ink-muted">{earlier.answer}</p>
         </div>
       )}
-      <AskBox classId={classId} lessonId={lessonId} chips={chips} />
+      <AskBox classId={classId} lessonId={lessonId} sessionId={sessionId} chips={chips} />
       {!cls && !failed && <Loading label="Loading your questions" />}
       {asked.length > 0 && <Mine asked={asked} lessons={cls!.lessons} />}
     </div>

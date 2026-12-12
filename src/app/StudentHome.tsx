@@ -11,6 +11,7 @@ import { lessonStates } from './student/lessons'
 import { NextLesson } from './student/NextLesson'
 import { Plant } from './student/Plant'
 import { StudentPage } from './student/StudentPage'
+import { WatchCard } from './student/WatchCard'
 import type { Profile } from './types'
 
 export function StudentHome({ profile }: { profile: Profile }) {
@@ -41,6 +42,8 @@ function Home({ cls, name }: { cls: StudentClass; name: string }) {
           <p className="mt-1 text-ink-muted">{states.length ? 'Well done. Keep your cards fresh.' : 'Come back after your next class.'}</p>
         </section>
       )}
+
+      <WatchCard classId={cls.id} />
 
       <Remember cls={cls} due={due} />
 
