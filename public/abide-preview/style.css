@@ -495,12 +495,21 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .ticker-track img:nth-of-type(even){rotate:8deg}
 @media(hover:hover){.ticker:hover .ticker-track{animation-play-state:paused}}
 @keyframes ticker{to{transform:translateX(-25%)}}
-.landing .landing-footer{--band:#232018;margin-bottom:-48px;display:grid;gap:12px}
-.footer-mark{margin:0;font-size:clamp(3rem,12vw,7rem);font-weight:800;letter-spacing:-.08em;line-height:.9}
+.landing .landing-footer{--band:#232018;margin:0 0 -48px;padding-block:52px 24px}
+.footer-top{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,.7fr));gap:28px}
+.footer-verse{margin:0}
+.footer-verse p{max-width:12ch;margin:0 0 10px;font:italic clamp(2rem,4.5vw,3.3rem)/1.05 "Instrument Serif",Georgia,serif}
+.footer-verse cite{font-style:normal;font-weight:800;font-size:.85rem;color:#ffdb73}
+.landing .landing-footer nav{display:grid;align-content:start;justify-items:start}
+.landing .landing-footer h2{margin:0 0 6px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#ffdb73}
+.landing-footer a{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:inherit;font-weight:700;text-decoration:none}
+.landing-footer a:hover{text-decoration:underline;text-underline-offset:5px}
+.footer-mark{position:relative;width:max-content;max-width:100%;margin:44px auto 14px;font-size:clamp(5.5rem,24vw,17rem);font-weight:800;letter-spacing:-.085em;line-height:.85;padding-right:.085em}
 .footer-mark span{color:#ffdb73}
-.landing-footer p{margin:0}
-.landing-footer nav{display:flex;flex-wrap:wrap;gap:4px 20px}
-.landing-footer a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:800}
+.footer-mark img{position:absolute;width:.62em;height:auto;right:-.08em;top:-.38em;rotate:12deg}
+.footer-base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 20px;border-top:1px solid #fff8e833;padding-top:14px;font-size:.88rem}
+.footer-base p{margin:0}
+@media(max-width:620px){.footer-top{grid-template-columns:1fr 1fr}.footer-verse{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}}
 
 /* Companion */

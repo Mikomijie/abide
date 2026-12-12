@@ -319,11 +319,13 @@ function renderLanding() {
       <img src="art/church-sticker.png" alt="Church building sticker with a blue steeple and tropical leaves" width="600" height="600" loading="lazy">
     </section>
     <footer class="landing-footer">
-      <p class="footer-mark">abide<span>.</span></p>
-      <p>“Abide in me, and I in you.” <cite>John 15:4</cite></p>
-      <nav aria-label="Footer">
-        <a href="#rooms">Rooms</a><a href="#calendar">Calendar</a><a href="#notes">Notes</a><a href="#learn">Learn</a>
-      </nav>
+      <div class="footer-top">
+        <blockquote class="footer-verse"><p>“Abide in me, and I in you.”</p><cite>John 15:4</cite></blockquote>
+        <nav aria-label="Explore"><h2>Explore</h2><a href="#rooms">Rooms</a><a href="#calendar">Calendar</a><a href="#notes">Notes</a><a href="#learn">Learn</a></nav>
+        <nav aria-label="Get started"><h2>Get started</h2><a href="#join">Join</a><a href="/app/login">Sign in</a><a href="#companion">Companion</a></nav>
+      </div>
+      <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/chameleon-sticker.png" alt="" width="180" height="180" loading="lazy"></div>
+      <div class="footer-base"><p>For The Waterbrook Church discipleship classes</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
   </div>`;
 }
