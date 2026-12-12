@@ -33,7 +33,9 @@ export function Shell({ profile, path, onSignOut, children }: Props) {
   const drawer = useRef<HTMLDialogElement>(null)
   const focus = useFocusMode()
   const { current } = useClasses()
-  const items = profile.role === 'facilitator' ? leaderNav : studentNav
+  const isStudent = profile.role !== 'facilitator'
+  const items = isStudent ? studentNav : leaderNav
+  const cream = isStudent ? 'cream-screen' : ''
   const close = () => drawer.current?.close()
 
   const menu = (
@@ -84,7 +86,7 @@ export function Shell({ profile, path, onSignOut, children }: Props) {
   )
 
   return (
-    <>
+    <div className={cream}>
       <a href="#main" className="sr-only rounded-control bg-primary px-4 py-2 text-app-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-30">
         Skip to content
       </a>
@@ -119,7 +121,7 @@ export function Shell({ profile, path, onSignOut, children }: Props) {
           {children}
         </main>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -128,7 +130,7 @@ type FocusedProps = { back: string; backLabel: string; pill?: string; children: 
 /** One thing on the screen: lessons, quizzes and cards. */
 export function Focused({ back, backLabel, pill, children }: FocusedProps) {
   return (
-    <>
+    <div className="cream-screen">
       <header className="sticky top-0 z-10 border-b border-border bg-surface">
         <div className="mx-auto flex h-15 max-w-[45rem] items-center gap-3 px-3">
           <AppLink href={back} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-1 font-semibold text-primary no-underline">
@@ -139,6 +141,6 @@ export function Focused({ back, backLabel, pill, children }: FocusedProps) {
         </div>
       </header>
       <main className="mx-auto w-full max-w-[45rem] px-5 pt-6 pb-28">{children}</main>
-    </>
+    </div>
   )
 }

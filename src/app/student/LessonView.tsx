@@ -76,15 +76,16 @@ function LessonScreen({ lesson, offline, profile, change }: ScreenProps) {
 
   return (
     <Focused back="/app/class" backLabel="Back to class" pill={`${at + 1} of ${parts.length} layers`}>
-      <div className="stagger space-y-5">
+      <div className="stagger space-y-7">
         {offline && <OfflineNote />}
-        <div ref={top} className="scroll-mt-20">
-          <h1 className="text-2xl [overflow-wrap:anywhere]">{lesson.title}</h1>
-          {lesson.summary && <p className="mt-1 text-ink-muted">{lesson.summary}</p>}
+        <div ref={top} className="scroll-mt-20 space-y-2">
+          <p className={label}>Lesson</p>
+          <h1 className="font-heading text-3xl leading-tight [overflow-wrap:anywhere] sm:text-4xl">{lesson.title}</h1>
+          {lesson.summary && <p className="prose-width text-ink-muted">{lesson.summary}</p>}
         </div>
 
         {session && (
-          <AppLink href={`/app/session/${session.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-control border border-primary bg-primary-tint/50 px-4 font-semibold text-primary no-underline">
+          <AppLink href={`/app/session/${session.id}`} className="flex min-h-12 items-center justify-between gap-3 rounded-control border border-primary bg-primary-tint/50 px-4 font-semibold text-primary no-underline">
             Watch the class
             <ArrowIcon size={18} />
           </AppLink>
@@ -110,23 +111,28 @@ function LessonScreen({ lesson, offline, profile, change }: ScreenProps) {
           </div>
         </fieldset>
 
-        <ol className="flex gap-1" aria-label="Layers of this lesson">
-          {parts.map((p, i) => (
-            <li key={p.id} className="flex-1">
-              <button type="button" onClick={() => open(i)} aria-current={i === at ? 'step' : undefined} className="flex min-h-11 w-full items-center">
-                <span className={`h-1.5 w-full rounded-full ${i <= at ? 'bg-primary' : 'bg-surface-sunk'}`} />
-                <span className="sr-only">
-                  Layer {i + 1}: {p.label}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        <div>
+          <ol className="flex gap-1.5" aria-label="Layers of this lesson">
+            {parts.map((p, i) => (
+              <li key={p.id} className="flex-1">
+                <button type="button" onClick={() => open(i)} aria-current={i === at ? 'step' : undefined} className="flex min-h-11 w-full items-center">
+                  <span className={`h-1.5 w-full rounded-full transition-colors ${i <= at ? 'bg-primary' : 'bg-surface-sunk'}`} />
+                  <span className="sr-only">
+                    Layer {i + 1}: {p.label}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-2 text-xs font-semibold tracking-[0.08em] text-ink-muted uppercase">
+            Layer {at + 1} of {parts.length}
+          </p>
+        </div>
 
-        <section key={part.id} aria-labelledby="layer" className={`demo-panel is-entering ${card}`}>
+        <section key={part.id} aria-labelledby="layer" className={`demo-panel is-entering ${card} p-6 sm:p-8`}>
           <div className="flex flex-wrap items-center gap-3">
-            <IconTile Icon={part.Icon} tone={part.tone} small />
-            <h2 id="layer" className={`min-w-0 flex-1 ${label}`}>
+            <IconTile Icon={part.Icon} tone={part.tone} />
+            <h2 id="layer" className="min-w-0 flex-1 font-heading text-xl">
               {part.label}
             </h2>
             <Listen speech={speech} onPlay={() => speech.play(shown.text, shown.language)} />
@@ -139,10 +145,10 @@ function LessonScreen({ lesson, offline, profile, change }: ScreenProps) {
           {part.id === 'picture' ? (
             <>
               <Picture words={[...(lesson.layers.picture_keywords ?? []), lesson.layers.picture_prompt ?? ''].join(' ')} label={lesson.layers.picture_prompt || `A drawing for ${lesson.title}`} />
-              <p className="mt-4 text-lg font-semibold text-primary">{shown.text}</p>
+              <p className="mt-5 font-heading text-lg text-primary">{shown.text}</p>
             </>
           ) : (
-            <div lang={tag} className="mt-4 prose-width space-y-3">
+            <div lang={tag} className="mt-5 prose-width space-y-4 text-[1.0625rem] leading-relaxed">
               {shown.text.split(/\n{2,}/).map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -201,7 +207,7 @@ function Verses({ lesson }: { lesson: StudentLesson }) {
   const texts = lesson.layers.verse_texts ?? {}
   if (!lesson.verses.length) return null
   return (
-    <div className="mt-6 border-t border-border pt-5">
+    <div className="mt-7 border-t border-border pt-5">
       <h3 className={label}>Read it yourself</h3>
       <ul className="mt-3 space-y-3">
         {lesson.verses.map((ref) => (
@@ -252,7 +258,7 @@ function TryIt({ onSaved, ...props }: AnswerProps & { onSaved: () => void }) {
     await answer.save()
   }
   return (
-    <div className="mt-5">
+    <div className="mt-6">
       {lesson.layers.try_prompt && <p className="mb-4 prose-width text-ink-muted">{lesson.layers.try_prompt}</p>}
       <TextArea label="Your answer" hint="Private. Only you can see this." rows={3} maxLength={4000} value={answer.text} onChange={(e) => answer.type(e.target.value)} />
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -273,7 +279,7 @@ function LiveIt({ lived, onLived, ...props }: AnswerProps & { lived: boolean; on
   if (!lived)
     return (
       <SecondaryButton
-        className="mt-5"
+        className="mt-6"
         onClick={() => {
           onLived()
           void saveProgress(lesson, { lived_at: new Date().toISOString() })
@@ -284,7 +290,7 @@ function LiveIt({ lived, onLived, ...props }: AnswerProps & { lived: boolean; on
       </SecondaryButton>
     )
   return (
-    <div className="mt-5">
+    <div className="mt-6">
       <p role="status" className="flex items-center gap-2 font-semibold text-sage-text">
         <CheckIcon className="shrink-0" />
         You did this. Well done.

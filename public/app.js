@@ -1,8 +1,8 @@
 const events = [
   { title: 'Evening Fellowship', time: '15 minutes', kind: 'Fellowship', icon: 'hands-praying', color: '#f9dea2', passage: 'Psalm 133:1', prompt: 'Share one thing you are grateful for this week.' },
-  { title: 'Walking by Faith', time: 'Sunday · 9:00 AM WAT', kind: 'Sunday School', icon: 'book-bible', color: '#e5dbff', passage: 'Hebrews 11:1–6', prompt: 'What does trusting God look like in your week?' },
-  { title: 'Ministry Team Meeting', time: 'Tuesday · 7:00 PM WAT', kind: 'Church Meeting', icon: 'people-group', color: '#d9edb9', passage: 'Meeting agenda', prompt: 'Review Sunday’s plans and confirm who is leading each activity.' },
-  { title: 'Midweek Prayer', time: 'Wednesday · 6:30 PM WAT', kind: 'Fellowship', icon: 'hands-praying', color: '#f9dea2', passage: 'Philippians 4:6', prompt: 'Take a moment to pray for someone in your community.' }
+  { title: 'Walking by Faith', time: 'Sunday, 9:00 AM WAT', kind: 'Sunday School', icon: 'book-bible', color: '#e5dbff', passage: 'Hebrews 11:1–6', prompt: 'What does trusting God look like in your week?' },
+  { title: 'Ministry Team Meeting', time: 'Tuesday, 7:00 PM WAT', kind: 'Church Meeting', icon: 'people-group', color: '#d9edb9', passage: 'Meeting agenda', prompt: 'Review Sunday’s plans and confirm who is leading each activity.' },
+  { title: 'Midweek Prayer', time: 'Wednesday, 6:30 PM WAT', kind: 'Fellowship', icon: 'hands-praying', color: '#f9dea2', passage: 'Philippians 4:6', prompt: 'Take a moment to pray for someone in your community.' }
 ];
 
 const roomIds = ['evening-fellowship', 'sunday-school', 'ministry-meeting', 'midweek-prayer'];
@@ -15,23 +15,20 @@ const samplePeople = [
 
 const main = document.querySelector('main');
 const island = document.querySelector('.island');
-const tabs = [...island.querySelectorAll('[data-page]')];
-const soundButton = document.querySelector('#sound');
+const navLinks = [...document.querySelectorAll('[data-nav]')];
 const dialog = document.querySelector('#room-dialog');
 const roomContent = document.querySelector('#room-content');
-let audio;
-let soundEnabled = false;
-let lastTone = 0;
-const newClassroom = () => ({ dock: 'closed', mic: 'muted', hand: 'down', lastTool: 'layer-group', chat: [], questions: [] });
+// Everything about a classroom visit as named values: section 'board' | 'notes' | 'people' | 'chat' | 'questions',
+// dock 'closed' | 'open', mic 'muted' | 'live', hand 'down' | 'raised'.
+const newClassroom = () => ({ section: 'board', dock: 'closed', mic: 'muted', hand: 'down', lastTool: 'layer-group', chat: [], questions: [], amens: 0 });
 let room = newClassroom();
 
 const icon = name => '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i>';
-const intro = (label, title, copy) => '<div class="intro"><p class="eyebrow">' + label + '</p><h1>' + title + '</h1><p>' + copy + '</p></div>';
 
 function rows(items, action = 'event') {
   return '<div class="event-list">' + items.map(event =>
     '<button class="event" data-' + action + '="' + events.indexOf(event) + '"><span class="event-main"><span class="event-icon" style="--event:' + event.color + '">' + icon(event.icon) +
-    '</span><span><strong>' + event.title + '</strong><small>' + (action === 'note' ? event.passage : event.kind + ' · ' + event.time) +
+    '</span><span><strong>' + event.title + '</strong><small>' + (action === 'note' ? event.passage : event.kind + ', ' + event.time) +
     '</small></span></span>' + icon('chevron-right') + '</button>'
   ).join('') + '</div>';
 }
@@ -65,51 +62,98 @@ function calendar() {
   }));
   const upcoming = schedule.find(session => session.date.getTime() >= active &&
     session.date.getTime() + session.minute * 60000 >= now.getTime());
-  const weekLabel = start === currentWeekStart ? 'This week' : start === currentWeekStart + 7 * dayMilliseconds ? 'Next week' : 'Sessions this week';
+  const dayLong = new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const picked = schedule.filter(session => session.date.getTime() === active);
+  const nextAfter = schedule.find(session => session.date.getTime() > active) ?? schedule[0];
+  const going = (event) => samplePeople.slice(0, 3 + (event % 2));
+  const startsAt = session => session.date.getTime() + session.minute * 60000 - 3600000;
+  const agendaCard = session => {
+    const { event, date, details, label } = session;
+    const people = going(event);
+    return `<article class="agenda-card" style="--room:${details.color}">
+      <img src="art/${roomArt[event]}" alt="" width="1200" height="800" loading="lazy">
+      <div class="agenda-body">
+        <h3>${details.title}</h3>
+        <p class="agenda-when">${label}, ${details.kind === 'Church Meeting' ? '1 hour' : '45 minutes'}. Bring <strong>${details.passage}</strong>.</p>
+        <p class="agenda-prompt">${details.prompt}</p>
+        <p class="agenda-people"><span class="avatar-stack">${people.map(avatar).join('')}</span> ${people[0].name} and ${people.length - 1} others going</p>
+        <div class="agenda-actions">
+          <a class="${upcoming && upcoming.event === event && upcoming.date.getTime() === date.getTime() ? 'ghost-button' : 'primary'}" href="#room/${roomIds[event]}">Join room ${icon('arrow-right')}</a>
+          <button type="button" class="ghost-button" data-add-calendar="${event}" data-start="${startsAt(session)}">${icon('calendar-plus')} Add to my calendar</button>
+          <a class="ghost-button" href="#notes/${roomIds[event]}">${icon('book-open')} Notes</a>
+        </div>
+      </div>
+    </article>`;
+  };
   return `<div class="calendar-lobby">
-    <div class="calendar-heading"><h1>Calendar</h1><p>${icon('globe')} <span>West Africa Time</span> (WAT)</p></div>
-    <section class="week-calendar" aria-label="Weekly calendar">
+    <div class="calendar-heading"><h1>Calendar</h1><p title="West Africa Time">${icon('clock')} Times in WAT</p></div>
+    ${upcoming ? `<section class="countdown" style="--room:${upcoming.details.color}" aria-labelledby="up-next-title">
+      <img src="art/cathedral-lagos.webp" alt="" width="1200" height="500">
+      <div class="countdown-copy">
+        <h2 id="up-next-title">Next up, ${upcoming.details.title}</h2>
+        <p>${upcoming.date.getTime() === today ? 'Today' : dayLong.format(upcoming.date)} at ${upcoming.label}. Read <strong>${upcoming.details.passage}</strong> first.</p>
+        <div class="countdown-clock" data-countdown="${startsAt(upcoming)}" role="timer" aria-label="Time until it starts">${clock(startsAt(upcoming))}</div>
+        <div class="agenda-actions">
+          <a class="primary" href="#room/${roomIds[upcoming.event]}">Join room ${icon('arrow-right')}</a>
+          <button type="button" class="ghost-button on-dark" data-add-calendar="${upcoming.event}" data-start="${startsAt(upcoming)}">${icon('calendar-plus')} Add to my calendar</button>
+        </div>
+      </div>
+    </section>` : ''}
+    <section class="week-planner" aria-label="Week of ${dayLong.format(days[0])}">
       <div class="week-bar">
         <button type="button" class="week-arrow" data-calendar-day="${active - 7 * dayMilliseconds}" data-calendar-control="previous" aria-label="Previous week">${icon('chevron-left')}</button>
         <div class="week-title"><h2 aria-live="polite">${month.format(days[3])}</h2><button type="button" data-calendar-day="${today}" data-calendar-control="today">Today</button></div>
         <button type="button" class="week-arrow" data-calendar-day="${active + 7 * dayMilliseconds}" data-calendar-control="next" aria-label="Next week">${icon('chevron-right')}</button>
       </div>
-      <div class="week-days">
-          ${days.map((date, i) => {
-            const session = schedule.find(item => item.day === i);
-            return `<button type="button" class="calendar-day" data-calendar-day="${date.getTime()}" aria-pressed="${date.getTime() === active}" ${date.getTime() === today ? 'aria-current="date"' : ''} aria-label="${weekday.format(date)}, ${date.getUTCDate()} ${month.format(date)}${session ? ', ' + session.details.title : ''}">
-              <span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong>
-              <span class="calendar-dot" style="--dot:${session?.details.color ?? 'transparent'}" aria-hidden="true"></span>
-            </button>`;
-          }).join('')}
+      <div class="planner-days">
+        ${days.map((date, i) => {
+          const session = schedule.find(item => item.day === i);
+          const isToday = date.getTime() === today;
+          return `<button type="button" class="planner-day${session ? ' has-session' : ''}" data-calendar-day="${date.getTime()}" aria-pressed="${date.getTime() === active}" ${isToday ? 'aria-current="date"' : ''} aria-label="${dayLong.format(date)}${isToday ? ', today' : ''}${session ? ', ' + session.details.title + ' at ' + session.label : ', nothing planned'}">
+            <span class="planner-date"><span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong></span>
+            ${session ? `<span class="planner-session" style="--room:${session.details.color}" aria-hidden="true"><i class="fa-solid fa-${session.details.icon}"></i></span>` : ''}
+          </button>`;
+        }).join('')}
       </div>
     </section>
-    <div class="calendar-grid">
-      <h2 id="week-sessions">${weekLabel}</h2>
-      <section aria-labelledby="week-sessions">
-        <div class="event-list">${schedule.map(({ event, date, details, label }) => `
-          <a class="event calendar-event${date.getTime() === active ? ' is-selected' : ''}" href="#room/${roomIds[event]}">
-            <time class="event-date" datetime="${date.toISOString().slice(0, 10)}"><span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong></time>
-            <span class="event-icon" style="--event:${details.color}">${icon(details.icon)}</span>
-            <span class="calendar-event-name"><strong>${details.title}</strong><small>${details.kind}</small></span>
-            <span class="event-time">${label}</span>${icon('chevron-right')}
-          </a>`).join('')}</div>
-        <p class="calendar-demo">Sample weekly schedule</p><a class="learn-entry" href="#learn">${icon('book-open')} Continue learning</a>
-      </section>
-      <section class="up-next" aria-labelledby="up-next-title">
-        <img src="art/chapel-hills.webp" alt="" width="1200" height="500">
-        <div class="up-next-content">
-          <div><p class="eyebrow">Up next</p><h2 id="up-next-title">${upcoming?.details.title ?? 'No more sessions this week'}</h2>
-          ${upcoming ? `<p>${upcoming.date.getTime() === today ? 'Today' : weekday.format(upcoming.date) + ' ' + upcoming.date.getUTCDate()} · ${upcoming.label}</p>` : ''}</div>
-          ${upcoming ? `<a class="primary" href="#room/${roomIds[upcoming.event]}">Join room ${icon('arrow-right')}</a>` :
-            '<button class="primary" data-calendar-day="' + (active + 7 * dayMilliseconds) + '">Next week</button>'}
-        </div>
-      </section>
-    </div>
+    <section class="agenda" aria-labelledby="agenda-title">
+      <h2 id="agenda-title">${active === today ? 'Today' : dayLong.format(new Date(active))}</h2>
+      ${picked.length ? picked.map(agendaCard).join('') : `<div class="agenda-empty">
+        <p>Nothing planned. Next up: <a href="#room/${roomIds[nextAfter.event]}">${nextAfter.details.title}</a> on ${dayLong.format(nextAfter.date)} at ${nextAfter.label}.</p>
+        <button type="button" class="ghost-button" data-calendar-day="${nextAfter.date.getTime() > active ? nextAfter.date.getTime() : nextAfter.date.getTime() + 7 * dayMilliseconds}">Go to ${weekday.format(nextAfter.date)} ${icon('arrow-right')}</button>
+      </div>`}
+      <p class="calendar-demo">This is a sample weekly schedule.</p>
+    </section>
   </div>`;
 }
 
-const roomArt = ['fellowship-circle.webp', 'room-sunday.webp', 'team-table.webp', 'room-prayer.webp'];
+// "2 days 14 hrs 05 min" as three tiles. Updates once a minute while the calendar is open.
+function clock(start) {
+  const left = Math.max(0, start - Date.now());
+  if (!left) return '<span class="clock-now">Starting now</span>';
+  const days = Math.floor(left / 86400000);
+  const parts = [[days, days === 1 ? 'day' : 'days'], [Math.floor(left / 3600000) % 24, 'hrs'], [Math.floor(left / 60000) % 60, 'min']].filter(([value, unit], i) => i || value);
+  return parts.map(([value, unit]) => `<span><b>${String(value).padStart(2, '0')}</b><small>${unit}</small></span>`).join('');
+}
+setInterval(() => document.querySelectorAll('[data-countdown]').forEach(node => { node.innerHTML = clock(Number(node.dataset.countdown)); }), 30000);
+
+// A one-event .ics file, so a session lands in the phone's own calendar app.
+function addToCalendar(index, start) {
+  const event = events[index];
+  const stamp = time => new Date(time).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Abide//Calendar//EN', 'BEGIN:VEVENT',
+    'UID:' + roomIds[index] + '-' + start + '@abide', 'DTSTAMP:' + stamp(Date.now()), 'DTSTART:' + stamp(start), 'DTEND:' + stamp(start + 3600000),
+    'SUMMARY:' + event.title, 'DESCRIPTION:Read ' + event.passage + ' before you come. ' + event.prompt, 'RRULE:FREQ=WEEKLY',
+    'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + event.title + ' starts in 30 minutes', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  link.download = roomIds[index] + '.ics';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+const roomArt = ['room-fellowship.webp', 'room-sunday-school.webp', 'room-ministry-team.webp', 'room-midweek-prayer.webp'];
 const roomCategories = ['All rooms', 'Fellowship', 'Sunday School', 'Church Meeting'];
 let roomFilter = 0;
 
@@ -117,7 +161,7 @@ function roomsDirectory() {
   const entries = events.map((event, index) => ({ event, index })).filter(({ event }) =>
     roomFilter === 0 || event.kind === roomCategories[roomFilter]);
   return `<div class="rooms-directory">
-    <div class="calendar-heading"><h1>Rooms</h1><p>${icon('globe')} <span>West Africa Time</span> (WAT)</p></div>
+    <div class="calendar-heading"><h1>Rooms</h1><p title="West Africa Time">${icon('clock')} Times in WAT</p></div>
     <div class="room-filters" role="group" aria-label="Filter rooms">
       ${roomCategories.map((label, index) => `<button type="button" data-room-filter="${index}" aria-pressed="${index === roomFilter}">${label}</button>`).join('')}
     </div>
@@ -148,6 +192,8 @@ const noteDetails = [
 ];
 let selectedNote = 1;
 let noteSearch = '';
+// Which notes the list shows: 'all' or 'saved'.
+let noteFilter = 'all';
 const savedNotesKey = 'abide-saved-notes';
 const savedNotes = new Set(readSavedNotes());
 
@@ -163,38 +209,89 @@ function readSavedNotes() {
 function noteList() {
   const term = noteSearch.trim().toLowerCase();
   const matches = events.map((event, index) => ({ event, index })).filter(({ event, index }) =>
+    (noteFilter === 'all' || savedNotes.has(roomIds[index])) &&
     [event.title, event.passage, event.kind, noteDetails[index].summary, noteDetails[index].quote ?? '']
       .some(value => value.toLowerCase().includes(term)));
   return matches.length ? matches.map(({ event, index }) =>
     `<button class="note-item" type="button" data-note-select="${index}" aria-controls="note-reading" ${selectedNote === index ? 'aria-current="true"' : ''}>
       <img src="art/${roomArt[index]}" alt="" width="76" height="76">
-      <span><strong>${event.title}</strong><small>${event.passage}${savedNotes.has(roomIds[index]) ? ' · Bookmarked' : ''}</small></span>
-      ${icon('chevron-right')}
-    </button>`).join('') : '<p class="notes-empty" role="status">No notes match your search.</p>';
+      <span><strong>${event.title}</strong><small>${event.passage}</small></span>
+      <span class="note-marks">${savedNotes.has(roomIds[index]) ? '<span title="Saved">' + icon('bookmark') + '<span class="visually-hidden">Saved</span></span>' : ''}${answers[roomIds[index]] ? '<span title="You wrote a reflection">' + icon('pen') + '<span class="visually-hidden">Reflection written</span></span>' : ''}</span>
+    </button>`).join('') : `<p class="notes-empty" role="status">${noteFilter === 'saved' && !term ? 'Nothing saved yet. Tap the bookmark on a note to keep it here.' : 'No notes match your search.'}</p>`;
 }
+
+// What the answer box shows: one value, never a pile of flags.
+// 'empty' (nothing written), 'typing' (unsaved keystrokes), 'saved' (on this phone), 'visit' (storage blocked, kept for this visit).
+const answersKey = 'abide-answers';
+const answers = readAnswers();
+let answerState = 'empty';
+let answerTimer;
+
+function readAnswers() {
+  try { return JSON.parse(localStorage.getItem(answersKey) || '{}'); } catch { return {}; }
+}
+
+const answerStatus = {
+  empty: 'Private to you, saved on this phone.',
+  typing: 'Saving…',
+  saved: 'Saved on this phone.',
+  visit: 'Kept for this visit only. Your browser blocked saving.'
+};
 
 function noteReading() {
   const event = events[selectedNote];
   const note = noteDetails[selectedNote];
-  const saved = savedNotes.has(roomIds[selectedNote]);
-  return `<img class="note-banner" src="art/${roomArt[selectedNote]}" alt="" width="884" height="441">
-    <div class="note-body">
+  const id = roomIds[selectedNote];
+  const saved = savedNotes.has(id);
+  answerState = answers[id] ? 'saved' : 'empty';
+  return `<div class="note-body" style="--room:${event.color}">
       <div class="note-title-row">
-        <div><h2 tabindex="-1">${event.title}</h2><p class="note-reference">${icon('book-open')} ${event.passage}</p></div>
-        <button class="note-bookmark" type="button" data-note-bookmark aria-label="Bookmark ${event.title}" aria-pressed="${saved}" title="${saved ? 'Remove bookmark' : 'Bookmark note'}">${icon('bookmark')}</button>
+        <div><h2 tabindex="-1">${event.title}</h2>
+          <p class="note-reference">${event.time.replace(/ WAT$/, '')}. ${event.passage}.</p></div>
+        <div class="note-actions">
+          <button class="ghost-button note-bookmark" type="button" data-note-bookmark aria-pressed="${saved}">${icon('bookmark')} ${saved ? 'Saved' : 'Save'}</button>
+          <a class="ghost-button" href="#room/${id}">${icon('door-open')} Room</a>
+        </div>
       </div>
-      ${note.quote ? `<blockquote class="note-quote"><p>“${note.quote}”</p><cite>${note.citation}</cite></blockquote>` : ''}
-      <div class="note-summary"><h3>Session notes</h3><p>${note.summary}</p></div>
-      <div class="note-reflection">${icon('pen')}<div><h3>${note.heading || 'Reflection'}</h3><p>${note.reflection || event.prompt}</p></div></div>
+      ${note.quote ? `<figure class="note-quote"><blockquote>${note.quote}</blockquote><figcaption>${note.citation}
+        ${'speechSynthesis' in window ? `<button type="button" class="companion-listen" data-listen="${note.citation.replace(/ \(KJV\)$/, '')}. ${note.quote}">${icon('volume-high')} Listen</button>` : ''}</figcaption></figure>` : ''}
+      <section class="note-summary"><h3>What we covered</h3><p>${note.summary}</p></section>
+      <section class="note-answer">
+        <label for="note-answer-${id}"><h3>${note.heading || 'Reflection'}</h3><span>${note.reflection || event.prompt}</span></label>
+        <textarea id="note-answer-${id}" data-note-answer rows="4" maxlength="2000" placeholder="Write a line or two">${(answers[id] || '').replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';')}</textarea>
+        <p class="note-answer-status" data-answer-state="${answerState}" aria-live="polite">${icon(answerState === 'saved' ? 'check' : 'lock')} ${answerStatus[answerState]}</p>
+      </section>
+      <nav class="note-pager" aria-label="More notes">
+        ${selectedNote > 0 ? `<button type="button" data-note-select="${selectedNote - 1}"><small>Previous</small><strong>${icon('arrow-left')} ${events[selectedNote - 1].title}</strong></button>` : '<span></span>'}
+        ${selectedNote < events.length - 1 ? `<button type="button" data-note-select="${selectedNote + 1}" class="is-next"><small>Next</small><strong>${events[selectedNote + 1].title} ${icon('arrow-right')}</strong></button>` : '<span></span>'}
+      </nav>
     </div>`;
+}
+
+function setAnswerState(state) {
+  answerState = state;
+  const status = main.querySelector('.note-answer-status');
+  if (!status) return;
+  status.dataset.answerState = state;
+  status.innerHTML = icon(state === 'saved' ? 'check' : state === 'typing' ? 'pen' : 'lock') + ' ' + answerStatus[state];
+}
+
+function showSelectedNote() {
+  const list = main.querySelector('.notes-list');
+  const item = list?.querySelector('[aria-current="true"]');
+  if (item) list.scrollLeft = item.offsetLeft - list.offsetLeft;
 }
 
 function notesPage() {
   return `<div class="notes-page">
-    <div class="calendar-heading notes-heading"><h1>Notes</h1><a class="primary" href="#learn">${icon('book-open')} Open learning workspace</a></div>
+    <div class="calendar-heading notes-heading"><h1>Notes</h1></div>
     <div class="notes-layout">
       <aside class="notes-sidebar" aria-label="Session note list">
         <label class="notes-search">${icon('magnifying-glass')}<input type="search" aria-label="Search notes" placeholder="Search notes" data-notes-search></label>
+        <div class="notes-filter" role="group" aria-label="Show">
+          <button type="button" data-note-filter="all" aria-pressed="${noteFilter === 'all'}">All</button>
+          <button type="button" data-note-filter="saved" aria-pressed="${noteFilter === 'saved'}">${icon('bookmark')} Saved</button>
+        </div>
         <div class="notes-list">${noteList()}</div>
       </aside>
       <article class="note-reading" id="note-reading" aria-label="Selected session note">${noteReading()}</article>
@@ -204,20 +301,27 @@ function notesPage() {
 }
 
 const pages = {
-  home: calendar,
+  welcome: null,
   rooms: roomsDirectory,
   calendar,
   notes: notesPage,
-  learn: () => window.abideLearning.markup(),
-  companion: () => window.abideCompanion.markup()
+  learn: () => window.abideLearning.markup()
 };
+
+function notFoundPage() {
+  return `<div class="not-found">
+    <h1 tabindex="-1">Page not found</h1>
+    <p>That link does not lead anywhere in Abide.</p>
+    <div class="agenda-actions"><a class="primary" href="#welcome">${icon('house')} Go home</a><a class="ghost-button" href="#rooms">${icon('layer-group')} See rooms</a></div>
+  </div>`;
+}
 
 const demoSlides = [
   { title: 'Walking by Faith', label: 'Welcome', icon: 'sun', text: 'Can you trust God without seeing the outcome?' },
   { title: 'Hebrews 11:1', label: 'Scripture', icon: 'book-bible', text: noteDetails[1].quote },
   { title: 'One step this week', label: 'Reflection', icon: 'pen', text: noteDetails[1].reflection }
 ];
-let demoQueued = 1;
+let demoQueued = 0;
 let demoPresented = 0;
 let demoTimer = null;
 
@@ -249,12 +353,12 @@ function landingDemo() {
   return `<section class="landing-demo" aria-labelledby="landing-demo-title">
     <div class="landing-section-head demo-heading">
       <h2 id="landing-demo-title" tabindex="-1">See a lesson, live.</h2>
-      <a href="#room/sunday-school">Classroom ${icon('arrow-right')}</a>
+      <a class="section-link" href="#room/sunday-school">Open a classroom <span class="section-arrow">${icon('arrow-right')}</span></a>
     </div>
     <div class="board-demo">
       <div class="demo-screen">
-<div class="demo-screen-top"><b class="demo-live">Live</b><span class="demo-dots" aria-hidden="true">${demoSlides.map(() => '<i><b></b></i>').join('')}</span></div>
-      <div class="demo-stage" data-demo-stage aria-live="polite" aria-atomic="true">${demoPage(demoPresented)}</div>
+        <div class="demo-screen-top"><b class="demo-live" data-demo-mode>On screen</b><span class="demo-dots" aria-hidden="true">${demoSlides.map(() => '<i><b></b></i>').join('')}</span></div>
+        <div class="demo-stage" data-demo-stage="${demoQueued}" aria-live="polite" aria-atomic="true">${demoPage(demoQueued)}</div>
       </div>
       <div class="demo-controls">
         <div class="demo-slides" role="group" aria-label="Choose a page to present">
@@ -276,11 +380,11 @@ function landingFollowUp() {
     </div>
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
-        <img src="art/chapel-hills.webp" alt="" width="884" height="441" loading="lazy">
+        <img src="art/notes-bible.webp" alt="" width="900" height="600" loading="lazy">
         <div><h3>Session notes</h3><p>Ask Abide about the lesson, and it answers only from what your facilitator taught, with the source shown.</p><span>Open this lesson</span></div>
       </a>
       <a href="#learn" class="follow-up-card">
-        <img src="art/room-prayer.webp" alt="" width="884" height="441" loading="lazy">
+        <img src="art/lesson-reader.webp" alt="" width="1200" height="800" loading="lazy">
         <div><h3>Your next lesson</h3><p>Study in English, Pidgin or Yoruba, then take a short quiz that comes back to check you remember.</p><span>Try a sample lesson</span></div>
       </a>
     </div>
@@ -297,9 +401,17 @@ function updateLandingDemo() {
   }
   const present = main.querySelector('[data-demo-present]');
   const shown = demoQueued === demoPresented;
-  present.disabled = shown;
+  present.setAttribute('aria-disabled', shown);
   present.innerHTML = shown ? 'On screen' : icon('play') + ' Present';
-  main.querySelectorAll('.demo-dots i').forEach((dot, index) => dot.toggleAttribute('data-on', index === demoPresented));
+  const mode = main.querySelector('[data-demo-mode]');
+  mode.textContent = shown ? 'On screen' : 'Preview';
+  mode.toggleAttribute('data-preview', !shown);
+  const stage = main.querySelector('[data-demo-stage]');
+  if (Number(stage.dataset.demoStage) !== demoQueued) {
+    stage.dataset.demoStage = demoQueued;
+    stage.innerHTML = demoPage(demoQueued);
+  }
+  main.querySelectorAll('.demo-dots i').forEach((dot, index) => dot.toggleAttribute('data-on', index === demoQueued));
 }
 
 // The headline types a few endings in turn, always coming back to "that lasts."
@@ -307,27 +419,25 @@ const headlineWords = ['that lasts.', 'after class.', 'on your pace.'];
 
 function typeHeadline(target) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // One phase at a time: 'holding' a full word, 'deleting' it, then 'typing' the next.
+  let phase = 'holding';
   let word = 0;
   let length = headlineWords[0].length;
-  let deleting = true;
+  const pause = { holding: 1800, deleting: 60, typing: 110 };
   const step = () => {
     // Leaving the page replaces the headline, which ends this loop.
     if (!target.isConnected) return;
-    length += deleting ? -1 : 1;
+    // One round only: it rests on "together." once it comes back.
+    if (phase === 'holding') phase = 'deleting';
+    length += phase === 'deleting' ? -1 : 1;
     // The zero width space keeps the line in place while the word is empty.
     target.textContent = headlineWords[word].slice(0, length) || '\u200b';
-    let wait = deleting ? 60 : 110;
-    if (!deleting && length === headlineWords[word].length) {
-      deleting = true;
-      wait = 1800;
-    } else if (deleting && length === 0) {
-      deleting = false;
-      word = (word + 1) % headlineWords.length;
-      wait = 300;
-    }
-    setTimeout(step, wait);
+    if (phase === 'deleting' && length === 0) { phase = 'typing'; word = (word + 1) % headlineWords.length; }
+    else if (phase === 'typing' && length === headlineWords[word].length) phase = 'holding';
+    if (phase === 'holding' && word === 0) return;
+    setTimeout(step, phase === 'typing' && length === 0 ? 300 : pause[phase]);
   };
-  setTimeout(step, 1800);
+  setTimeout(step, pause.holding);
 }
 
 function renderLanding() {
@@ -338,29 +448,25 @@ function renderLanding() {
         <h1 id="landing-title" aria-label="Faith grows that lasts.">Faith grows <span class="type-slot"><em class="type-sizer">that lasts.</em><em data-typed>that lasts.</em></span></h1>
         <p>Pick up your class where you left off. Ask a question, finish a lesson, and nobody drifts away unseen.</p>
         <div class="landing-hero-actions">
-            <a class="primary" href="/app/signup">${icon('door-open')} Start learning</a>
+          <a class="primary" href="/app/signup">${icon('door-open')} Start learning</a>
           <a class="landing-demo-link" href="/app/login">${icon('play')} Sign in</a>
         </div>
       </div>
       <figure class="landing-visual">
-        <img class="landing-scene" src="art/garden-fellowship.webp" alt="Illustration of young friends reading together in a tropical courtyard" width="1500" height="844" fetchpriority="high">
+        <img class="landing-scene" src="art/hero-bible-friends.webp" alt="Three young women on a sofa in Lagos, laughing as they read the Bible together" width="1400" height="933" fetchpriority="high">
         <a class="hero-next" href="#room/${roomIds[1]}"><span>${icon('book-bible')}</span><span><strong>${events[1].title}</strong><small>${events[1].time}</small></span>${icon('arrow-right')}</a>
       </figure>
     </section>
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">${[['Open your lesson', 'chameleon'], ['Ask a question', 'church'], ['Keep your pace', 'tropical']]
-        .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.webp" alt="" width="52" height="52">').join('').repeat(4)}</div>
-    </div>
-    ${landingDemo()}
+     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
-      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your lesson.</h2><a href="#calendar">Calendar ${icon('arrow-right')}</a></div>
+      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your lesson.</h2><a class="section-link" href="#calendar">Full calendar <span class="section-arrow">${icon('arrow-right')}</span></a></div>
       <div class="landing-cards">
         ${[
-          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400', 'fellowship-circle'],
-          ['sunday-school', 'Sunday School', 'Open the Bible and ask questions.', '#57398f', 'room-sunday'],
-          ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d', 'team-table']
-        ].map(([id, title, text, color, art]) => `<a href="#room/${id}" style="--card:${color}">
-          <span class="room-art"><img src="art/${art}.webp" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
+          ['sunday-school', 'Sunday School', 'Open the Bible and ask questions.', '#57398f'],
+          ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400'],
+          ['ministry-meeting', 'Church Meetings', 'Gather your team, agree next steps.', '#1f5a3d']
+        ].map(([id, title, text, color]) => `<a href="#room/${id}" style="--card:${color}">
+          <span class="room-art"><img src="art/${roomArt[roomIds.indexOf(id)]}" alt="" width="884" height="441" loading="lazy"><span class="room-when">${events[roomIds.indexOf(id)].time}</span></span>
           <span class="room-body"><span><h3>${title}</h3><p>${text}</p></span><span class="room-go">${icon('arrow-right')}</span></span>
         </a>`).join('')}
       </div>
@@ -372,110 +478,103 @@ function renderLanding() {
         <nav aria-label="Explore"><h2>Explore</h2><a href="#rooms">Rooms</a><a href="#calendar">Calendar</a><a href="#notes">Notes</a><a href="#learn">Learn</a></nav>
         <nav aria-label="Get started"><h2>Get started</h2><a href="#join">Join</a><a href="/app/login">Sign in</a><a href="#companion">Companion</a></nav>
       </div>
-      <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/chameleon-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
-      <div class="footer-base"><p>Discipleship that keeps going, for The Waterbrook Church</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
+      <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/church-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
+      <div class="footer-base"><p>Discipleship that keeps going, for The WaterBrook Church</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
   </div>`;
    typeHeadline(main.querySelector('[data-typed]'));
   startDemoAutoplay();
 }
 
+// The header links and the bottom bar always agree on where you are.
+function markNav(page) {
+  for (const link of navLinks) {
+    if (link.dataset.nav === page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+// #companion is not a page: it opens the companion full screen over the page you were on.
+let lastRoute = null;
 function render() {
   stopDemoAutoplay();
+  if (location.hash === '#companion') {
+    history.replaceState(null, '', location.pathname);
+    window.abideCompanion.open('full');
+  }
   const route = location.hash.slice(1);
+  lastRoute = route;
   const noteIndex = route.startsWith('notes/') ? roomIds.indexOf(route.slice(6)) : -1;
   const requested = noteIndex >= 0 ? 'notes' : route;
   if (noteIndex >= 0) {
     selectedNote = noteIndex;
     noteSearch = '';
   }
-  const onLanding = !requested || requested === 'welcome';
+  const roomIndex = requested.startsWith('room/') ? roomIds.indexOf(requested.slice(5)) : -1;
+  const page = Object.hasOwn(pages, requested) ? requested : 'welcome';
+  // The shell's layout is one value; CSS and the bottom bar follow it.
+  const missing = route !== '' && requested !== 'join' && roomIndex === -1 && !Object.hasOwn(pages, requested);
+  const layout = missing ? 'page' : roomIndex !== -1 ? 'classroom' : requested === 'join' ? 'page' : page === 'welcome' ? 'landing' : 'page';
   const shell = document.querySelector('.shell');
-  shell.classList.toggle('landing-open', onLanding);
-  shell.classList.remove('dashboard-open');
-  if (onLanding) {
-    shell.classList.remove('classroom-open');
-    island.hidden = true;
+  shell.dataset.layout = layout;
+  island.hidden = layout === 'classroom';
+  markNav(roomIndex !== -1 ? 'rooms' : requested === 'join' || missing ? '' : page);
+  if (missing) {
+    document.title = 'Page not found — Abide';
+    main.innerHTML = '<div class="view">' + notFoundPage() + '</div>';
+    main.querySelector('h1').focus({ preventScroll: true });
+    return;
+  }
+  if (layout === 'landing') {
     renderLanding();
     updateLandingDemo();
     return;
   }
   if (requested === 'join') {
-    shell.classList.remove('classroom-open');
-    island.hidden = true;
     document.title = 'Join — Abide';
     main.innerHTML = window.abideJoin.markup();
     main.querySelector('h1').focus({ preventScroll: true });
     return;
   }
-  const roomIndex = requested.startsWith('room/') ? roomIds.indexOf(requested.slice(5)) : -1;
-  island.hidden = roomIndex !== -1;
-  document.querySelector('.shell').classList.toggle('classroom-open', roomIndex !== -1);
   if (roomIndex !== -1) {
     room = newClassroom();
     renderClassroom(events[roomIndex]);
     return;
   }
-  document.title = 'Abide — Discipleship that keeps going';
-  const page = Object.hasOwn(pages, requested) ? requested : 'home';
-  shell.classList.add('dashboard-open');
+  document.title = { rooms: 'Rooms', calendar: 'Calendar', notes: 'Notes', learn: 'Learn' }[page] + ' — Abide';
   main.innerHTML = '<div class="view">' + pages[page]() + '</div>';
   const noteInput = main.querySelector('[data-notes-search]');
   if (noteInput) noteInput.value = noteSearch;
+  showSelectedNote();
   if (noteIndex >= 0) main.querySelector('#note-reading h2')?.focus({ preventScroll: true });
-  for (const tab of tabs) {
-    if (tab.dataset.page === (page === 'learn' ? 'notes' : page)) tab.setAttribute('aria-current', 'page');
-    else tab.removeAttribute('aria-current');
-  }
 }
-
-function tone(index = 0) {
-  if (!soundEnabled || audio?.state !== 'running' || performance.now() - lastTone < 85) return;
-  lastTone = performance.now();
-  const oscillator = audio.createOscillator();
-  const volume = audio.createGain();
-  const now = audio.currentTime;
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime([440, 523, 587, 659, 784][index], now);
-  volume.gain.setValueAtTime(.001, now);
-  volume.gain.exponentialRampToValueAtTime(.05, now + .02);
-  volume.gain.exponentialRampToValueAtTime(.001, now + .13);
-  oscillator.connect(volume).connect(audio.destination);
-  oscillator.start(now);
-  oscillator.stop(now + .14);
-}
-
-soundButton.addEventListener('click', async () => {
-  if (!soundEnabled) {
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audio ||= new AudioContext();
-      await audio.resume();
-    } catch {
-      soundButton.title = 'Audio is unavailable in this browser';
-      return;
-    }
-  }
-  soundEnabled = !soundEnabled;
-  soundButton.setAttribute('aria-pressed', soundEnabled);
-  soundButton.innerHTML = icon(soundEnabled ? 'volume-high' : 'volume-xmark');
-  tone();
-});
-
-tabs.forEach((tab, index) => {
-  tab.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'touch') {
-      tone(index);
-    }
-  });
-  tab.addEventListener('click', () => {
-    location.hash = tab.dataset.page;
-    tone(index);
-  });
-});
 
 function avatar(person) {
   return '<span class="avatar" style="--avatar:' + person.color + '" aria-hidden="true">' + person.initials + '</span>';
+}
+
+const roomColors = { 'Fellowship': '#8a5400', 'Sunday School': '#57398f', 'Church Meeting': '#1f5a3d' };
+
+// Amen: a few praying hands drift up from the island. Purely visual; the status line says it for screen readers.
+function sayAmen(button) {
+  room.amens += 1;
+  main.querySelector('.amen-status').textContent = 'You said amen' + (room.amens > 1 ? ' ' + room.amens + ' times.' : '.');
+  button.querySelector('.amen-count').textContent = room.amens;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = button.getBoundingClientRect();
+  for (let i = 0; i < 4; i++) {
+    const bubble = document.createElement('span');
+    bubble.className = 'amen-bubble' + (i ? ' is-small' : '');
+    bubble.setAttribute('aria-hidden', 'true');
+    bubble.innerHTML = icon(i === 2 ? 'heart' : 'hands-praying');
+    bubble.style.left = box.left + box.width / 2 + 'px';
+    bubble.style.top = box.top + 'px';
+    bubble.style.setProperty('--drift', (Math.random() * 120 - 60).toFixed(0) + 'px');
+    bubble.style.setProperty('--spin', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+    bubble.style.animationDelay = i * 90 + 'ms';
+    bubble.addEventListener('animationend', () => bubble.remove());
+    document.body.append(bubble);
+  }
 }
 
 function renderClassroom(event) {
@@ -483,8 +582,18 @@ function renderClassroom(event) {
   main.innerHTML = `<div class="view classroom">
     <div class="classroom-heading">
       <a class="back-link" href="#rooms">${icon('chevron-left')} All rooms</a>
-      <p class="eyebrow">${event.kind} · Demo classroom</p>
-      <h1 tabindex="-1">${event.title}</h1>
+      <section class="room-hero" style="--room:${roomColors[event.kind]}">
+        <img class="room-hero-photo" src="art/${roomArt[events.indexOf(event)]}" alt="" width="1200" height="800">
+        <div class="room-hero-copy">
+          <p class="room-live"><span class="live-dot" aria-hidden="true"></span>Live now</p>
+          <h1 tabindex="-1">${event.title}</h1>
+          <p class="room-hero-meta"><span>${icon('book-bible')} ${event.passage}</span><span>${icon('clock')} ${event.time.replace(/ WAT$/, '')}</span></p>
+        </div>
+        <div class="room-stage">
+          <span class="stage-ring" aria-hidden="true"><i></i><i></i>${avatar(samplePeople[0])}</span>
+          <span><strong>${samplePeople[0].name} is ${event.kind === 'Church Meeting' ? 'leading' : 'teaching'}</strong><small>${samplePeople.length - 1} others listening</small></span>
+        </div>
+      </section>
     </div>
     <div class="classroom-grid">
       <aside class="class-menu" aria-label="Room menu">
@@ -505,6 +614,7 @@ function renderClassroom(event) {
       <div class="dock-controls">
         <button type="button" class="dock-control" data-mic aria-pressed="false" aria-label="Demo microphone" title="Demo microphone">${icon('microphone-slash')}<span>Mic</span></button>
         <button type="button" class="dock-control" data-hand aria-pressed="false" aria-label="Raise hand" title="Raise hand">${icon('hand')}<span>Hand</span></button>
+        <button type="button" class="dock-control dock-amen" data-amen aria-label="Say amen" title="Say amen">${icon('hands-praying')}<span>Amen</span><b class="amen-count" aria-hidden="true"></b></button>
         <button type="button" class="dock-control" data-dock-toggle aria-expanded="false" aria-controls="class-dock-tools" aria-label="Show class tools">${icon('layer-group')}<span>Tools</span></button>
       </div>
       <div class="dock-tools" id="class-dock-tools" hidden>
@@ -513,12 +623,14 @@ function renderClassroom(event) {
         <button data-class-section="notes" data-tool-icon="book-open" aria-controls="class-stage">${icon('book-open')} Notes</button>
       </div>
     </nav>
+    <p class="amen-status visually-hidden" role="status"></p>
   </div>`;
   showSection('board', event);
   main.querySelector('h1').focus({ preventScroll: true });
 }
 
 function showSection(section, event) {
+  room.section = section;
   const stage = main.querySelector('#class-stage');
   window.abideBoard.clearMedia();
   for (const button of main.querySelectorAll('.class-menu [data-class-section]')) {
@@ -526,13 +638,13 @@ function showSection(section, event) {
     else button.removeAttribute('aria-current');
   }
   if (section === 'people') {
-    stage.innerHTML = '<h2>People in class</h2><p class="detail">Sample roster for this classroom preview.</p><ul class="roster-list">' +
-      samplePeople.map(person => '<li>' + avatar(person) + '<span><strong>' + person.name + '</strong><small>' + person.role +
-        (person.role === 'You' && room.hand === 'raised' ? ' · Hand raised' : '') + '</small></span></li>').join('') + '</ul>';
+    stage.innerHTML = '<h2>People in class</h2><p class="detail">Sample roster.</p><ul class="roster-list">' +
+      samplePeople.map(person => '<li' + (person.role === 'Host' ? ' class="is-speaking"' : '') + '>' + (person.role === 'Host' ? '<span class="stage-ring" aria-hidden="true"><i></i><i></i>' + avatar(person) + '</span>' : avatar(person)) + '<span><strong>' + person.name + '</strong><small>' + (person.role === 'Host' ? 'Host, speaking' : person.role) +
+        (person.role === 'You' && room.hand === 'raised' ? ', hand raised' : '') + '</small></span></li>').join('') + '</ul>';
   } else if (section === 'chat' || section === 'questions') {
     const isChat = section === 'chat';
     const entries = isChat ? room.chat : room.questions;
-    stage.innerHTML = '<h2>' + (isChat ? 'Class chat' : 'Questions') + '</h2><p class="detail">Entries are visible only in this demo session.</p>' +
+    stage.innerHTML = '<h2>' + (isChat ? 'Class chat' : 'Questions') + '</h2><p class="detail">Demo only. Nothing is sent.</p>' +
       '<ul class="class-entries" aria-live="polite"></ul><form class="class-entry-form" data-entry="' + section + '">' +
       '<label for="class-entry">' + (isChat ? 'Message' : 'Question') + '</label><input id="class-entry" name="entry" maxlength="400" required>' +
       '<button class="primary">Send</button></form>';
@@ -555,7 +667,7 @@ function showSection(section, event) {
 }
 
 function showNote(event) {
-  roomContent.innerHTML = '<div class="dialog-head"><div><p class="eyebrow">Session notes</p><h2 id="room-title">' + event.title +
+  roomContent.innerHTML = '<div class="dialog-head"><div><h2 id="room-title">' + event.title + ' notes' +
     '</h2></div><button class="icon-button" data-close aria-label="Close">' + icon('xmark') + '</button></div>' +
     '<div class="board"><strong>' + event.passage + '</strong><p>' + event.prompt + '</p></div>';
   dialog.showModal();
@@ -592,6 +704,20 @@ main.addEventListener('submit', event => {
 });
 
 main.addEventListener('input', event => {
+  if (event.target.matches('[data-note-answer]')) {
+    const id = roomIds[selectedNote];
+    const text = event.target.value;
+    setAnswerState('typing');
+    clearTimeout(answerTimer);
+    answerTimer = setTimeout(() => {
+      if (text.trim()) answers[id] = text; else delete answers[id];
+      try { localStorage.setItem(answersKey, JSON.stringify(answers)); setAnswerState(text.trim() ? 'saved' : 'empty'); }
+      catch { setAnswerState('visit'); }
+      const list = main.querySelector('.notes-list');
+      if (list) list.innerHTML = noteList();
+    }, 500);
+    return;
+  }
   if (!event.target.matches('[data-notes-search]')) return;
   noteSearch = event.target.value;
   main.querySelector('.notes-list').innerHTML = noteList();
@@ -600,6 +726,7 @@ main.addEventListener('input', event => {
 function updateNote() {
   main.querySelector('.notes-list').innerHTML = noteList();
   main.querySelector('#note-reading').innerHTML = noteReading();
+  showSelectedNote();
 }
 
 main.addEventListener('click', event => {
@@ -619,6 +746,10 @@ main.addEventListener('click', event => {
     if (demoQueued === demoPresented) return;
     stopDemoAutoplay();
     presentSlide(demoQueued);
+  } else if (button.dataset.noteFilter !== undefined) {
+    noteFilter = button.dataset.noteFilter;
+    main.querySelectorAll('[data-note-filter]').forEach(item => item.setAttribute('aria-pressed', item.dataset.noteFilter === noteFilter));
+    main.querySelector('.notes-list').innerHTML = noteList();
   } else if (button.dataset.noteSelect !== undefined) {
     selectedNote = Number(button.dataset.noteSelect);
     history.replaceState(null, '', '#notes/' + roomIds[selectedNote]);
@@ -628,25 +759,27 @@ main.addEventListener('click', event => {
     const noteId = roomIds[selectedNote];
     if (savedNotes.has(noteId)) savedNotes.delete(noteId);
     else savedNotes.add(noteId);
-    let savedToDevice = true;
+    let stored = 'device';
     try {
       localStorage.setItem(savedNotesKey, JSON.stringify([...savedNotes]));
     } catch {
-      savedToDevice = false;
+      stored = 'visit';
     }
     updateNote();
     main.querySelector('[data-note-bookmark]').focus({ preventScroll: true });
-    main.querySelector('.notes-status').textContent = savedToDevice ?
-      (savedNotes.has(noteId) ? 'Note bookmarked.' : 'Bookmark removed.') : 'Bookmark updated for this visit only.';
+    main.querySelector('.notes-status').textContent = stored === 'device' ?
+      (savedNotes.has(noteId) ? 'Saved.' : 'Removed from saved.') : 'Saved for this visit only.';
   } else if (button.dataset.roomFilter !== undefined) {
     roomFilter = Number(button.dataset.roomFilter);
     main.querySelector('.view').innerHTML = roomsDirectory();
     main.querySelector('[data-room-filter][aria-pressed="true"]')?.focus({ preventScroll: true });
+  } else if (button.dataset.addCalendar !== undefined) {
+    addToCalendar(Number(button.dataset.addCalendar), Number(button.dataset.start));
   } else if (button.dataset.calendarDay !== undefined) {
     selectedDay = Number(button.dataset.calendarDay);
     const control = button.dataset.calendarControl;
     main.querySelector('.view').innerHTML = calendar();
-    const selector = control ? '[data-calendar-control="' + control + '"]' : '.calendar-day[aria-pressed="true"]';
+    const selector = control ? '[data-calendar-control="' + control + '"]' : '.planner-day[aria-pressed="true"]';
     main.querySelector(selector)?.focus({ preventScroll: true });
   } else if (button.dataset.go) location.hash = button.dataset.go;
   else if (button.dataset.event !== undefined) location.hash = 'room/' + roomIds[button.dataset.event];
@@ -657,6 +790,8 @@ main.addEventListener('click', event => {
     setClassDock('closed');
     showSection(button.dataset.classSection, events[roomIndex]);
     main.querySelector('#class-stage h2').focus();
+  } else if (button.hasAttribute('data-amen')) {
+    sayAmen(button);
   } else if (button.hasAttribute('data-mic')) {
     room.mic = room.mic === 'muted' ? 'live' : 'muted';
     button.setAttribute('aria-pressed', room.mic === 'live');
@@ -665,11 +800,10 @@ main.addEventListener('click', event => {
     room.hand = room.hand === 'down' ? 'raised' : 'down';
     button.setAttribute('aria-pressed', room.hand === 'raised');
     button.setAttribute('aria-label', room.hand === 'raised' ? 'Lower hand' : 'Raise hand');
-    if (roomIndex >= 0 && main.querySelector('[data-class-section="people"][aria-current]')) {
+    if (roomIndex >= 0 && room.section === 'people') {
       showSection('people', events[roomIndex]);
     }
   }
-  tone();
 });
 
 roomContent.addEventListener('click', event => {
@@ -682,7 +816,7 @@ const finderResults = finder.querySelector('.finder-results');
 const quickLinks = [
   ...events.flatMap((event, index) => [
     { title: event.title, detail: event.kind, icon: event.icon, href: '#room/' + roomIds[index] },
-    { title: event.title, detail: 'Session notes · ' + event.passage, icon: 'book-open', href: '#notes/' + roomIds[index] }
+    { title: event.title, detail: 'Notes on ' + event.passage, icon: 'book-open', href: '#notes/' + roomIds[index] }
   ]),
   { title: 'Learning workspace', detail: 'Lessons, flashcards, and review', icon: 'book-open', href: '#learn' },
   { title: 'Weekly calendar', detail: 'Upcoming sessions', icon: 'calendar-days', href: '#calendar' }
@@ -728,8 +862,21 @@ document.addEventListener('keydown', event => {
   }
 });
 
+// The header turns solid once the page scrolls. One value: 'top' or 'scrolled'.
+const pageHeader = document.querySelector('.shell > header');
+const markScrolled = () => { pageHeader.dataset.scroll = scrollY > 8 ? 'scrolled' : 'top'; };
+addEventListener('scroll', markScrolled, { passive: true });
+markScrolled();
+
 window.addEventListener('hashchange', () => {
+  if (location.hash === '#companion' && lastRoute !== null) {
+    // Opening the companion keeps you where you are on the page.
+    history.replaceState(null, '', lastRoute ? '#' + lastRoute : location.pathname);
+    window.abideCompanion.open('full');
+    return;
+  }
   render();
   window.scrollTo(0, 0);
+  markScrolled();
 });
 render();

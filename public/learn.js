@@ -10,7 +10,13 @@
     id: 'faith',
     title: 'Walking by Faith',
     reference: 'Hebrews 11:1',
-    source: 'Faith means being sure of what we hope for and certain about what we cannot see. Hebrews 11 gives examples of people who trusted God and acted on that trust.',
+    source: 'Now faith is the substance of things hoped for, the evidence of things not seen (Hebrews 11:1). Faith means being sure of what we hope for and certain about what we cannot see. ' +
+      'Through faith we understand that the worlds were framed by the word of God (Hebrews 11:3). ' +
+      'By faith Abel offered unto God a more excellent sacrifice than Cain (Hebrews 11:4). ' +
+      'By faith Enoch was translated that he should not see death, for he pleased God (Hebrews 11:5). ' +
+      'Without faith it is impossible to please him: for he that cometh to God must believe that he is, and that he is a rewarder of them that diligently seek him (Hebrews 11:6). ' +
+      'By faith Noah, being warned of God of things not seen as yet, moved with fear, prepared an ark to the saving of his house (Hebrews 11:7). ' +
+      'Hebrews 11 gives examples of people who trusted God and acted on that trust before they saw the outcome.',
     content: {
       en: ['Faith means trusting God even when you cannot see how things will turn out.', 'Think of a student preparing for an exam before seeing the questions. Trust can shape what you do today.', 'Picture someone taking the next step on a path with enough light to see only where to place their foot.', 'Write down a decision you need to make. What would trusting God change about your next step?', 'Share one small act of faith with your class this week.'],
       pcm: ['Faith mean say you trust God even when you never see how everything go be.', 'Think about student wey dey prepare for exam before e see the questions. Wetin you trust fit change wetin you do today.', 'Imagine say you dey waka for road and the light only show where you fit put your next step.', 'Write one decision wey you need make. How trust for God go change your next step?', 'Tell your class one small thing wey you go do by faith this week.'],
@@ -35,9 +41,10 @@
   let data = load();
   let language = 'en';
   let feedback = '';
-  const openStudy = (lesson, mode = 'read') => ({ lesson, mode, layer: 0, card: 'prompt', source: null });
+  const openStudy = (lesson, mode = 'read') => ({ lesson, mode, layer: 0, card: 'prompt', question: '', source: null });
   let study = openStudy(sample.id);
-  let office = false;
+  // Which workspace is showing: 'member' or 'facilitator'. One value, not a flag.
+  let workspace = 'member';
   let editLesson = '';
   let mediaUrl;
 
@@ -79,6 +86,36 @@
     }
   }
 
+  // Search the lesson's approved source and its steps. Words match by their start, so "trusted" finds "trust",
+  // and the best one or two sentences come back with the source they came from. Nothing is made up.
+  const stopWords = new Set(['what', 'does', 'with', 'this', 'that', 'about', 'which', 'when', 'where', 'explain', 'say', 'says', 'tell', 'mean', 'means', 'lesson', 'the', 'and', 'for', 'how', 'why', 'who', 'are', 'was', 'his', 'her', 'can', 'did', 'have', 'from', 'into', 'your', 'you']);
+  function findInLesson(lesson, question) {
+    const terms = [...new Set(question.toLowerCase().match(/\p{L}{3,}|\d+/gu) || [])].filter(term => !stopWords.has(term)).map(term => term.length > 5 ? term.slice(0, 5) : term);
+    if (!terms.length) return { status: 'empty', question };
+    const available = lesson.content[language] ? language : 'en';
+    const pool = [
+      ...lesson.source.split(/(?<=[.!?])\s+|\n+/).map(text => ({ text, from: lesson.reference })),
+      ...lesson.content[available].map((text, index) => ({ text, from: lessonTabs[index] + ' step' }))
+    ].filter(item => item.text.trim());
+    // A word matches a term when it is the term, its plural, or (for longer terms) starts with it.
+    const matches = (word, term) => word === term || word === term + 's' || (term.length >= 5 && word.startsWith(term));
+    const wordsOf = text => text.toLowerCase().match(/\p{L}+|\d+/gu) || [];
+    // Rarer words count for more, so "Noah" outweighs "God".
+    const weight = Object.fromEntries(terms.map(term => [term, Math.log((pool.length + 1) / (1 + pool.filter(item => wordsOf(item.text).some(word => matches(word, term))).length)) + 0.1]));
+    const total = terms.reduce((sum, term) => sum + weight[term], 0);
+    const scored = pool.map(item => {
+      const words = wordsOf(item.text);
+      const hits = terms.filter(term => words.some(word => matches(word, term)));
+      return { ...item, hits, score: hits.reduce((sum, term) => sum + weight[term], 0) / total };
+    }).filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.text.length - b.text.length);
+    // A second excerpt only when it is nearly as good as the first.
+    if (scored[1] && scored[1].score < scored[0].score * 0.75) scored.length = 1;
+    return scored.length ? { status: 'found', question, results: scored.slice(0, 2) } : { status: 'empty', question };
+  }
+  // Matched words get the site's pen underline.
+  const markTerms = (text, hits) => escapeHtml(text).replace(/\p{L}+/gu, word => hits.some(term => { const w = word.toLowerCase(); return w === term || w === term + 's' || (term.length >= 5 && w.startsWith(term)); }) ? '<mark>' + word + '</mark>' : word);
+  const sampleQuestions = ['What did Noah do by faith?', 'Why is faith needed to please God?', 'What is faith?'];
+
   const id = () => crypto.randomUUID();
   const current = () => data.lessons.find(lesson => lesson.id === study.lesson && lesson.published) || sample;
   const dueLessons = () => data.lessons.filter(lesson => lesson.published && data.progress[lesson.id]?.due <= Date.now());
@@ -92,45 +129,60 @@
     const available = lesson.content[language] ? language : 'en';
     const progress = progressFor(lesson);
     const due = dueLessons();
+    const last = lessonTabs.length - 1;
+    const recordings = data.media.filter(item => item.published);
+    const answered = study.card === 'answer';
     return `<div class="learn-layout">
-      <aside class="learn-card learn-sidebar"><div class="learn-sidebar-group"><h2>My class</h2>
-        ${data.member ? `<p>${escapeHtml(data.member)} · ${escapeHtml(data.classes.find(item => item.code === data.joined)?.title || 'Sunday School')}</p>` :
-          '<form data-learn-form="join"><label>Name<input name="member" maxlength="60" required></label><label>Class code<input name="code" maxlength="20" required placeholder="ABIDE26"></label><button class="primary">Join class</button></form>'}
-        <label class="learn-check"><input type="checkbox" data-nudge-opt-in ${data.allowNudges ? 'checked' : ''}> Check-in reminders on this device</label></div>
-        <div class="learn-sidebar-group"><h2>Progress map</h2>
-        <ul class="learn-list">${data.lessons.filter(item => item.published).map(item => `<li><button type="button" data-lesson="${item.id}" aria-current="${item.id === lesson.id}">${escapeHtml(item.title)}<small>${data.progress[item.id]?.completed ? 'Completed' : 'Ready to study'}</small></button></li>`).join('')}</ul>
-        </div><div class="learn-sidebar-group"><h2>Reviews</h2><p>${due.length ? due.length + ' due for review' : 'You’re caught up.'}</p>
-        ${due.length ? button('Start review', 'review') : ''}
-        ${progress.due ? `<small>Next review: ${dateLabel(progress.due)}</small>` : ''}
-        </div>
-      </aside>
       <div class="learn-main">
-        <section class="learn-card lesson-card">
+        <section class="learn-card lesson-card" aria-labelledby="lesson-title">
           <div class="lesson-heading">
-            <div><p class="lesson-reference">${study.mode === 'review' ? 'Review · ' : ''}${escapeHtml(lesson.reference)}</p><h2>${escapeHtml(lesson.title)}</h2></div>
+            <div><h2 id="lesson-title">${escapeHtml(lesson.title)}</h2>
+              <p class="lesson-reference">${study.mode === 'review' ? 'Review of ' : ''}${escapeHtml(lesson.reference)}</p></div>
             <div class="lesson-tools">
               <span class="abide-select"><select data-lesson-language aria-label="Language">${Object.entries(languages).map(([key, label]) => `<option value="${key}" ${available === key ? 'selected' : ''} ${lesson.content[key] ? '' : 'disabled'}>${label}</option>`).join('')}</select><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></span>
               ${iconAction('Listen', 'listen', 'headphones')}${iconAction('Save for offline', 'offline', 'download')}
             </div>
           </div>
-          <div class="learn-layers" aria-label="Lesson layers">${lessonTabs.map((label, index) => `<button type="button" data-layer="${index}" aria-label="${layers[index]}" aria-pressed="${study.layer === index}">${label}</button>`).join('')}</div>
-          <div class="learn-reading" lang="${available}">${study.layer === 2 && lesson.id === sample.id ? '<img src="art/chapel-hills.webp" alt="A chapel and a path through sunlit hills">' : ''}<p>${escapeHtml(lesson.content[available][study.layer])}</p></div>
-          ${progress.completed ? '<span class="lesson-complete"><i class="fa-solid fa-check" aria-hidden="true"></i> Completed</span>' : '<button type="button" class="primary" data-learning="complete">Complete lesson</button>'}
+          <ol class="lesson-steps" aria-label="Lesson steps">${lessonTabs.map((label, index) => `<li><button type="button" data-layer="${index}" aria-label="Step ${index + 1} of ${lessonTabs.length}: ${layers[index]}" ${study.layer === index ? 'aria-current="step"' : ''} class="${index < study.layer ? 'is-past' : ''}"><span class="step-bar" aria-hidden="true"></span>${label}</button></li>`).join('')}</ol>
+          <div class="learn-reading" lang="${available}" aria-live="polite">
+            ${study.layer === 2 && lesson.id === sample.id ? '<img src="art/chapel-hills.webp" alt="A path through sunlit hills to a chapel" width="1200" height="800" loading="lazy">' : ''}
+            <p>${escapeHtml(lesson.content[available][study.layer])}</p>
+          </div>
+          <div class="lesson-nav">
+            ${study.layer > 0 ? `<button type="button" class="ghost-button" data-layer="${study.layer - 1}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back</button>` : '<span></span>'}
+            ${study.layer < last ? `<button type="button" class="primary" data-layer="${study.layer + 1}">Next: ${lessonTabs[study.layer + 1]} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>` :
+              progress.completed ? '<span class="lesson-complete"><i class="fa-solid fa-check" aria-hidden="true"></i> Lesson complete</span>' : '<button type="button" class="primary" data-learning="complete">Complete lesson <i class="fa-solid fa-check" aria-hidden="true"></i></button>'}
+          </div>
         </section>
-        <section class="learn-card"><h2>Ask a question</h2>
-          <form data-learn-form="question"><label>Search this lesson’s approved source<input name="question" required maxlength="250"></label><button class="primary">Find source excerpt</button></form>
-          ${study.source ? `<blockquote>${escapeHtml(study.source.answer)}</blockquote>${study.source.from ? `<small>Source: ${escapeHtml(study.source.from)}</small>` : ''}` : ''}
+        <div class="learn-practice">
+          <section class="learn-card" aria-labelledby="quiz-title"><h2 id="quiz-title">Quick check</h2>
+            ${lesson.question ? `<form data-learn-form="quiz"><fieldset><legend>${escapeHtml(lesson.question)}</legend>${lesson.choices.map((choice, index) => `<label class="learn-choice"><input type="radio" name="answer" value="${index}" required><span>${escapeHtml(choice)}</span></label>`).join('')}</fieldset><button class="primary">Check answer</button></form>` : '<p>No quiz has been added for this lesson.</p>'}
+          </section>
+          <section class="learn-card flashcard${answered ? ' is-flipped' : ''}" aria-labelledby="card-title"><h2 id="card-title">Remember it</h2>
+            <p class="flashcard-face">${escapeHtml(answered ? lesson.answer : lesson.card)}</p>
+            <div class="learn-actions">${answered ? button('Again tomorrow', 'again') + button('Got it', 'known') : button('Reveal answer', 'flip')}${button('<i class="fa-solid fa-image" aria-hidden="true"></i> Verse card', 'verse')}</div>
+          </section>
+        </div>
+        <section class="learn-card" aria-labelledby="ask-title"><h2 id="ask-title">Ask about this lesson</h2>
+          <form data-learn-form="question" class="learn-ask" role="search"><input name="question" type="search" required maxlength="250" aria-label="Your question" placeholder="Ask about ${escapeHtml(lesson.reference)}" value="${escapeHtml(study.question || '')}" autocomplete="off"><button class="primary">Search</button></form>
+          ${!study.source ? `<div class="learn-try" role="group" aria-label="Try a question">${sampleQuestions.map(q => `<button type="button" data-ask="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join('')}</div>` :
+            study.source.status === 'found' ? `<div class="learn-results" aria-live="polite">${study.source.results.map(item => `<figure class="learn-source"><blockquote>${markTerms(item.text, item.hits)}</blockquote><figcaption>From ${escapeHtml(item.from)}</figcaption></figure>`).join('')}</div>` :
+            `<p class="learn-hint" aria-live="polite">Nothing in this lesson answers that. Try other words, or ask your facilitator in class.</p>`}
         </section>
-        <section class="learn-card"><h2>Quick practice</h2>
-          ${lesson.question ? `<form data-learn-form="quiz"><fieldset><legend>${escapeHtml(lesson.question)}</legend>${lesson.choices.map((choice, index) => `<label class="learn-check"><input type="radio" name="answer" value="${index}" required> ${escapeHtml(choice)}</label>`).join('')}</fieldset><button class="primary">Check answer</button></form>` : '<p>No quiz has been added for this lesson.</p>'}
-        </section>
-        <section class="learn-card"><h2>Flashcard</h2><p>${escapeHtml(study.card === 'answer' ? lesson.answer : lesson.card)}</p>
-          <div class="learn-actions">${button(study.card === 'answer' ? 'Show prompt' : 'Reveal answer', 'flip')}${study.card === 'answer' ? button('Review again tomorrow', 'again') + button('Got it', 'known') : ''}${button('Download verse card', 'verse')}</div>
-        </section>
-        <section class="learn-card"><h2>Past recordings and teaching files</h2><ul class="learn-list">${data.media.filter(item => item.published).map(item => `<li><button type="button" data-media="${item.id}">${escapeHtml(item.title)}</button></li>`).join('')}</ul>
-          ${data.media.some(item => item.published) ? '' : '<p>No published recordings or files yet.</p>'}<div data-media-player></div>
-        </section>
+        ${recordings.length ? `<section class="learn-card"><h2>Recordings and teaching files</h2><ul class="learn-list">${recordings.map(item => `<li><button type="button" data-media="${item.id}">${escapeHtml(item.title)}</button></li>`).join('')}</ul><div data-media-player></div></section>` : ''}
       </div>
+      <aside class="learn-sidebar" aria-label="Your progress">
+        <section class="learn-card"><h2>Your class</h2>
+          ${data.member ? `<p class="learn-member"><span class="avatar" style="--avatar:#e4f180" aria-hidden="true">${escapeHtml(data.member.slice(0, 1).toUpperCase())}</span><span><strong>${escapeHtml(data.member)}</strong><small>${escapeHtml(data.classes.find(item => item.code === data.joined)?.title || 'Sunday School')}</small></span></p>` :
+            '<form data-learn-form="join"><label>Your name<input name="member" maxlength="60" required autocomplete="given-name"></label><label>Class code<input name="code" maxlength="20" required placeholder="ABIDE26" autocapitalize="characters"></label><button class="primary">Join class</button></form>'}
+          <label class="learn-check"><input type="checkbox" data-nudge-opt-in ${data.allowNudges ? 'checked' : ''}> Let my facilitator remind me</label>
+        </section>
+        <section class="learn-card"><h2>Lessons</h2>
+          <ul class="learn-list">${data.lessons.filter(item => item.published).map(item => `<li><button type="button" data-lesson="${item.id}" aria-current="${item.id === lesson.id}"><span>${escapeHtml(item.title)}</span><small>${data.progress[item.id]?.completed ? '<i class="fa-solid fa-check" aria-hidden="true"></i> Done' : 'To study'}</small></button></li>`).join('')}</ul>
+          <p class="learn-reviews">${due.length ? `<strong>${due.length} review${due.length > 1 ? 's' : ''} due.</strong>` : progress.due ? `Next review on ${dateLabel(progress.due)}.` : 'Finished lessons come back for review.'}</p>
+          ${due.length ? button('Start review', 'review') : ''}
+        </section>
+      </aside>
     </div>`;
   }
 
@@ -142,13 +194,13 @@
         <form data-learn-form="class"><label>Class name<input name="title" maxlength="80" required></label><button class="primary">Create class code</button></form>
         <h2>Check-in list</h2>
         ${data.member && dueLessons().length ? `<p>${escapeHtml(data.member)} has ${dueLessons().length} overdue review(s).</p>
-          ${data.allowNudges ? '<a class="learn-button" href="https://wa.me/?text=' + encodeURIComponent('Hi! There’s a lesson review waiting in Abide whenever you have a moment.') + '" target="_blank" rel="noopener">Open WhatsApp nudge</a>' : '<p>Reminders have not been enabled for this member.</p>'}
+          ${data.allowNudges ? '<a class="learn-button" href="https://wa.me/?text=' + encodeURIComponent('Hi, there’s a lesson review waiting in Abide whenever you have a moment.') + '" target="_blank" rel="noopener">Open WhatsApp nudge</a>' : '<p>Reminders have not been enabled for this member.</p>'}
           ${button(data.checkIns[data.member] ? 'Check-in noted' : 'Mark checked in', 'checked-in')}` : '<p>No overdue reviews in this browser.</p>'}
       </aside>
       <div class="learn-main">
         <section class="learn-card"><h2>Upload teaching</h2>
           <form data-learn-form="upload"><label>Title<input name="title" maxlength="120" required></label><label>Teaching file<input type="file" name="file" accept="video/*,audio/*,image/*,.pdf,.doc,.docx,.txt" required></label><button class="primary">Save file</button></form>
-          <ul class="learn-list">${data.media.map(item => `<li>${escapeHtml(item.title)} · ${item.published ? 'Published' : 'Private draft'} <button type="button" class="learn-button" data-publish-media="${item.id}">${item.published ? 'Unpublish' : 'Publish'}</button></li>`).join('')}</ul>
+          <ul class="learn-list">${data.media.map(item => `<li>${escapeHtml(item.title)}, ${item.published ? 'published' : 'private draft'} <button type="button" class="learn-button" data-publish-media="${item.id}">${item.published ? 'Unpublish' : 'Publish'}</button></li>`).join('')}</ul>
         </section>
         <section class="learn-card"><h2>${draft ? 'Edit lesson' : 'Create a lesson'}</h2><p>Write a draft from your teaching, then review and publish it. Automatic drafting needs the server-side AI integration.</p>
           <form data-learn-form="lesson">
@@ -164,20 +216,23 @@
             <button class="primary">Save lesson draft</button>
           </form>
           <h3>Review and publish</h3>
-          <ul class="learn-list">${data.lessons.filter(item => item.id !== sample.id).map(item => `<li><details><summary>${escapeHtml(item.title)} · ${item.published ? 'Published' : 'Draft'}</summary><p>${escapeHtml(item.source)}</p><ol>${item.content.en.map(layer => '<li>' + escapeHtml(layer) + '</li>').join('')}</ol><button type="button" class="learn-button" data-edit-lesson="${item.id}">Edit draft</button> <button type="button" class="learn-button" data-publish-lesson="${item.id}">${item.published ? 'Unpublish' : 'Publish reviewed lesson'}</button></details></li>`).join('')}</ul>
+          <ul class="learn-list">${data.lessons.filter(item => item.id !== sample.id).map(item => `<li><details><summary>${escapeHtml(item.title)}, ${item.published ? 'published' : 'draft'}</summary><p>${escapeHtml(item.source)}</p><ol>${item.content.en.map(layer => '<li>' + escapeHtml(layer) + '</li>').join('')}</ol><button type="button" class="learn-button" data-edit-lesson="${item.id}">Edit draft</button> <button type="button" class="learn-button" data-publish-lesson="${item.id}">${item.published ? 'Unpublish' : 'Publish reviewed lesson'}</button></details></li>`).join('')}</ul>
         </section>
       </div>
     </div>`;
   }
 
   function markup() {
-    return `<div id="abide-learning"><div class="learn-cover">
-        <div class="learn-cover-copy"><h1>Learn</h1><p>Study, practice, and review church teaching.</p></div>
-        <img src="art/room-sunday.webp" alt="" width="884" height="441">
+    return `<div id="abide-learning">
+      <div class="learn-top">
+        <div><h1>Learn</h1><p>This week’s lesson in five short steps.</p></div>
+        <div class="learn-switch" role="group" aria-label="Workspace">
+          <button type="button" data-learning="member" aria-pressed="${workspace === 'member'}">Member</button>
+          <button type="button" data-learning="facilitator" aria-pressed="${workspace === 'facilitator'}">Facilitator</button>
+        </div>
       </div>
-      <p class="learn-local">Preview data is saved in this browser.</p>
-      <div class="learn-actions learn-switch" aria-label="Learning workspace"><button type="button" class="learn-button" data-learning="member" aria-pressed="${!office}">Member</button><button type="button" class="learn-button" data-learning="office" aria-pressed="${office}">Facilitator</button></div>
-      ${status()}${office ? facilitator() : student()}</div>`;
+      ${status()}${workspace === 'facilitator' ? facilitator() : student()}
+      <p class="learn-local"><i class="fa-solid fa-lock" aria-hidden="true"></i> Preview: saved in this browser only.</p></div>`;
   }
 
   function refresh() {
@@ -248,7 +303,7 @@
     }
     ctx.fillText(line, 66, y, 760);
     ctx.font = 'bold 34px sans-serif';
-    ctx.fillText(lesson.reference + ' · Lesson reflection', 66, 820, 760);
+    ctx.fillText(lesson.reference + ', lesson reflection', 66, 820, 760);
     canvas.toBlob(blob => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -281,12 +336,18 @@
       if (item) { item.published = !item.published; save(); refresh(); }
       return;
     }
+    if (target.dataset.ask) {
+      study.question = target.dataset.ask;
+      study.source = findInLesson(lesson, study.question);
+      refresh();
+      return;
+    }
     if (target.dataset.lesson) {
       study = openStudy(target.dataset.lesson);
     } else if (target.dataset.layer !== undefined) {
       study.layer = Number(target.dataset.layer);
-    } else if (action === 'member' || action === 'office') {
-      office = action === 'office';
+    } else if (action === 'member' || action === 'facilitator') {
+      workspace = action;
       feedback = '';
     } else if (action === 'listen') {
       const available = lesson.content[language] ? language : 'en';
@@ -402,11 +463,8 @@
         save();
       } catch { feedback = 'This browser couldn’t save the teaching file.'; }
     } else if (action === 'question') {
-      const ignored = new Set(['what', 'does', 'with', 'this', 'that', 'about', 'which', 'when', 'where', 'please', 'explain']);
-      const terms = [...new Set(value('question').toLowerCase().match(/\p{L}{4,}/gu) || [])].filter(term => !ignored.has(term));
-      const sentences = lesson.source.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
-      const match = sentences.find(sentence => terms.length && terms.every(term => sentence.toLowerCase().includes(term)));
-      study.source = match ? { answer: match, from: lesson.reference } : { answer: 'Ask your facilitator. I couldn’t find a supporting excerpt in this lesson.', from: '' };
+      study.question = value('question').slice(0, 250);
+      study.source = findInLesson(lesson, study.question);
       feedback = '';
     } else if (action === 'quiz') {
       const correct = Number(value('answer')) === lesson.correct;
@@ -417,6 +475,14 @@
     }
     refresh();
     document.querySelector('#abide-learning [role="status"]')?.scrollIntoView({ block: 'nearest' });
+  });
+
+  document.addEventListener('input', event => {
+    if (!event.target.matches('[data-learn-form="question"] input') || event.target.value || !study.source) return;
+    study.question = '';
+    study.source = null;
+    refresh();
+    document.querySelector('[data-learn-form="question"] input')?.focus();
   });
 
   window.abideLearning = { markup };

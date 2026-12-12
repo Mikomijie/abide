@@ -53,7 +53,13 @@ function localApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [appRoutes(), localApi(), react(), tailwindcss()],
+  plugins: [
+    // Share cards need a full address. Vercel names the production one at build time.
+    {
+      name: 'site-url',
+      transformIndexHtml: (html) =>
+        html.replaceAll('%SITE_URL%', process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ''),
+    },appRoutes(), localApi(), react(), tailwindcss()],
   build: {
     rollupOptions: {
       input: {

@@ -9,7 +9,6 @@ import { AskSheet } from './student/AskSheet'
 import { cardsDue, reviewCard, type StudentClass } from './student/data'
 import { lessonStates } from './student/lessons'
 import { NextLesson } from './student/NextLesson'
-import { Plant } from './student/Plant'
 import { StudentPage } from './student/StudentPage'
 import { WatchCard } from './student/WatchCard'
 import type { Profile } from './types'
@@ -28,18 +27,21 @@ function Home({ cls, name }: { cls: StudentClass; name: string }) {
   const replied = cls.asked.some((q) => q.reply)
 
   return (
-    <div className="stagger mx-auto max-w-[45rem] space-y-6">
+      <div className="stagger max-w-[45rem] space-y-8">
       <div className="flex items-center gap-4">
         <IconTile Icon={LeafIcon} tone="sage" />
-        <PageTitle line={cls.name}>Hello, {name}</PageTitle>
+        <div>
+          <p className={label}>{cls.name}</p>
+          <h1 className="font-heading text-3xl leading-tight sm:text-4xl">Hello, {name}</h1>
+        </div>
       </div>
 
       {current ? (
         <NextLesson state={current} />
       ) : (
-        <section className={card}>
-          <h2 className="text-lg">{states.length ? 'You have finished every lesson' : 'Lessons are on the way'}</h2>
-          <p className="mt-1 text-ink-muted">{states.length ? 'Well done. Keep your cards fresh.' : 'Come back after your next class.'}</p>
+        <section className={`${card} p-6 sm:p-8`}>
+          <h2 className="font-heading text-xl">{states.length ? 'You have finished every lesson' : 'Lessons are on the way'}</h2>
+          <p className="mt-2 text-ink-muted">{states.length ? 'Well done. Keep your cards fresh.' : 'Come back after your next class.'}</p>
         </section>
       )}
 
@@ -47,13 +49,13 @@ function Home({ cls, name }: { cls: StudentClass; name: string }) {
 
       <Remember cls={cls} due={due} />
 
-      <section aria-labelledby="todays-review" className={card}>
+      <section aria-labelledby="todays-review" className={`${card} p-6 sm:p-8`}>
         <h2 id="todays-review" className={label}>
-          Today’s review
+          Today's review
         </h2>
-        <div className="mt-3 flex flex-wrap items-center gap-4">
+        <div className="mt-4 flex flex-wrap items-center gap-4">
           <IconTile Icon={CardsIcon} tone="gold" small />
-          <p className="min-w-0 flex-1">
+          <p className="min-w-0 flex-1 text-[1.0625rem]">
             {due.length ? `${due.length === 1 ? '1 card is' : `${due.length} cards are`} ready.` : 'Nothing to review today.'}
           </p>
           {due.length > 0 && (
@@ -64,31 +66,28 @@ function Home({ cls, name }: { cls: StudentClass; name: string }) {
           )}
         </div>
       </section>
-
-      {states.length > 0 && (
-        <section aria-labelledby="your-path" className={card}>
+ {states.length > 0 && (
+        <section aria-labelledby="your-path" className={`${card} p-6 sm:p-8`}>
           <h2 id="your-path" className={label}>
             Your path
           </h2>
-          <div className="mt-3 flex items-center gap-5">
-            <Plant done={done} total={states.length} className="h-auto w-20 shrink-0" />
-            <p>
-              <span className="block text-lg font-semibold">
-                {done} of {states.length} lessons done
-              </span>
-              <span className="text-ink-muted">Each finished lesson grows a leaf.</span>
-            </p>
+          <p className="mt-4 font-heading text-3xl">
+            {done} <span className="text-ink-muted">/ {states.length}</span>
+          </p>
+          <p className="mt-1 text-ink-muted">lessons done</p>
+          <div className="mt-5 h-px w-full bg-border">
+            <div className="h-px bg-gold" style={{ width: `${states.length ? (done / states.length) * 100 : 0}%` }} />
           </div>
         </section>
       )}
 
       <ClassLinks links={cls.links} />
 
-      <section aria-label="Ask a question" className={card}>
+      <section aria-label="Ask a question" className={`${card} p-6 sm:p-8`}>
         <div className="flex flex-wrap items-center gap-4">
           <IconTile Icon={ChatIcon} small />
           <p className="min-w-[10rem] flex-1">
-            <span className="block font-semibold">Have a question?</span>
+            <span className="block font-heading text-lg">Have a question?</span>
             <span className="text-sm text-ink-muted">Answers come from what your leader taught.</span>
           </p>
           {replied && <Chip tone="sage">New reply</Chip>}
@@ -110,16 +109,16 @@ function Remember({ cls, due }: { cls: StudentClass; due: ReturnType<typeof card
   if (!idea && !note) return null
   const source = cls.lessons.find((l) => l.id === idea?.lesson_id)
   return (
-    <section aria-labelledby="remember-this" className={card}>
+    <section aria-labelledby="remember-this" className={`${card} p-6 sm:p-8`}>
       <h2 id="remember-this" className={label}>
         Remember this?
       </h2>
       {idea ? (
         <>
-          <p className="mt-2 text-lg font-semibold">{idea.front}</p>
-          {source && <p className="text-xs text-ink-muted">From {source.title}</p>}
-          <div aria-live="polite">{shown && <p className="demo-panel is-entering mt-3 border-t border-border pt-3">{idea.back}</p>}</div>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <p className="mt-3 font-heading text-xl">{idea.front}</p>
+          {source && <p className="mt-1 text-xs text-ink-muted">From {source.title}</p>}
+          <div aria-live="polite">{shown && <p className="demo-panel is-entering mt-4 border-t border-border pt-4 text-[1.0625rem]">{idea.back}</p>}</div>
+          <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
               className={primary}
@@ -140,7 +139,7 @@ function Remember({ cls, due }: { cls: StudentClass; due: ReturnType<typeof card
           </div>
         </>
       ) : (
-        <p role="status" className="mt-2">
+        <p role="status" className="mt-3">
           {note}
         </p>
       )}

@@ -5,37 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f3ed">
 <title>Abide — Discipleship that keeps going</title>
-<meta name="description" content="Lessons, questions and practice that continue after class ends, for The Waterbrook Church.">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="description" content="Pick up where you left off. Lessons, questions and gentle check-ins between classes, for The WaterBrook Church.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Abide — Discipleship that keeps going">
+<meta property="og:description" content="Pick up where you left off. Lessons, questions and gentle check-ins between classes, for The WaterBrook Church.">
+<meta property="og:image" content="%SITE_URL%/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=28">
 <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/art/hero-bible-friends.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="vendor/css/all.min.css">
-<link rel="stylesheet" href="style.css?v=25">
-<script src="learn.js?v=25" defer></script>
-<script src="board.js?v=25" defer></script>
-<script src="companion.js?v=25" defer></script>
-<script src="join.js?v=25" defer></script>
-<script src="app.js?v=25" defer></script>
+<link rel="stylesheet" href="style.css?v=41">
+<script src="learn.js?v=41" defer></script>
+<script src="board.js?v=41" defer></script>
+<script src="companion.js?v=41" defer></script>
+<script src="join.js?v=41" defer></script>
+<script src="app.js?v=41" defer></script>
 </head>
 <body>
 <div class="shell">
 <header>
-<a class="brand" href="#welcome"><span class="brand-mark"><i class="fa-solid fa-seedling"></i></span> abide<span class="period">.</span></a>
-<button type="button" class="quick-find" data-open-finder aria-label="Find a room or note" title="Find a room or note (Ctrl or Command + K)">
-  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-  <span>Find rooms, notes, or scripture</span><kbd aria-hidden="true">⌘ K</kbd>
-</button>
+<a class="brand" href="#welcome" aria-label="Abide home"><img class="brand-mark" src="/favicon.svg?v=28" alt="" width="42" height="42"><span>abide<span class="period">.</span></span></a>
 <div class="header-actions">
-  <a class="landing-enter" href="#join">Join</a>
-  <button class="sound" id="sound" aria-label="Interaction sounds" aria-pressed="false"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
+  <button type="button" class="quick-find" data-open-finder aria-label="Search rooms, notes and scripture" title="Search (Ctrl or Command + K)">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span><kbd aria-hidden="true">⌘K</kbd>
+  </button>
+  <a class="header-signin" href="/app/login">Sign in</a>
+  <a class="header-start" href="/app/signup">Get started</a>
 </div>
 </header>
 <main id="main"></main>
-<nav class="island" aria-label="Main navigation">
-<button data-page="home" style="--pop:#ffdb73"><i class="fa-solid fa-house"></i><span>Home</span></button>
-<button data-page="rooms" style="--pop:#ff9fcc"><i class="fa-solid fa-layer-group"></i><span>Rooms</span></button>
-<button data-page="calendar" style="--pop:#bdeb83"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></button>
-<button data-page="notes" style="--pop:#c5b3ff"><i class="fa-solid fa-book-open"></i><span>Notes</span></button>
-<button data-page="companion" style="--pop:#ffb38a"><i class="fa-solid fa-comments"></i><span>Companion</span></button>
+<nav class="island" aria-label="Pages">
+<a href="#welcome" data-nav="welcome"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
+<a href="#rooms" data-nav="rooms"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Rooms</span></a>
+<a href="#calendar" data-nav="calendar"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>Calendar</span></a>
+<a href="#notes" data-nav="notes"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Notes</span></a>
+<a href="#learn" data-nav="learn"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Learn</span></a>
 </nav>
 </div>
 <dialog id="room-dialog" aria-labelledby="room-title"><div id="room-content"></div></dialog>

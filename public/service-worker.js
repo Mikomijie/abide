@@ -1,10 +1,11 @@
-const assets = 'abide-shell-v25';
+const assets = 'abide-shell-v41';
 const lessonAssets = 'abide-lessons-v1';
 const shell = [
-  './', './index.html', './app.js?v=25', './learn.js?v=25', './board.js?v=25', './companion.js?v=25', './join.js?v=25', './style.css?v=25',
-  './vendor/css/all.min.css', './vendor/webfonts/fa-solid-900.woff2',
+  './', './index.html', './app.js?v=41', './learn.js?v=41', './board.js?v=41', './companion.js?v=41', './join.js?v=41', './style.css?v=41',
+  './favicon.svg?v=28', './vendor/css/all.min.css', './vendor/webfonts/fa-solid-900.woff2',
   './fonts/dm-sans-latin.woff2', './fonts/instrument-serif-latin-normal.woff2', './fonts/instrument-serif-latin-italic.woff2',
-  './art/chapel-hills.webp', './art/room-sunday.webp'
+  './art/hero-bible-friends.webp', './art/room-fellowship.webp', './art/room-sunday-school.webp', './art/room-ministry-team.webp', './art/room-midweek-prayer.webp',
+  './art/bible-sticker.webp', './art/church-sticker.webp', './art/prayer-sticker.webp'
 ];
 const urls = new Set(shell.map(path => new URL(path, self.registration.scope).href));
 
