@@ -592,8 +592,13 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .footer-verse p{max-width:none;white-space:nowrap;font-size:clamp(1.5rem,7.4vw,3.3rem)}
 .demo-stage{min-height:210px}
 .demo-dots{display:flex;gap:6px}
-.demo-dots i{width:8px;height:8px;border-radius:999px;background:#23201833;transition:width .2s}
-.demo-dots i[data-on]{width:22px;background:#232018}
+.demo-dots i{position:relative;overflow:hidden;width:8px;height:8px;border-radius:999px;background:#23201833;transition:width .2s}
+.demo-dots i[data-on]{width:22px;background:#2320181a}
+.demo-dots i b{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:#232018;border-radius:inherit}
+.demo-dots i[data-on] b{animation:demoFill 4s linear forwards}
+.demo-fade{animation:arrive .35s ease}
+@keyframes demoFill{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion: reduce){.demo-dots i[data-on] b{animation:none;transform:scaleX(1)}.demo-fade{animation:none}}
 .demo-controls{display:flex;flex-wrap:wrap;gap:10px}
 .demo-slides{flex:1 1 440px;gap:4px;padding:4px;border-radius:999px;background:#0000002e}
 .demo-slides button{position:relative;display:flex;justify-content:center;align-items:center;min-height:48px;gap:7px;padding:0 6px;border:0;border-radius:999px}

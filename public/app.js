@@ -219,23 +219,42 @@ const demoSlides = [
 ];
 let demoQueued = 1;
 let demoPresented = 0;
+let demoTimer = null;
 
+function stopDemoAutoplay() {
+  clearInterval(demoTimer);
+  demoTimer = null;
+}
+
+function presentSlide(index) {
+  demoQueued = index;
+  demoPresented = index;
+  const stage = main.querySelector('[data-demo-stage]');
+  if (stage) stage.innerHTML = demoPage(demoPresented);
+  updateLandingDemo();
+}
+
+function startDemoAutoplay() {
+  stopDemoAutoplay();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  demoTimer = setInterval(() => presentSlide((demoPresented + 1) % demoSlides.length), 4000);
+}
 function demoPage(index) {
   const slide = demoSlides[index];
   const text = slide.label === 'Scripture' ? '<mark>' + slide.text + '</mark>' : slide.text;
-  return `<p class="eyebrow">${slide.label}</p><h3>${slide.title}</h3><p>${text}</p>`;
+  return `<div class="demo-fade"><p class="eyebrow">${slide.label}</p><h3>${slide.title}</h3><p>${text}</p></div>`;
 }
 
 function landingDemo() {
   return `<section class="landing-demo" aria-labelledby="landing-demo-title">
     <div class="landing-section-head demo-heading">
-      <h2 id="landing-demo-title" tabindex="-1">Try the board.</h2>
+      <h2 id="landing-demo-title" tabindex="-1">See a lesson, live.</h2>
       <a href="#room/sunday-school">Classroom ${icon('arrow-right')}</a>
     </div>
     <div class="board-demo">
       <div class="demo-screen">
-        <div class="demo-screen-top"><b class="demo-live">Live</b><span class="demo-dots" aria-hidden="true">${demoSlides.map(() => '<i></i>').join('')}</span></div>
-        <div class="demo-stage" data-demo-stage aria-live="polite" aria-atomic="true">${demoPage(demoPresented)}</div>
+<div class="demo-screen-top"><b class="demo-live">Live</b><span class="demo-dots" aria-hidden="true">${demoSlides.map(() => '<i><b></b></i>').join('')}</span></div>
+      <div class="demo-stage" data-demo-stage aria-live="polite" aria-atomic="true">${demoPage(demoPresented)}</div>
       </div>
       <div class="demo-controls">
         <div class="demo-slides" role="group" aria-label="Choose a page to present">
@@ -252,17 +271,17 @@ function landingDemo() {
 function landingFollowUp() {
   return `<section class="landing-follow-up" aria-labelledby="landing-follow-up-title">
     <div class="follow-up-intro">
-      <h2 id="landing-follow-up-title">Keep learning through the week.</h2>
-      <p>Recap it, then live it.</p>
+      <h2 id="landing-follow-up-title">What you learn, stays with you.</h2>
+      <p>Review it, answer a question, and watch your progress grow.</p>
     </div>
     <div class="follow-up-grid">
       <a href="#notes/sunday-school" class="follow-up-card">
         <img src="art/chapel-hills.webp" alt="" width="884" height="441" loading="lazy">
-        <div><h3>Session notes</h3><p>Find the passage, recap the teaching, and take a question into the week.</p><span>Read Walking by Faith</span></div>
+        <div><h3>Session notes</h3><p>Ask Abide about the lesson, and it answers only from what your facilitator taught, with the source shown.</p><span>Open this lesson</span></div>
       </a>
       <a href="#learn" class="follow-up-card">
         <img src="art/room-prayer.webp" alt="" width="884" height="441" loading="lazy">
-        <div><h3>Your next lesson</h3><p>Study in English, Pidgin, or Yoruba, then try a quiz or flashcard.</p><span>Try a sample lesson</span></div>
+        <div><h3>Your next lesson</h3><p>Study in English, Pidgin or Yoruba, then take a short quiz that comes back to check you remember.</p><span>Try a sample lesson</span></div>
       </a>
     </div>
   </section>`;
@@ -283,8 +302,8 @@ function updateLandingDemo() {
   main.querySelectorAll('.demo-dots i').forEach((dot, index) => dot.toggleAttribute('data-on', index === demoPresented));
 }
 
-// The headline types a few endings in turn, always coming back to "together."
-const headlineWords = ['together.', 'as one.', 'in faith.'];
+// The headline types a few endings in turn, always coming back to "that lasts."
+const headlineWords = ['that lasts.', 'after class.', 'on your pace.'];
 
 function typeHeadline(target) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -312,14 +331,14 @@ function typeHeadline(target) {
 }
 
 function renderLanding() {
-  document.title = 'Abide — Faith grows together';
+  document.title = 'Abide — Discipleship that keeps going';
   main.innerHTML = `<div class="landing view">
     <section class="landing-hero" aria-labelledby="landing-title">
       <div class="landing-copy">
-        <h1 id="landing-title" aria-label="Faith grows together.">Faith grows <span class="type-slot"><em class="type-sizer">together.</em><em data-typed>together.</em></span></h1>
-        <p>Short fellowships, Sunday School and team meetings, wherever you are.</p>
+        <h1 id="landing-title" aria-label="Faith grows that lasts.">Faith grows <span class="type-slot"><em class="type-sizer">that lasts.</em><em data-typed>that lasts.</em></span></h1>
+        <p>Pick up your class where you left off. Ask a question, finish a lesson, and nobody drifts away unseen.</p>
         <div class="landing-hero-actions">
-          <a class="primary" href="#rooms">${icon('door-open')} Get started</a>
+          <a class="primary" href="#rooms">${icon('door-open')} Start learning</a>
           <a class="landing-demo-link" href="/app/login">${icon('play')} Sign in</a>
         </div>
       </div>
@@ -329,12 +348,12 @@ function renderLanding() {
       </figure>
     </section>
     <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">${[['Pray together', 'chameleon'], ['Open the Word', 'church'], ['Show up for each other', 'tropical']]
+      <div class="ticker-track">${[['Open your lesson', 'chameleon'], ['Ask a question', 'church'], ['Keep your pace', 'tropical']]
         .map(([words, sticker]) => '<span>' + words + '</span><img src="art/' + sticker + '-sticker.webp" alt="" width="52" height="52">').join('').repeat(4)}</div>
     </div>
     ${landingDemo()}
     <section class="landing-rooms" aria-labelledby="landing-rooms-title">
-      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">Calendar ${icon('arrow-right')}</a></div>
+      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your lesson.</h2><a href="#calendar">Calendar ${icon('arrow-right')}</a></div>
       <div class="landing-cards">
         ${[
           ['evening-fellowship', 'Fellowship', '15 minutes of prayer and talk.', '#8a5400', 'fellowship-circle'],
@@ -354,13 +373,15 @@ function renderLanding() {
         <nav aria-label="Get started"><h2>Get started</h2><a href="#join">Join</a><a href="/app/login">Sign in</a><a href="#companion">Companion</a></nav>
       </div>
       <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/chameleon-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
-      <div class="footer-base"><p>For The Waterbrook Church discipleship classes</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
+      <div class="footer-base"><p>Discipleship that keeps going, for The Waterbrook Church</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
   </div>`;
-  typeHeadline(main.querySelector('[data-typed]'));
+   typeHeadline(main.querySelector('[data-typed]'));
+  startDemoAutoplay();
 }
 
 function render() {
+  stopDemoAutoplay();
   const route = location.hash.slice(1);
   const noteIndex = route.startsWith('notes/') ? roomIds.indexOf(route.slice(6)) : -1;
   const requested = noteIndex >= 0 ? 'notes' : route;
@@ -395,7 +416,7 @@ function render() {
     renderClassroom(events[roomIndex]);
     return;
   }
-  document.title = 'Abide — Church together';
+  document.title = 'Abide — Discipleship that keeps going';
   const page = Object.hasOwn(pages, requested) ? requested : 'home';
   shell.classList.add('dashboard-open');
   main.innerHTML = '<div class="view">' + pages[page]() + '</div>';
@@ -591,13 +612,13 @@ main.addEventListener('click', event => {
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
     });
   } else if (button.dataset.demoQueue !== undefined) {
+    stopDemoAutoplay();
     demoQueued = Number(button.dataset.demoQueue);
     updateLandingDemo();
   } else if (button.hasAttribute('data-demo-present')) {
     if (demoQueued === demoPresented) return;
-    demoPresented = demoQueued;
-    main.querySelector('[data-demo-stage]').innerHTML = demoPage(demoPresented);
-    updateLandingDemo();
+    stopDemoAutoplay();
+    presentSlide(demoQueued);
   } else if (button.dataset.noteSelect !== undefined) {
     selectedNote = Number(button.dataset.noteSelect);
     history.replaceState(null, '', '#notes/' + roomIds[selectedNote]);
