@@ -2,6 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
+    "api/ask.ts": { "maxDuration": 90 },
     "api/generate-lesson.ts": { "maxDuration": 90 },
     "api/ocr.ts": { "maxDuration": 90 },
     "api/read-pdf.ts": { "maxDuration": 30 }

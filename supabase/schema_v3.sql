@@ -1,4 +1,4 @@
--- Abide v3: the shared daily AI limit and the leader's counter
+-- Abide v3: the shared daily AI limit, the leader's counter, saved answers and longer quizzes
 -- Run once in the Supabase SQL editor, after schema_v2.sql. Safe to run again.
 -- ============================================================
 begin;
@@ -47,7 +47,43 @@ returns int language sql stable security definer set search_path = '' as $$
   ) end;
 $$;
 
-revoke execute on function public.use_ai(text), public.ai_used_today() from public, anon;
-grant execute on function public.use_ai(text), public.ai_used_today() to authenticated;
+-- Quizzes can have up to 10 questions.
+alter table public.lesson_progress drop constraint if exists lesson_progress_quiz_score_check;
+alter table public.lesson_progress add constraint lesson_progress_quiz_score_check check (quiz_score between 0 and 10);
+
+-- Saved answers, so a repeated question costs no AI request.
+-- "shared" marks an answer the whole class may reuse. Only the SQL editor can
+-- set it: students can write their own rows in question_log, so sharing every
+-- row would let one student plant an answer for everybody.
+alter table public.question_log add column if not exists shared boolean not null default false;
+create index if not exists question_log_shared_idx on public.question_log (class_id) where shared;
+
+create or replace function public.normalize_question(p_question text)
+returns text language sql immutable set search_path = '' as $$
+  select trim(regexp_replace(lower(translate(coalesce(p_question, ''), '’''', '')), '[^[:alnum:]]+', ' ', 'g'));
+$$;
+
+create or replace function public.saved_answer(p_class_id uuid, p_question text)
+returns table (answer text, cited_lesson_ids uuid[], refused boolean, needs_care boolean)
+language sql stable security definer set search_path = '' as $$
+  select q.answer, q.cited_lesson_ids, q.refused, q.needs_care
+  from public.question_log q
+  where q.class_id = p_class_id
+    and public.in_class(p_class_id)
+    and (q.shared or q.student_id = auth.uid())
+    and public.normalize_question(q.question) = public.normalize_question(p_question)
+    -- A lesson that was taken back to draft can no longer be a source.
+    and not exists (
+      select 1 from unnest(q.cited_lesson_ids) as cited (id)
+      where not exists (select 1 from public.lessons l where l.id = cited.id and l.status = 'published')
+    )
+  order by q.shared desc, q.created_at desc
+  limit 1;
+$$;
+
+revoke execute on function public.use_ai(text), public.ai_used_today(), public.normalize_question(text), public.saved_answer(uuid, text)
+  from public, anon;
+grant execute on function public.use_ai(text), public.ai_used_today(), public.normalize_question(text), public.saved_answer(uuid, text)
+  to authenticated;
 
 commit;
