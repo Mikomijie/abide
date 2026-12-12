@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint . && node scripts/check-emoji.mjs",
     "check:emoji": "node scripts/check-emoji.mjs",
@@ -13,7 +13,6 @@
     "check:tokens": "node scripts/check-tokens.mjs",
     "check": "npm run lint && npm run typecheck && npm run check:tokens",
     "check:responsive": "node scripts/check-responsive.mjs",
-    "check:demos": "node scripts/check-demos.mjs",
     "seed": "node scripts/build-seed.mjs",
     "test:questions": "node scripts/test-questions.mjs",
     "check:app": "node scripts/check-app.mjs"

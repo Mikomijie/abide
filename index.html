@@ -1,26 +1,47 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0B1426" />
-    <meta name="color-scheme" content="light" />
-    <title>Abide: no one drifts away unseen</title>
-    <meta name="description" content="Abide is for the church discipleship classes at The Waterbrook Church. Short lessons in plain words, answers only from your own church’s teaching, and a gentle way for leaders to see who has gone quiet." />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Abide: no one drifts away unseen" />
-    <meta property="og:description" content="For the church discipleship classes at The Waterbrook Church, and the leaders who care for them." />
-    <meta property="og:image" content="%SITE%/social.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Abide sprout, and the words: No one drifts away unseen." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <script>document.documentElement.classList.add('js')</script>
-  </head>
-  <body>
-    <div id="root"><!--app-html--></div>
-    <script type="module" src="/src/client.ts"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ed">
+<title>Abide — Church together</title>
+<meta name="description" content="Short fellowships, Sunday School and team meetings for The Waterbrook Church.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="vendor/css/all.min.css">
+<link rel="stylesheet" href="style.css?v=23">
+<script src="learn.js?v=23" defer></script>
+<script src="board.js?v=23" defer></script>
+<script src="companion.js?v=23" defer></script>
+<script src="join.js?v=23" defer></script>
+<script src="app.js?v=23" defer></script>
+</head>
+<body>
+<div class="shell">
+<header>
+<a class="brand" href="#welcome"><span class="brand-mark"><i class="fa-solid fa-seedling"></i></span> abide<span class="period">.</span></a>
+<button type="button" class="quick-find" data-open-finder aria-label="Find a room or note" title="Find a room or note (Ctrl or Command + K)">
+  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+  <span>Find rooms, notes, or scripture</span><kbd aria-hidden="true">⌘ K</kbd>
+</button>
+<div class="header-actions">
+  <a class="landing-enter" href="#join">Join</a>
+  <button class="sound" id="sound" aria-label="Interaction sounds" aria-pressed="false"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
+</div>
+</header>
+<main id="main"></main>
+<nav class="island" aria-label="Main navigation">
+<button data-page="home" style="--pop:#ffdb73"><i class="fa-solid fa-house"></i><span>Home</span></button>
+<button data-page="rooms" style="--pop:#ff9fcc"><i class="fa-solid fa-layer-group"></i><span>Rooms</span></button>
+<button data-page="calendar" style="--pop:#bdeb83"><i class="fa-solid fa-calendar-days"></i><span>Calendar</span></button>
+<button data-page="notes" style="--pop:#c5b3ff"><i class="fa-solid fa-book-open"></i><span>Notes</span></button>
+<button data-page="companion" style="--pop:#ffb38a"><i class="fa-solid fa-comments"></i><span>Companion</span></button>
+</nav>
+</div>
+<dialog id="room-dialog" aria-labelledby="room-title"><div id="room-content"></div></dialog>
+<dialog class="finder" id="finder" aria-labelledby="finder-title">
+  <div class="finder-heading"><h2 id="finder-title">Find in Abide</h2><button type="button" class="icon-button" data-close-finder aria-label="Close search"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+  <label class="finder-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Room, note, or scripture" aria-label="Find a room or note" autocomplete="off" autofocus></label>
+  <div class="finder-results"></div>
+</dialog>
+</body>
 </html>

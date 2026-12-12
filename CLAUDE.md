@@ -2,7 +2,7 @@
 
 Front end for Abide, a faith learning companion for The Waterbrook Church discipleship classes. It is built for Nigeria and West Africa, so it has to run well on cheap Android phones on weak data.
 
-Stack: React, Vite, TypeScript, Tailwind CSS v4, deployed on Vercel. React renders the landing page to static HTML at build time (`src/entry-server.tsx`, `scripts/prerender.mjs`, which also inlines the CSS). The browser gets no React: `src/client.ts` (about 1KB) adds the scroll reveals and the hero demo's pause button, and lazy loads `src/demos.ts` (about 2KB), which runs the interactive demos in `src/components/Demos.tsx`. In dev, `src/dev-render.tsx` renders the page client side instead. Keep it that way for the landing route: interactivity there goes in `client.ts`, not in component state or hooks.
+Stack: React, Vite, TypeScript, Tailwind CSS v4, deployed on Vercel. The front page at `/` is the plain HTML, CSS and JavaScript build by Ayodeji and Figgo: `index.html` plus `public/*.js`, `public/style.css`, `public/art/` (notes in `design/landing.md`). It has demo data and no backend. React is only used by `/app`.
 
 ## Before any UI work
 
@@ -22,7 +22,6 @@ npm run check:emoji   # fails on an emoji in the source or seed (lint runs it to
 npm run check        # lint + typecheck + check:tokens
 npm run check:responsive  # landing, 320 to 1920: no sideways scroll, nothing past the edge, no clipped text
 npm run check:app         # every /app screen with mocked Supabase, 360 to 1280 (builds itself)
-npm run check:demos       # every landing demo by touch, mouse and keyboard, plus contrast
 npm run seed              # rewrite supabase/seed_demo.sql, demo-files/ and the language list in DEMO.md
 npm run test:questions    # the ten tricky questions, answered without AI
 node scripts/screenshot.mjs http://localhost:4173/ <outDir> 360 414 768 1024 1280

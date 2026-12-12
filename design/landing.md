@@ -1,6 +1,6 @@
 # Abide preview: design notes
 
-Applies to `public/abide-preview/`. The React app follows the root `DESIGN.md`.
+Applies to `the front page (index.html and public/)`. The React app follows the root `DESIGN.md`.
 
 - **Art style:** bold ink comic illustration, textured colour, young Nigerian churchgoers, tropical plants. Stickers are transparent PNGs. Don't repeat an image within a page.
 - **Base:** warm cream, near-black ink `#232018`.
