@@ -1,151 +1,146 @@
-import { useState, type FormEvent } from 'react'
-import { ArrowIcon, BookSproutIcon, SproutIcon } from '../components/Icons'
-import { db } from '../lib/supabase'
-import { card, IconTile } from './cards'
-import type { Membership, Profile } from './types'
-import { firstName, formatDate } from './format'
-import { navigate } from './navigation'
-import { PhoneNumber } from './PhoneNumber'
+import { useState } from 'react'
+import { ArrowIcon, CardsIcon, ChatIcon, LeafIcon } from '../components/Icons'
+import { Chip, IconTile, PageTitle } from './cards'
+import { ClassLinks } from './ClassLinks'
+import { firstName } from './format'
 import { AppLink } from './router'
-import { Field, LoadError, Loading, PrimaryButton, SecondaryButton, SuccessNote } from './ui'
-import { useLoad } from './useLoad'
-
-function joinMessage(error: { code?: string; message?: string }) {
-  if (error.code === 'P0002') return 'No class has that code. Check it with your class leader and try again.'
-  if (error.code === '42501') return 'Only members joining a class can use a code. Class leaders create classes instead.'
-  return 'We could not join the class. Check your connection and try again.'
-}
+import { card, label, primary, secondary } from './styles'
+import { AskSheet } from './student/AskSheet'
+import { cardsDue, reviewCard, type StudentClass } from './student/data'
+import { lessonStates } from './student/lessons'
+import { NextLesson } from './student/NextLesson'
+import { Plant } from './student/Plant'
+import { StudentPage } from './student/StudentPage'
+import type { Profile } from './types'
 
 export function StudentHome({ profile }: { profile: Profile }) {
-  const { data: classes, failed, reload, setData } = useLoad<Membership[]>(
-    'classes',
-    () =>
-      db()
-        .from('class_members')
-        .select('joined_at, classes(id, name, code)')
-        .eq('student_id', profile.id)
-        .order('joined_at', { ascending: false })
-        .then(({ data, error }) => {
-          type Raw = { joined_at: string; classes: Membership['class'] | Membership['class'][] | null }
-          const rows = ((data ?? []) as Raw[]).flatMap((r) => {
-            const c = Array.isArray(r.classes) ? r.classes[0] : r.classes
-            return c ? [{ joined_at: r.joined_at, class: c }] : []
-          })
-          return { data: rows, error }
-        }),
-    { keep: true },
-  )
-  // Joining keeps the form where it is, so its message stays in view.
-  const [joinedNow, setJoinedNow] = useState(false)
-  const joined = (m: Membership) => {
-    setJoinedNow(true)
-    setData((list) => [m, ...list.filter((x) => x.class.id !== m.class.id)])
-  }
-  const joinFirst = joinedNow || !classes?.length
+  return <StudentPage>{(cls) => <Home cls={cls} name={firstName(profile.full_name)} />}</StudentPage>
+}
+
+function Home({ cls, name }: { cls: StudentClass; name: string }) {
+  const states = lessonStates(cls)
+  const done = states.filter((s) => s.done).length
+  const current = states.find((s) => !s.done)
+  const [now] = useState(() => Date.now())
+  const [asking, setAsking] = useState(false)
+  const due = cardsDue(cls, now)
+  const replied = cls.asked.some((q) => q.reply)
 
   return (
-    <>
-    <h1 className="text-3xl">Welcome, {firstName(profile.full_name)}</h1>
-    <div className="mt-6 grid items-start gap-5 lg:mt-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6">
-      <section aria-labelledby="classes-title" className={card}>
-        <div className="flex items-center gap-3">
-          <IconTile Icon={BookSproutIcon} small />
-          <h2 id="classes-title" className="text-xl">
-            Your classes
-          </h2>
+    <div className="stagger mx-auto max-w-[45rem] space-y-6">
+      <div className="flex items-center gap-4">
+        <IconTile Icon={LeafIcon} tone="sage" />
+        <PageTitle line={cls.name}>Hello, {name}</PageTitle>
+      </div>
+
+      {current ? (
+        <NextLesson state={current} />
+      ) : (
+        <section className={card}>
+          <h2 className="text-lg">{states.length ? 'You have finished every lesson' : 'Lessons are on the way'}</h2>
+          <p className="mt-1 text-ink-muted">{states.length ? 'Well done. Keep your cards fresh.' : 'Come back after your next class.'}</p>
+        </section>
+      )}
+
+      <Remember cls={cls} due={due} />
+
+      <section aria-labelledby="todays-review" className={card}>
+        <h2 id="todays-review" className={label}>
+          Today’s review
+        </h2>
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          <IconTile Icon={CardsIcon} tone="gold" small />
+          <p className="min-w-0 flex-1">
+            {due.length ? `${due.length === 1 ? '1 card is' : `${due.length} cards are`} ready.` : 'Nothing to review today.'}
+          </p>
+          {due.length > 0 && (
+            <AppLink href="/app/cards/review" className={secondary}>
+              Review
+              <ArrowIcon size={18} />
+            </AppLink>
+          )}
         </div>
-        {!classes ? (
-          failed ? <LoadError what="your classes" retry={reload} /> : <Loading label="Loading your classes…" />
-        ) : classes.length === 0 ? (
-          <p className="mt-5 text-ink-muted">You have not joined a class yet. Enter the code from your class leader to begin.</p>
-        ) : (
-          <ul className="mt-5 -mb-4 border-t border-border">
-            {classes.map(({ class: c, joined_at }) => (
-              <li key={c.id} className="border-b border-border last:border-b-0">
-                <AppLink href={`/app/class/${c.id}`} className="group flex min-h-16 items-center gap-3 py-3 text-ink no-underline">
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold [overflow-wrap:anywhere] group-hover:underline">{c.name}</span>
-                    <span className="text-sm text-ink-muted tabular-nums">Joined {formatDate(joined_at)}</span>
-                  </span>
-                  <ArrowIcon size={20} className="shrink-0 text-primary" />
-                </AppLink>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
 
-      <section aria-labelledby="join-title" className={`${card} ${joinFirst ? 'max-lg:order-first' : ''}`}>
-        <JoinClass onJoined={joined} />
+      {states.length > 0 && (
+        <section aria-labelledby="your-path" className={card}>
+          <h2 id="your-path" className={label}>
+            Your path
+          </h2>
+          <div className="mt-3 flex items-center gap-5">
+            <Plant done={done} total={states.length} className="h-auto w-20 shrink-0" />
+            <p>
+              <span className="block text-lg font-semibold">
+                {done} of {states.length} lessons done
+              </span>
+              <span className="text-ink-muted">Each finished lesson grows a leaf.</span>
+            </p>
+          </div>
+        </section>
+      )}
+
+      <ClassLinks links={cls.links} />
+
+      <section aria-label="Ask a question" className={card}>
+        <div className="flex flex-wrap items-center gap-4">
+          <IconTile Icon={ChatIcon} small />
+          <p className="min-w-0 flex-1">
+            <span className="block font-semibold">Have a question?</span>
+            <span className="text-sm text-ink-muted">Answers come from what your leader taught.</span>
+          </p>
+          {replied && <Chip tone="sage">New reply</Chip>}
+          <button type="button" onClick={() => setAsking(true)} className={primary}>
+            Ask
+          </button>
+        </div>
       </section>
+      <AskSheet open={asking} onClose={() => setAsking(false)} classId={cls.id} />
     </div>
-    <PhoneNumber profile={profile} />
-    </>
   )
 }
 
-function JoinClass({ onJoined }: { onJoined: (m: Membership) => void }) {
-  const [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const [joined, setJoined] = useState<Membership['class'] | null>(null)
-
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    if (busy) return
-    const clean = code.replace(/[^a-z0-9]/gi, '')
-    if (clean.length !== 6) {
-      setError('Class codes have 6 letters and numbers, like ABZ-4KD.')
-      setJoined(null)
-      return
-    }
-    setBusy(true)
-    setError('')
-    setJoined(null)
-    const { data, error } = await db().rpc('join_class', { p_code: clean })
-    setBusy(false)
-    const row = (Array.isArray(data) ? data[0] : data) as Membership['class'] | undefined
-    if (error || !row) setError(joinMessage(error ?? {}))
-    else {
-      setJoined(row)
-      setCode('')
-      onJoined({ joined_at: new Date().toISOString(), class: row })
-    }
-  }
-
+/** An earlier idea that is due again. */
+function Remember({ cls, due }: { cls: StudentClass; due: ReturnType<typeof cardsDue> }) {
+  const [idea, setIdea] = useState(() => due.find((c) => c.kind === 'idea'))
+  const [shown, setShown] = useState(false)
+  const [note, setNote] = useState('')
+  if (!idea && !note) return null
+  const source = cls.lessons.find((l) => l.id === idea?.lesson_id)
   return (
-    <>
-      <div className="flex items-center gap-3">
-        <IconTile Icon={SproutIcon} tone="sage" small />
-        <h2 id="join-title" className="text-xl">
-          Join a class
-        </h2>
-      </div>
-      <p className="mt-4 text-ink-muted">Enter the code your class leader shared.</p>
-      <form onSubmit={submit} noValidate className="mt-6 space-y-4">
-        <Field
-          label="Class code"
-          name="code"
-          value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
-          placeholder="ABZ-4KD"
-          autoComplete="off"
-          autoCapitalize="characters"
-          autoCorrect="off"
-          spellCheck={false}
-          maxLength={8}
-          error={error}
-        />
-        <PrimaryButton type="submit" busy={busy} busyLabel="Joining…" className="w-full">
-          Join class
-        </PrimaryButton>
-        <div aria-live="polite" className="empty:hidden">{joined && <SuccessNote>You joined {joined.name}.</SuccessNote>}</div>
-        {joined && (
-          <SecondaryButton onClick={() => navigate(`/app/class/${joined.id}`)} className="w-full">
-            Open the class
-          </SecondaryButton>
-        )}
-      </form>
-    </>
+    <section aria-labelledby="remember-this" className={card}>
+      <h2 id="remember-this" className={label}>
+        Remember this?
+      </h2>
+      {idea ? (
+        <>
+          <p className="mt-2 text-lg font-semibold">{idea.front}</p>
+          {source && <p className="text-xs text-ink-muted">From {source.title}</p>}
+          <div aria-live="polite">{shown && <p className="demo-panel is-entering mt-3 border-t border-border pt-3">{idea.back}</p>}</div>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button
+              type="button"
+              className={primary}
+              onClick={() => {
+                // After looking, it comes back tomorrow. From memory, it waits longer.
+                reviewCard(idea, !shown)
+                setIdea(undefined)
+                setNote(shown ? 'It will come back tomorrow.' : 'Lovely. It will wait a little longer.')
+              }}
+            >
+              {shown ? 'Done' : 'I remember'}
+            </button>
+            {!shown && (
+              <button type="button" className={secondary} onClick={() => setShown(true)}>
+                Show me again
+              </button>
+            )}
+          </div>
+        </>
+      ) : (
+        <p role="status" className="mt-2">
+          {note}
+        </p>
+      )}
+    </section>
   )
 }

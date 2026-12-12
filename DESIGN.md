@@ -15,7 +15,7 @@ Every token has a day value and a night value, each written once in `src/styles/
 - The page is light by default.
 - `.midnight` on an element switches everything inside it to the night values. Used by the three landing bands, the header while it stands on them, and the join code card.
 - `.daylight` switches back. Used by phone screens on a midnight band, so the product pops.
-- The app (`<html class="app">`) follows the phone's dark setting. The landing page does not.
+- The app (`<html class="app">`) is always white. There is no dark scheme. See "App screens".
 
 | Token | Day | Night | Use |
 |---|---|---|---|
@@ -166,16 +166,27 @@ Inter. Gradients, apart from the hero glow. An italic or coloured single accent 
 
 ## App screens (/app)
 
-- **Signed out and in-between screens:** centered on the canvas, sprout and wordmark on top, content below.
-- **Card:** `surface`, `border` hairline, `rounded-ui`, `--shadow-lift`, 24px padding on mobile and 32px up from there. One definition, `card` in `src/app/cards.tsx`.
-- **Icon tile:** a rounded square holding one icon from our set. Navy on `primary-tint` for leading, `sage-text` on a 12% sage wash for joining and growth, `error` on `error-tint` for a failure.
-- **Role cards:** the only cards that respond to hover. On a mouse they lift 3px and the border turns gold (leader) or sky (student). Under reduced motion only the border changes.
-- **Status screens:** icon tile, short Fraunces heading, one line of copy, one primary button.
-- **Errors:** `error` color, always with the alert icon and plain words saying how to fix it. Never show a raw server message.
-- **Plant:** one leaf for each finished lesson, the newest in gold, dashed outlines for the ones still to come. No scores, streaks or rankings.
-- **Lesson:** five parts as tabs, one gold button that moves to the next part. Language choice sits above the card, Listen beside each heading.
-- **Check in list:** sorted by who needs a person most. Every name has its status chip and the reason in plain words. The first person waiting gets the gold button.
-- **Join code:** `text-3xl` Fraunces in gold on a midnight card.
+Bright, clean and calm, like a modern school learning app. These rules apply to signed in and signed out app screens. The landing page keeps its own rules.
+
+**Ground.** Every screen is white (`--color-app-bg`). Borders, not fills, give structure: cards, sidebar, header and inputs are white with a 1px `border`. `surface-sunk` is only for icon tiles, progress tracks, chips and hover. The only dark element is the midnight class code card.
+
+**Type.** Hanken Grotesk for the interface. Fraunces only for big page titles: 24px on phones, 28px on wide screens. Card titles 18 to 22px. Body 14 to 15px, line height 1.65. Section labels are 11 to 12px, bold, all capitals, wide spacing, muted ("YOUR JOURNEY"). Status lines are 12px muted. The font files stop at weight 600, so 600 is our bold.
+
+**Shape.** Cards 16px radius (`rounded-card`), buttons and inputs 12px (`rounded-control`), chips fully round, icon tiles 40px (12px radius) or 64px (16px radius). Cards pad 20 to 28px. 24px between sections, 12px between rows. Soft shadow on hover only.
+
+**Allowed here, not on the landing page:** small capital labels above a section, numbered lesson tiles, pale tinted icon tiles.
+
+**Buttons** (`src/app/styles.ts`). Primary: solid navy, white text, 48px tall, a small arrow on forward actions, scales to 0.98 on press. Secondary: white, 1px border, muted text, navy border on hover. Danger uses `error` and is never solid.
+
+**Chips** are pale tint with matching strong text: Current, Draft, Published, On track, Quiet, Drifting, Coming soon. **Progress** is small segment pills (24 by 6px) or an 8px track whose fill grows over 0.8s.
+
+**Motion.** Blocks fade up 12px (400ms, ease out, 80ms stagger) with `.stagger`. The current dot pulses softly. Hover effects only for a mouse. Nothing moves with reduced motion.
+
+**Shell** (`src/app/Shell.tsx`). Wide: a 240px white sidebar with the brand, the nav, then Focus mode and Log out. A 60px sticky header shows the class name and the person's initial. Phones: the sidebar becomes a drawer over a dim navy overlay. Content is at most 1100px wide. Student nav: Home, My Class, Cards, Progress, Settings. Leader nav: Home, My Classes, Teaching, Students, Check in, Questions, Settings. Lessons, quizzes and cards use the focused header (back, title, status pill) in a 720px column.
+
+**Sheets.** Ask opens only when tapped: a bottom sheet on phones, a side panel on wide screens (`src/app/Sheet.tsx`).
+
+**Every screen has** a calm loading state (the mark, pulsing softly), a friendly empty state with one clear action, and an error card (64px pale tile, heading, one line, Try again, Log out). Copy has no hyphens or dashes and no emoji.
 
 ## Landing page structure
 

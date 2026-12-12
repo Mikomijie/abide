@@ -36,4 +36,3 @@ export type QuizQuestion = { id: string; position: number; prompt: string; optio
 
 export type Flashcard = { id: string; position: number; front: string; back: string; kind: 'verse' | 'idea' }
 
-export type ClassTab = '' | 'teaching' | 'lessons' | 'questions'

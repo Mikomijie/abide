@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { SproutIcon } from '../components/Icons'
 import { db } from '../lib/supabase'
 import { callApi, errorWords } from './api'
-import { card, IconTile, textLink } from './cards'
+import { IconTile } from './cards'
 import { AppLink } from './router'
+import { card, textLink } from './styles'
 import type { Flashcard, LayerKey, Lesson, QuizQuestion, Translation } from './types'
 import { Field, FormAlert, LoadError, Loading, PrimaryButton, SecondaryButton, SuccessNote, TextArea, TextButton } from './ui'
 import { useLoad } from './useLoad'
@@ -179,7 +180,7 @@ function Editor({ start }: { start: Draft }) {
       </AppLink>
       <h1 className="mt-1 text-2xl [overflow-wrap:anywhere]">{saved.lesson.title}</h1>
 
-      <div className="mt-5 flex items-center gap-4 rounded-ui border border-sage bg-surface p-4">
+      <div className="mt-5 flex items-center gap-4 rounded-control border border-sage bg-surface p-4">
         <IconTile Icon={SproutIcon} tone="sage" small />
         <p className="font-semibold">You are the final word. Check this before you publish.</p>
       </div>
@@ -200,13 +201,14 @@ function Editor({ start }: { start: Draft }) {
         </div>
       </section>
 
-      <section aria-labelledby="layers" className={block}>
+      <section aria-labelledby="layers" className="mt-6">
         <h2 id="layers" className="text-xl">
           The lesson
         </h2>
-        <div className="mt-5 space-y-6">
+        <p className="mt-1 text-ink-muted">You are the final word. Check this before you publish.</p>
+        <div className="mt-4 space-y-3">
           {parts.map((p) => (
-            <div key={p.key}>
+            <div key={p.key} className="rounded-card border border-border bg-surface p-4">
               <TextArea
                 label={p.label}
                 hint={p.hint}
@@ -217,7 +219,7 @@ function Editor({ start }: { start: Draft }) {
               />
               {lesson.material_id && (
                 <TextButton onClick={() => rewrite(p.key)} disabled={busy !== null} className="mt-1 text-sm">
-                  {busy === p.key ? 'Writing…' : 'Write this part again'}
+                  {busy === p.key ? 'Writing' : 'Regenerate this layer'}
                   <span className="sr-only">: {p.label}</span>
                 </TextButton>
               )}
@@ -254,7 +256,7 @@ function Editor({ start }: { start: Draft }) {
                       maxLength={200}
                       value={option}
                       onChange={(e) => editQuiz(q.id, { options: q.options.map((o, at) => (at === i ? e.target.value : o)) })}
-                      className={`min-h-11 w-full min-w-0 rounded-ui border bg-surface px-3 py-2 ${q.correct_index === i ? 'border-sage' : 'border-ink-muted/70'}`}
+                      className={`min-h-11 w-full min-w-0 rounded-control border bg-surface px-3 py-2 ${q.correct_index === i ? 'border-sage' : 'border-ink-muted/70'}`}
                     />
                   </div>
                 ))}
@@ -342,7 +344,7 @@ function Editor({ start }: { start: Draft }) {
       </section>
 
       {/* Always within reach, because the lesson above is long. */}
-      <div className="sticky bottom-0 mt-8 border-t border-border bg-canvas py-4">
+      <div className="sticky bottom-0 mt-6 border-t border-border bg-surface py-4">
         <div role="status">
           {message && <div className="mb-3">{message.good ? <SuccessNote>{message.text}</SuccessNote> : <FormAlert>{message.text}</FormAlert>}</div>}
         </div>

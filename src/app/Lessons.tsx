@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { BookSproutIcon, ChevronIcon } from '../components/Icons'
-import { primaryButton } from '../components/layout'
 import { db } from '../lib/supabase'
-import { card, IconTile } from './cards'
+import { Chip, Empty } from './cards'
 import { AppLink } from './router'
+import { primary, secondary } from './styles'
 import type { LessonRow } from './types'
-import { FormAlert, LoadError, Loading } from './ui'
+import { FormAlert, LoadError, Loading, SecondaryButton } from './ui'
 import { useLoad } from './useLoad'
 
-const arrow = 'grid size-11 place-items-center rounded-ui text-primary hover:bg-primary-tint disabled:opacity-30'
+const arrow = 'grid size-11 place-items-center rounded-control text-primary hover:bg-primary-tint disabled:opacity-30'
 
 export function Lessons({ classId }: { classId: string }) {
   const { data: lessons, failed, reload, setData } = useLoad<LessonRow[]>(`lessons ${classId}`, () =>
@@ -35,61 +35,65 @@ export function Lessons({ classId }: { classId: string }) {
     }
   }
 
+  async function publish(id: string) {
+    if (busy) return
+    setBusy(true)
+    setProblem('')
+    const { error } = await db().from('lessons').update({ status: 'published' }).eq('id', id)
+    setBusy(false)
+    if (error) setProblem('We could not publish it. Check your connection and try again.')
+    else setData((old) => old.map((l) => (l.id === id ? { ...l, status: 'published' } : l)))
+  }
+
   if (!lessons) return failed ? <LoadError what="the lessons" retry={reload} /> : <Loading label="Loading lessons…" />
 
   const addLesson = (
-    <AppLink href={`/app/class/${classId}/teaching`} className={`${primaryButton} no-underline`}>
-      Add lesson
+    <AppLink href="/app/teaching" className={primary}>
+      Add teaching
     </AppLink>
   )
 
   if (!lessons.length)
     return (
-      <section className={`max-w-[40rem] ${card}`}>
-        <IconTile Icon={BookSproutIcon} />
-        <h2 className="mt-5 text-xl">No lessons yet</h2>
-        <p className="mt-2 mb-6 text-ink-muted">Add something you have taught, and Abide will turn it into a lesson for you to check.</p>
-        {addLesson}
-      </section>
+      <Empty Icon={BookSproutIcon} title="No lessons yet" action={addLesson}>
+        Add something you have taught, and Abide turns it into a lesson for you to check.
+      </Empty>
     )
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl">Lessons</h2>
-        {addLesson}
-      </div>
       {problem && (
-        <div className="mt-4">
+        <div className="mb-3">
           <FormAlert>{problem}</FormAlert>
         </div>
       )}
-      <ol className="mt-5 border-t border-border">
+      <ol className="space-y-3">
         {lessons.map((l, i) => (
-          <li key={l.id} className="flex items-center gap-2 border-b border-border py-2 sm:gap-4">
-            <AppLink href={`/app/lesson/${l.id}`} className="group flex min-h-14 min-w-0 flex-1 items-center gap-4 text-ink no-underline">
-              <span className="w-6 shrink-0 text-center font-heading text-xl font-semibold text-primary" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
-                <span className="block font-semibold [overflow-wrap:anywhere] group-hover:underline">{l.title}</span>
-                <span
-                  className={`mt-1 inline-block shrink-0 rounded-ui px-2.5 py-0.5 text-sm font-semibold sm:mt-0 ${l.status === 'published' ? 'bg-sage/12 text-sage-text' : 'bg-primary-tint text-primary'}`}
-                >
-                  {l.status === 'published' ? 'Published' : 'Draft'}
+          <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-control border border-border bg-surface p-4">
+            <div className="min-w-0 flex-1 basis-48">
+              <p className="font-semibold [overflow-wrap:anywhere]">{l.title}</p>
+              <Chip tone={l.status === 'published' ? 'sage' : 'navy'}>{l.status === 'published' ? 'Published' : 'Draft'}</Chip>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <AppLink href={`/app/lesson/${l.id}`} className={secondary}>
+                Edit<span className="sr-only"> {l.title}</span>
+              </AppLink>
+              {l.status !== 'published' && (
+                <SecondaryButton onClick={() => void publish(l.id)} disabled={busy}>
+                  Publish<span className="sr-only"> {l.title}</span>
+                </SecondaryButton>
+              )}
+              {lessons.length > 1 && (
+                <span className="flex">
+                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0 || busy} aria-label={`Move ${l.title} up`} className={arrow}>
+                    <ChevronIcon size={20} className="rotate-180" />
+                  </button>
+                  <button type="button" onClick={() => move(i, 1)} disabled={i === lessons.length - 1 || busy} aria-label={`Move ${l.title} down`} className={arrow}>
+                    <ChevronIcon size={20} />
+                  </button>
                 </span>
-              </span>
-            </AppLink>
-            {lessons.length > 1 && (
-              <span className="flex shrink-0">
-                <button type="button" onClick={() => move(i, -1)} disabled={i === 0 || busy} aria-label={`Move ${l.title} up`} className={arrow}>
-                  <ChevronIcon size={20} className="rotate-180" />
-                </button>
-                <button type="button" onClick={() => move(i, 1)} disabled={i === lessons.length - 1 || busy} aria-label={`Move ${l.title} down`} className={arrow}>
-                  <ChevronIcon size={20} />
-                </button>
-              </span>
-            )}
+              )}
+            </div>
           </li>
         ))}
       </ol>

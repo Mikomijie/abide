@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Language } from '../language'
+import { getSaved, setSaved } from '../saved'
 
 const speech = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
 
@@ -19,8 +20,8 @@ function voiceFor(language: Language) {
 export function useSpeech() {
   const [state, setState] = useState<'idle' | 'playing' | 'paused'>('idle')
   const [note, setNote] = useState('')
-  const [rate, setRate] = useState(1)
-  const run = useRef({ turn: 0, at: 0, rate: 1, parts: [] as string[], voice: undefined as SpeechSynthesisVoice | undefined })
+  const [rate, setRate] = useState(() => getSaved<number>('speed') ?? 1)
+  const run = useRef({ turn: 0, at: 0, rate, parts: [] as string[], voice: undefined as SpeechSynthesisVoice | undefined })
 
   useEffect(() => {
     speech?.getVoices() // Some phones load voices only after the first request.
@@ -77,6 +78,7 @@ export function useSpeech() {
     },
     setSpeed(next: number) {
       run.current.rate = next
+      setSaved('speed', next)
       setRate(next)
       if (state === 'playing') speakFrom(run.current.at)
     },

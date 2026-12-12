@@ -1,18 +1,19 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { CameraIcon, NotesIcon, UploadIcon, VideoIcon } from '../components/Icons'
 import { db } from '../lib/supabase'
 import { callApi, errorWords } from './api'
-import { card } from './cards'
+import { IconTile, type Tone } from './cards'
 import { readPdfFile, shrinkPhoto } from './files'
 import { cleanLink } from './links'
+import { card, label } from './styles'
 import type { MaterialKind } from './types'
 import { Field, FormAlert, PrimaryButton, SecondaryButton, SuccessNote, TextArea } from './ui'
 
-const choices: { kind: MaterialKind; label: string }[] = [
-  { kind: 'text', label: 'Paste text' },
-  { kind: 'pdf', label: 'PDF' },
-  { kind: 'image', label: 'Photo' },
-  { kind: 'video_link', label: 'Recording link' },
-  { kind: 'live_link', label: 'Live link' },
+const choices: { kind: MaterialKind; title: string; line: string; Icon: typeof NotesIcon; tone: Tone }[] = [
+  { kind: 'pdf', title: 'Upload PDF', line: 'A handout or outline', Icon: UploadIcon, tone: 'navy' },
+  { kind: 'text', title: 'Paste notes', line: 'Your own words', Icon: NotesIcon, tone: 'sage' },
+  { kind: 'image', title: 'Take a photo', line: 'A printed page', Icon: CameraIcon, tone: 'gold' },
+  { kind: 'video_link', title: 'Add a video session', line: 'A recording or live link', Icon: VideoIcon, tone: 'navy' },
 ]
 /** The same limits as server/lesson.ts. */
 const MIN_LESSON_TEXT = 200
@@ -106,10 +107,7 @@ export function AddTeaching({ classId, usedAi, onSaved }: Props) {
   }
 
   return (
-    <section aria-labelledby="add-teaching" className={card}>
-      <h2 id="add-teaching" className="text-xl">
-        Add teaching
-      </h2>
+    <section aria-label="Add teaching">
       <form
         ref={form}
         onSubmit={(e: FormEvent) => {
@@ -117,26 +115,36 @@ export function AddTeaching({ classId, usedAi, onSaved }: Props) {
           void save(canMake)
         }}
         noValidate
-        className="mt-5 space-y-5"
+        className="space-y-6"
       >
         <fieldset>
-          <legend className="font-semibold text-ink">What do you have?</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <legend className={label}>How do you want to add it?</legend>
+          <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {choices.map((c) => (
               <label
                 key={c.kind}
-                className="relative flex min-h-11 cursor-pointer items-center rounded-ui border border-border-strong bg-surface px-4 font-medium hover:border-primary has-checked:border-primary has-checked:bg-primary-tint has-checked:text-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link"
+                className="relative flex cursor-pointer flex-col items-start rounded-card border border-border bg-surface p-4 hover:border-primary has-checked:border-primary has-checked:bg-primary-tint/50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link"
               >
-                <input type="radio" name="kind" checked={kind === c.kind} onChange={() => choose(c.kind)} disabled={reading} className="sr-only" />
-                {c.label}
+                <input type="radio" name="kind" checked={isLink ? c.kind === 'video_link' : kind === c.kind} onChange={() => choose(c.kind)} disabled={reading} className="sr-only" />
+                <IconTile Icon={c.Icon} tone={c.tone} small />
+                <span className="mt-3 font-semibold">{c.title}</span>
+                <span className="text-xs text-ink-muted">{c.line}</span>
               </label>
             ))}
           </div>
         </fieldset>
 
+        <div className={`space-y-5 ${card}`}>
+        {isLink && (
+          <label className="flex min-h-11 items-center gap-3 font-semibold">
+            <input type="checkbox" checked={kind === 'live_link'} onChange={(e) => choose(e.target.checked ? 'live_link' : 'video_link')} className="size-5 accent-primary" />
+            This class is live, not a recording
+          </label>
+        )}
+
         {isFile && (
           <div>
-            <label className="press relative inline-flex min-h-12 cursor-pointer items-center rounded-ui border border-border-strong bg-surface px-5 font-semibold text-primary hover:border-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link">
+            <label className="press relative inline-flex min-h-12 cursor-pointer items-center rounded-control border border-border-strong bg-surface px-5 font-semibold text-primary hover:border-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link">
               <input type="file" accept={kind === 'pdf' ? 'application/pdf,.pdf' : 'image/*'} onChange={readFile} disabled={reading} className="sr-only" />
               {reading ? 'Reading…' : kind === 'pdf' ? 'Choose a PDF' : 'Take or choose a photo'}
             </label>
@@ -211,6 +219,7 @@ export function AddTeaching({ classId, usedAi, onSaved }: Props) {
               Save for later
             </SecondaryButton>
           )}
+        </div>
         </div>
       </form>
     </section>

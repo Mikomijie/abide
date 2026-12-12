@@ -1,10 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { BookSproutIcon, MailIcon, SproutIcon } from '../components/Icons'
-import { primaryButton } from '../components/layout'
 import { db } from '../lib/supabase'
 import { authMessage } from './auth-context'
-import { card, CenteredLayout, ChoiceCard, IconTile, StatusScreen, textLink } from './cards'
+import { CenteredLayout, ChoiceCard, IconTile, StatusScreen } from './cards'
 import { AppLink } from './router'
+import { card, pageTitle, primary, textLink } from './styles'
 import type { Role } from './types'
 import { Field, FormAlert, PasswordField, PrimaryButton } from './ui'
 
@@ -14,12 +14,12 @@ const emailHelp = 'Enter an email address like name@example.com.'
 function AuthCard({ title, intro, children, footer }: { title: string; intro: ReactNode; children: ReactNode; footer: ReactNode }) {
   return (
     <CenteredLayout>
-      <div className={card}>
-        <h1 className="text-2xl">{title}</h1>
-        <p className="mt-2 text-ink-muted">{intro}</p>
+      <div className={`${card} sm:p-8`}>
+        <h1 className={pageTitle}>{title}</h1>
+        <p className="mt-1 text-ink-muted">{intro}</p>
         {children}
       </div>
-      <p className="mt-6 text-center text-ink-muted">{footer}</p>
+      <p className="mt-5 text-center text-ink-muted">{footer}</p>
     </CenteredLayout>
   )
 }
@@ -32,8 +32,8 @@ function focusFirst(form: HTMLFormElement, errors: object) {
 export function RolePicker() {
   return (
     <CenteredLayout wide>
-      <h1 className="text-center text-3xl">Who are you joining as?</h1>
-      <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-6">
+      <h1 className={`text-center ${pageTitle}`}>Who are you joining as?</h1>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <ChoiceCard
           href="/app/signup/leader"
           Icon={BookSproutIcon}
@@ -104,7 +104,10 @@ export function LogIn() {
         {errors.form && <FormAlert>{errors.form}</FormAlert>}
         <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" spellCheck={false} error={errors.email} />
         <PasswordField label="Password" name="password" autoComplete="current-password" error={errors.password} />
-        <PrimaryButton type="submit" busy={busy} busyLabel="Logging in…" className="w-full">
+        <AppLink href="/app/forgot" className={`!mt-1 inline-flex min-h-11 items-center text-sm ${textLink}`}>
+          Forgot your password?
+        </AppLink>
+        <PrimaryButton type="submit" busy={busy} busyLabel="Logging in" className="!mt-2 w-full" arrow>
           Log in
         </PrimaryButton>
       </form>
@@ -182,7 +185,7 @@ export function SignUp({ role }: { role: Role }) {
         <Field label="Full name" name="full_name" autoComplete="name" error={errors.full_name} />
         <Field label="Email" name="email" type="email" autoComplete="email" inputMode="email" spellCheck={false} error={errors.email} />
         <PasswordField label="Password" name="password" autoComplete="new-password" hint="At least 8 characters." error={errors.password} />
-        <PrimaryButton type="submit" busy={busy} busyLabel="Creating your account…" className="w-full">
+        <PrimaryButton type="submit" busy={busy} busyLabel="Creating your account" className="w-full" arrow>
           Create account
         </PrimaryButton>
       </form>
@@ -199,7 +202,7 @@ function CheckEmail({ email }: { email: string }) {
         Icon={MailIcon}
         title="Check your email"
         action={
-          <AppLink href="/app/login" className={`${primaryButton} w-full`}>
+          <AppLink href="/app/login" className={`${primary} w-full`}>
             Go to log in
           </AppLink>
         }

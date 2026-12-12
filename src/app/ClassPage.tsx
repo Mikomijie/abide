@@ -1,53 +1,58 @@
-import { db } from '../lib/supabase'
-import { ClassPanel } from './ClassPanel'
-import { textLink } from './cards'
+import { useEffect, useEffectEvent } from 'react'
+import { BookIcon } from '../components/Icons'
+import { Empty, PageTitle } from './cards'
+import { useClasses } from './classes-context'
+import { CodeCard } from './CodeCard'
 import { Lessons } from './Lessons'
-import { Questions } from './Questions'
 import { AppLink } from './router'
-import { Teaching } from './Teaching'
-import type { ClassRow, ClassTab } from './types'
+import { StudentList } from './Students'
+import { label, secondary, textLink } from './styles'
 import { LoadError, Loading } from './ui'
-import { useLoad } from './useLoad'
 
-const tabs: { tab: ClassTab; label: string }[] = [
-  { tab: '', label: 'Class' },
-  { tab: 'teaching', label: 'Teaching' },
-  { tab: 'lessons', label: 'Lessons' },
-  { tab: 'questions', label: 'Questions' },
-]
+export function ClassPage({ classId }: { classId: string }) {
+  const { classes, failed, reload, choose } = useClasses()
+  const cls = classes?.find((c) => c.id === classId)
+  const found = Boolean(cls)
+  // The class that is open is the one the other pages talk about.
+  const remember = useEffectEvent(() => choose(classId))
+  useEffect(() => {
+    if (found) remember()
+  }, [classId, found])
 
-export function ClassPage({ classId, tab }: { classId: string; tab: ClassTab }) {
-  const { data: cls, failed, reload } = useLoad<ClassRow>(classId, () =>
-    db().from('classes').select('id, name, code, created_at').eq('id', classId).single(),
-  )
-
+  if (!classes) return failed ? <LoadError what="this class" retry={reload} /> : <Loading label="Opening your class" />
+  if (!cls)
+    return (
+      <Empty Icon={BookIcon} title="We could not find that class" action={<AppLink href="/app/classes" className={secondary}>My Classes</AppLink>}>
+        It may have been removed.
+      </Empty>
+    )
   return (
-    <>
-      <AppLink href="/app" className={`inline-flex min-h-11 items-center ${textLink}`}>
-        All classes
-      </AppLink>
-      {!cls ? (
-        failed ? <LoadError what="this class" retry={reload} /> : <Loading label="Opening your class…" />
-      ) : (
-        <>
-          <h1 className="mt-1 text-2xl [overflow-wrap:anywhere]">{cls.name}</h1>
-          <nav aria-label="Class sections" className="mt-5 flex flex-wrap border-b border-border">
-            {tabs.map((t) => (
-              <AppLink
-                key={t.tab}
-                href={`/app/class/${classId}${t.tab && `/${t.tab}`}`}
-                aria-current={t.tab === tab ? 'page' : undefined}
-                className="-mb-px flex min-h-12 items-center border-b-2 border-transparent px-2 text-sm font-semibold sm:px-4 text-ink-muted no-underline hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
-              >
-                {t.label}
-              </AppLink>
-            ))}
-          </nav>
-          <div className="mt-7">
-            {tab === 'teaching' ? <Teaching classId={classId} /> : tab === 'lessons' ? <Lessons classId={classId} /> : tab === 'questions' ? <Questions classId={classId} /> : <ClassPanel cls={cls} />}
-          </div>
-        </>
-      )}
-    </>
+    <div className="stagger space-y-6">
+      <div>
+        <AppLink href="/app/classes" className={`inline-flex min-h-11 items-center ${textLink}`}>
+          All classes
+        </AppLink>
+        <PageTitle>{cls.name}</PageTitle>
+      </div>
+      <div className="max-w-md">
+        <CodeCard cls={cls} />
+      </div>
+      <section aria-labelledby="class-students">
+        <h2 id="class-students" className={label}>
+          Students
+        </h2>
+        <div className="mt-3">
+          <StudentList classId={cls.id} />
+        </div>
+      </section>
+      <section aria-labelledby="class-lessons">
+        <h2 id="class-lessons" className={label}>
+          Lessons
+        </h2>
+        <div className="mt-3">
+          <Lessons classId={cls.id} />
+        </div>
+      </section>
+    </div>
   )
 }

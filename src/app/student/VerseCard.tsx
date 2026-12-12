@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { quietButton } from '../../components/layout'
-import { card } from '../cards'
+import { card, secondary } from '../styles'
 import { SecondaryButton } from '../ui'
 
 const W = 1080
@@ -9,7 +8,7 @@ const H = 1350
 /** Draws the verse as a picture on the phone. Nothing is uploaded. */
 async function draw(canvas: HTMLCanvasElement, reference: string, text: string) {
   const css = getComputedStyle(document.documentElement)
-  const color = (name: string) => css.getPropertyValue(`--night-${name}`).trim()
+  const color = (name: string) => css.getPropertyValue(`--day-${name}`).trim()
   await Promise.all([document.fonts.load('560 72px Fraunces'), document.fonts.load('600 40px "Hanken Grotesk"')]).catch(() => {})
   const c = canvas.getContext('2d')!
   c.fillStyle = color('canvas')
@@ -50,7 +49,7 @@ async function draw(canvas: HTMLCanvasElement, reference: string, text: string) 
   const start = 320 + Math.max(0, (800 - lines.length * size * 1.3) / 2)
   lines.forEach((line, i) => c.fillText(line, 104, start + i * size * 1.3))
   c.font = '600 44px "Hanken Grotesk", sans-serif'
-  c.fillStyle = color('gold')
+  c.fillStyle = color('gold-text')
   c.fillText(`${reference}, KJV`, 104, H - 170)
   c.font = '400 34px "Hanken Grotesk", sans-serif'
   c.fillStyle = color('ink-muted')
@@ -90,10 +89,10 @@ export function VerseCard({ reference, text }: { reference: string; text: string
       <h2 id="verse-card" className="text-lg">
         Share this verse
       </h2>
-      <canvas ref={canvas} width={W} height={H} role="img" aria-label={words} className="mt-4 h-auto w-full max-w-72 rounded-ui" />
+      <canvas ref={canvas} width={W} height={H} role="img" aria-label={words} className="mt-4 h-auto w-full max-w-72 rounded-control border border-border" />
       <div className="mt-5 flex flex-wrap gap-3">
         <SecondaryButton onClick={() => void share()}>Share the card</SecondaryButton>
-        <a href={`https://wa.me/?text=${encodeURIComponent(words)}`} target="_blank" rel="noopener noreferrer" className={`${quietButton} no-underline`}>
+        <a href={`https://wa.me/?text=${encodeURIComponent(words)}`} target="_blank" rel="noopener noreferrer" className={secondary}>
           Send the words on WhatsApp
         </a>
       </div>

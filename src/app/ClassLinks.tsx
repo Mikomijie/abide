@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { card } from './cards'
 import { formatDate } from './format'
 import { playerFor } from './links'
+import { card, label } from './styles'
 import type { Material } from './types'
 import { SecondaryButton } from './ui'
 
@@ -16,9 +16,9 @@ export function ClassLinks({ links }: { links: Material[] }) {
     const items = links.filter((l) => l.kind === kind && l.url)
     if (!items.length) return null
     return (
-      <section key={kind} aria-label={heading} className="mt-10">
-        <h2 className="text-xl">{heading}</h2>
-        <ul className="mt-4 grid items-start gap-4 md:grid-cols-2">
+      <section key={kind} aria-label={heading}>
+        <h2 className={label}>{heading}</h2>
+        <ul className="mt-3 grid items-start gap-4 md:grid-cols-2">
           {items.map((item) => (
             <LinkCard key={item.id} item={item} url={item.url!} open={open} />
           ))}
@@ -44,7 +44,7 @@ function LinkCard({ item, url, open }: { item: Material; url: string; open: stri
           loading="lazy"
           allow="fullscreen; encrypted-media; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
-          className="mt-4 aspect-video w-full rounded-ui border border-border bg-surface-sunk"
+          className="mt-4 aspect-video w-full rounded-control border border-border bg-surface-sunk"
         />
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">

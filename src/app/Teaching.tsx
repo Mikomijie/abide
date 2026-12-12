@@ -3,11 +3,13 @@ import { SeedIcon } from '../components/Icons'
 import { db } from '../lib/supabase'
 import { AddTeaching } from './AddTeaching'
 import { callApi, errorWords } from './api'
-import { card, IconTile, textLink } from './cards'
+import { IconTile } from './cards'
 import { ClassLinks } from './ClassLinks'
+import { Lessons } from './Lessons'
 import { formatDate } from './format'
 import { navigate } from './navigation'
 import { AppLink } from './router'
+import { card, label, textLink } from './styles'
 import type { Material, MaterialKind } from './types'
 import { FormAlert, LoadError, Loading, SecondaryButton, TextButton } from './ui'
 import { useLoad } from './useLoad'
@@ -54,7 +56,7 @@ export function Teaching({ classId }: { classId: string }) {
     try {
       const { lesson_id } = await callApi<{ lesson_id: string }>('generate-lesson', { action: 'lesson', material_id: materialId, again })
       // Only move on if the leader is still on this screen.
-      if (window.location.pathname === `/app/class/${classId}/teaching`) navigate(`/app/lesson/${lesson_id}`)
+      if (window.location.pathname === '/app/teaching') navigate(`/app/lesson/${lesson_id}`)
     } catch (error) {
       setProblem(errorWords(error))
       used.reload()
@@ -90,8 +92,17 @@ export function Teaching({ classId }: { classId: string }) {
           }}
         />
 
-        <section aria-labelledby="saved-teaching" className="mt-10">
-          <h2 id="saved-teaching" className="text-xl">
+        <section aria-labelledby="class-lessons" className="mt-6">
+          <h2 id="class-lessons" className={label}>
+            Your lessons
+          </h2>
+          <div className="mt-3">
+            <Lessons key={items.data?.filter((m) => m.lesson).length} classId={classId} />
+          </div>
+        </section>
+
+        <section aria-labelledby="saved-teaching" className="mt-6">
+          <h2 id="saved-teaching" className={label}>
             Your teaching
           </h2>
           {!items.data ? (
@@ -99,9 +110,9 @@ export function Teaching({ classId }: { classId: string }) {
           ) : readable.length === 0 ? (
             <p className="mt-3 text-ink-muted">Nothing here yet. Add your first teaching above and Abide will help you make a lesson from it.</p>
           ) : (
-            <ul className="mt-4 border-t border-border">
+            <ul className="mt-3 space-y-3">
               {readable.map((m) => (
-                <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border py-4">
+                <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-control border border-border bg-surface p-4">
                   <div className="min-w-0">
                     <p className="font-semibold [overflow-wrap:anywhere]">{m.title}</p>
                     <p className="text-sm text-ink-muted">
@@ -137,7 +148,7 @@ function Making() {
   return (
     <div className={`mb-6 max-w-[40rem] ${card}`}>
       <IconTile Icon={SeedIcon} tone="sage" />
-      <p className="mt-5 font-heading text-xl font-semibold text-primary">Writing your lesson</p>
+      <p className="mt-4 text-lg font-semibold">Writing your lesson</p>
       <p className="mt-2 text-ink-muted">
         Abide is reading your teaching and using only what is in it. This can take up to a minute. Please keep this page open.
       </p>

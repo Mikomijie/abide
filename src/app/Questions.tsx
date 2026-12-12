@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { statusTone } from '../components/status'
 import { db } from '../lib/supabase'
-import { card } from './cards'
+import { QuestionIcon } from '../components/Icons'
+import { Empty } from './cards'
+import { card } from './styles'
 import { formatDate } from './format'
 import { FormAlert, LoadError, Loading, SecondaryButton, TextArea } from './ui'
 import { useLoad } from './useLoad'
@@ -30,17 +32,15 @@ export function Questions({ classId }: { classId: string }) {
   if (!data) return failed ? <LoadError what="the questions" retry={reload} /> : <Loading label="Loading questions…" />
   if (!data.length)
     return (
-      <section className={card}>
-        <h2 className="text-xl">No questions yet</h2>
-        <p className="mt-3 text-ink-muted">When a student sends you a question, it shows here and you can reply.</p>
-      </section>
+      <Empty Icon={QuestionIcon} title="No questions yet" action={<SecondaryButton onClick={reload}>Refresh</SecondaryButton>}>
+        When a student sends you a question, it shows here and you can reply.
+      </Empty>
     )
   // Unanswered care first, then unanswered questions, then the ones already replied to.
   const rank = (r: Row) => (r.reply ? 2 : r.needs_care ? 0 : 1)
   return (
     <div className="max-w-[46rem]">
-      <h2 className="text-xl">Questions for you</h2>
-      <ul className="mt-5 space-y-5">
+      <ul className="space-y-3">
         {[...data]
           .sort((a, b) => rank(a) - rank(b))
           .map((row) => (
@@ -75,7 +75,7 @@ function Question({ row, onReplied }: { row: Row; onReplied: (reply: string) => 
         <p className="text-sm text-ink-muted">
           {name}, {formatDate(row.created_at)}
         </p>
-        {row.needs_care && <span className={`rounded-ui px-2.5 py-0.5 text-sm font-semibold ${statusTone['Needs care']}`}>Needs a personal check in</span>}
+        {row.needs_care && <span className={`rounded-control px-2.5 py-0.5 text-sm font-semibold ${statusTone['Needs care']}`}>Needs a personal check in</span>}
       </div>
       <h3 className="mt-2 text-lg [overflow-wrap:anywhere]">{row.question}</h3>
       {row.needs_care && !row.reply && <p className="mt-2 prose-width">Please call or visit them today if you can. Do not rely on a message here alone.</p>}
@@ -84,7 +84,7 @@ function Question({ row, onReplied }: { row: Row; onReplied: (reply: string) => 
         <p className="prose-width text-ink-muted">{row.answer}</p>
       </details>
       {row.reply ? (
-        <div className="mt-3 rounded-ui bg-sage/12 px-4 py-3">
+        <div className="mt-3 rounded-control bg-sage/12 px-4 py-3">
           <p className="text-sm font-semibold text-sage-text">You replied</p>
           <p className="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">{row.reply}</p>
         </div>

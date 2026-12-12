@@ -152,7 +152,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .choice-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
   }
   .choice-card:hover::after {
     opacity: 1;
@@ -525,5 +525,168 @@ details[open] .chevron {
   }
   .js .is-grown .leaf-new {
     transition: opacity var(--duration-ui) linear;
+  }
+}
+
+/* ------------------------------------------------------------------------
+   The app (/app): white, calm, smaller type. Only the variables change, so the
+   same utilities serve the landing page and the app.
+   ------------------------------------------------------------------------ */
+.app {
+  --color-canvas: var(--color-app-bg);
+  --radius-ui: 12px;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.65;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.6;
+  --text-xs: 0.75rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.5rem;
+}
+@media (width >= 64rem) {
+  .app {
+    --text-2xl: 1.75rem;
+    --text-3xl: 1.75rem;
+  }
+}
+/* Fraunces is for page titles only. */
+.app h2,
+.app h3,
+.app h4 {
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+.app .press:hover {
+  transform: none;
+}
+.app .press::after {
+  display: none;
+}
+.app .press:active {
+  transform: scale(0.98);
+}
+
+/* Blocks fade up as a screen opens. "backwards" leaves no transform behind. */
+.app .stagger > * {
+  animation: app-rise 400ms ease-out backwards;
+}
+.app .stagger > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.app .stagger > :nth-child(3) {
+  animation-delay: 160ms;
+}
+.app .stagger > :nth-child(4) {
+  animation-delay: 240ms;
+}
+.app .stagger > :nth-child(5) {
+  animation-delay: 320ms;
+}
+.app .stagger > :nth-child(n + 6) {
+  animation-delay: 400ms;
+}
+@keyframes app-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.pulse-soft {
+  animation: pulse-soft 1.8s ease-in-out infinite;
+}
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+}
+.bar-fill {
+  transform-origin: left;
+  animation: bar-grow 800ms var(--ease-out) backwards;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Native dialogs: the menu drawer slides from the left, the sheet rises on
+   phones and slides from the right on wide screens. */
+dialog.drawer,
+dialog.sheet {
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  overscroll-behavior: contain;
+  transition:
+    transform 300ms var(--ease-out),
+    overlay 300ms allow-discrete,
+    display 300ms allow-discrete;
+}
+dialog.drawer::backdrop,
+dialog.sheet::backdrop {
+  background-color: color-mix(in oklab, var(--day-ink) 45%, transparent);
+}
+dialog.drawer {
+  inset: 0 auto 0 0;
+  width: min(17rem, 85vw);
+  height: 100dvh;
+  transform: translateX(-100%);
+}
+dialog.drawer[open] {
+  transform: none;
+}
+dialog.sheet {
+  inset: auto 0 0 0;
+  width: 100%;
+  max-height: 88dvh;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  transform: translateY(100%);
+}
+dialog.sheet[open] {
+  transform: none;
+}
+@media (width >= 48rem) {
+  dialog.sheet {
+    inset: 0 0 0 auto;
+    width: 26rem;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    transform: translateX(100%);
+  }
+  dialog.sheet[open] {
+    transform: none;
+  }
+}
+@starting-style {
+  dialog.drawer[open] {
+    transform: translateX(-100%);
+  }
+  dialog.sheet[open] {
+    transform: translateY(100%);
+  }
+  @media (width >= 48rem) {
+    dialog.sheet[open] {
+      transform: translateX(100%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app .stagger > *,
+  .pulse-soft,
+  .bar-fill {
+    animation: none;
+  }
+  dialog.drawer,
+  dialog.sheet {
+    transition: none;
   }
 }

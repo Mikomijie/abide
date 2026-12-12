@@ -30,7 +30,7 @@ export function Picture({ words, label }: { words: string; label: string }) {
   const found = shapes.filter(([match]) => match.test(words)).map(([, shape]) => shape).slice(0, 3)
   const parts = found.length ? found : [fallback]
   return (
-    <svg viewBox="0 0 320 150" width="320" height="150" role="img" aria-label={label} className="mt-4 h-auto w-full rounded-ui bg-primary-tint">
+    <svg viewBox="0 0 320 150" width="320" height="150" role="img" aria-label={label} className="mt-4 h-auto w-full rounded-control bg-primary-tint">
       <g fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
         {/\b(light|sun|morning|warm|day)\b/i.test(words) && <circle cx="288" cy="30" r="15" className="fill-gold stroke-gold" />}
         <path d="M24 130H296" className="stroke-primary" />

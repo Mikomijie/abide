@@ -15,7 +15,7 @@ export type Asked = {
   cited_lesson_ids: string[]
 }
 export type ReviewCard = Omit<Flashcard, 'position'> & { lesson_id: string; box: number; due_at: string | null }
-type LessonItem = { id: string; title: string; summary: string; position: number }
+type LessonItem = { id: string; title: string; summary: string; position: number; quiz_questions?: { count: number }[] }
 export type StudentClass = {
   id: string
   name: string
@@ -39,7 +39,7 @@ export async function loadClass(classId: string): Promise<{ data: StudentClass |
   await flush() // So the answer includes what was still waiting on this phone.
   const [cls, lessons, progress, links, asked, cards] = await Promise.all([
     db().from('classes').select('id, name').eq('id', classId).single(),
-    db().from('lessons').select('id, title, summary, position').eq('class_id', classId).eq('status', 'published').order('position'),
+    db().from('lessons').select('id, title, summary, position, quiz_questions(count)').eq('class_id', classId).eq('status', 'published').order('position'),
     db().from('lesson_progress').select(progressColumns).eq('class_id', classId),
     db().rpc('class_links', { p_class_id: classId }),
     db()
@@ -102,10 +102,13 @@ const DAYS = [1, 2, 4, 7, 14]
 const MOST_A_DAY = 10
 
 /** Cards from lessons you have practised that are new or have waited long enough. */
-export function cardsDue(cls: StudentClass, now: number) {
-  const practised = new Set(cls.progress.filter((p) => p.quiz_score !== null).map((p) => p.lesson_id))
-  return cls.cards.filter((c) => practised.has(c.lesson_id) && (!c.due_at || Date.parse(c.due_at) <= now)).slice(0, MOST_A_DAY)
+export const practised = (cls: StudentClass) => new Set(cls.progress.filter((p) => p.quiz_score !== null).map((p) => p.lesson_id))
+
+export function allDue(cls: StudentClass, now: number) {
+  const done = practised(cls)
+  return cls.cards.filter((c) => done.has(c.lesson_id) && (!c.due_at || Date.parse(c.due_at) <= now))
 }
+export const cardsDue = (cls: StudentClass, now: number) => allDue(cls, now).slice(0, MOST_A_DAY)
 
 export function reviewCard(card: ReviewCard, known: boolean): ReviewCard {
   const box = known ? Math.min(card.box + 1, DAYS.length) : 1

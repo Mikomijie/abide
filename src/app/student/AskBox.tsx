@@ -2,23 +2,20 @@ import { useState, type FormEvent } from 'react'
 import { SourceChip } from '../../components/AppScreens'
 import { db } from '../../lib/supabase'
 import { callApi, errorWords } from '../api'
-import { card } from '../cards'
 import { AppLink } from '../router'
-import { FormAlert, SecondaryButton, TextArea } from '../ui'
+import { FormAlert, PrimaryButton, SecondaryButton, TextArea } from '../ui'
 
 type Reply = { id: string | null; answer: string; refused: boolean; needs_care: boolean; sources: { id: string; title: string }[] }
 type Turn = { question: string; reply: Reply }
 
 /** A calm place to ask. Answers come only from the class's published lessons. */
-export function AskBox({ classId, lessonId = null }: { classId: string; lessonId?: string | null }) {
+export function AskBox({ classId, lessonId = null, chips = [] }: { classId: string; lessonId?: string | null; chips?: string[] }) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [question, setQuestion] = useState('')
   const [asking, setAsking] = useState('')
   const [error, setError] = useState('')
 
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const words = question.trim()
+  async function ask(words: string) {
     if (asking) return
     if (words.length < 3) return setError('Write your question first.')
     setError('')
@@ -33,14 +30,16 @@ export function AskBox({ classId, lessonId = null }: { classId: string; lessonId
     setAsking('')
   }
 
-  return (
-    <section aria-labelledby="ask-title" className={`mt-6 ${card}`}>
-      <h2 id="ask-title" className="text-xl">
-        Ask a question
-      </h2>
-      <p className="mt-2 text-ink-muted">Answers come only from what your leader has taught.</p>
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    void ask(question.trim())
+  }
 
-      <div aria-live="polite" className="mt-5 space-y-6 empty:hidden">
+  return (
+    <div>
+      <p className="text-ink-muted">Answers come only from what your leader has taught.</p>
+
+      <div aria-live="polite" className="mt-4 space-y-5 empty:hidden">
         {turns.map((turn, i) => (
           <div key={i} className="space-y-3">
             <Asked>{turn.question}</Asked>
@@ -50,28 +49,40 @@ export function AskBox({ classId, lessonId = null }: { classId: string; lessonId
         {asking && (
           <div className="space-y-3">
             <Asked>{asking}</Asked>
-            <p className="text-ink-muted">Looking in your lessons…</p>
+            <p className="text-ink-muted">Looking in your lessons</p>
           </div>
         )}
       </div>
 
-      <form onSubmit={submit} noValidate className="mt-5">
+      {chips.length > 0 && !turns.length && !asking && (
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {chips.map((chip) => (
+            <li key={chip}>
+              <button type="button" onClick={() => void ask(chip)} className="min-h-11 rounded-full border border-border-strong px-4 py-1.5 text-left text-sm font-medium text-primary hover:border-primary">
+                {chip}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <form onSubmit={submit} noValidate className="mt-4">
         <TextArea label="Your question" rows={2} maxLength={600} value={question} onChange={(e) => setQuestion(e.target.value)} />
         {error && (
-          <div className="mt-4">
+          <div className="mt-3">
             <FormAlert>{error}</FormAlert>
           </div>
         )}
-        <SecondaryButton type="submit" className="mt-4" aria-disabled={Boolean(asking)}>
+        <PrimaryButton type="submit" className="mt-3 w-full" busy={Boolean(asking)} busyLabel="Asking" arrow>
           Ask
-        </SecondaryButton>
+        </PrimaryButton>
       </form>
-    </section>
+    </div>
   )
 }
 
 function Asked({ children }: { children: string }) {
-  return <p className="ml-auto w-fit max-w-[92%] rounded-ui bg-primary-tint px-4 py-3 text-primary [overflow-wrap:anywhere]">{children}</p>
+  return <p className="ml-auto w-fit max-w-[92%] rounded-card bg-primary-tint px-4 py-3 text-primary [overflow-wrap:anywhere]">{children}</p>
 }
 
 function Answer({ reply }: { reply: Reply }) {
@@ -108,7 +119,7 @@ export function SendOn({ id }: { id: string }) {
   if (state === 'sent')
     return (
       <p role="status" className="mt-3 font-semibold text-sage-text">
-        Sent. Their reply will show on your class page.
+        Sent. Their reply will show here.
       </p>
     )
   return (

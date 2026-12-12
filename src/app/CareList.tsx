@@ -1,22 +1,15 @@
 import { useState } from 'react'
-import { navyButton, primaryButton } from '../components/layout'
+import { UsersIcon } from '../components/Icons'
 import { statusTone } from '../components/status'
 import { db } from '../lib/supabase'
 import { byNeed, caredFor, nudgeText, type Cared, type CareRow } from './care'
-import { card, textLink } from './cards'
+import { loadCare, type Week } from './care-load'
+import { Empty } from './cards'
 import { languages, type Language } from './language'
 import { AppLink } from './router'
+import { card, primary, secondary, textLink } from './styles'
 import { LoadError, Loading, SecondaryButton, TextArea, TextButton } from './ui'
 import { useLoad } from './useLoad'
-
-type Week = { week_start: string; total: number }
-type Care = { rows: CareRow[]; weeks: Week[]; now: number }
-
-async function loadCare(classId: string): Promise<{ data: Care | null; error: unknown }> {
-  const [rows, weeks] = await Promise.all([db().rpc('class_care', { p_class_id: classId }), db().rpc('class_weeks', { p_class_id: classId })])
-  const error = rows.error ?? weeks.error
-  return error ? { data: null, error } : { data: { rows: rows.data as CareRow[], weeks: weeks.data as Week[], now: Date.now() }, error: null }
-}
 
 /** Who may need a hello this week, with the reason beside every name. */
 export function CareList({ classId }: { classId: string }) {
@@ -24,7 +17,7 @@ export function CareList({ classId }: { classId: string }) {
   const [note, setNote] = useState('')
   const [openNudge, setOpenNudge] = useState('')
 
-  if (!data) return <div className={card}>{failed ? <LoadError what="your students" retry={reload} /> : <Loading label="Loading your students…" />}</div>
+  if (!data) return failed ? <LoadError what="your students" retry={reload} /> : <Loading label="Loading your students" />
 
   const people = data.rows.map((r) => caredFor(r, data.now)).sort(byNeed)
   const waiting = people.filter((p) => p.status !== 'On track').length
@@ -32,49 +25,49 @@ export function CareList({ classId }: { classId: string }) {
   const first = people.find((p) => p.status !== 'On track')?.student_id
   const change = (id: string, values: Partial<CareRow>) => setData((old) => ({ ...old, rows: old.rows.map((r) => (r.student_id === id ? { ...r, ...values } : r)) }))
 
+  if (!people.length)
+    return (
+      <Empty Icon={UsersIcon} title="No one has joined yet" action={<SecondaryButton onClick={reload}>Refresh</SecondaryButton>}>
+        Share your class code with the class, then tap Refresh.
+      </Empty>
+    )
+
   return (
-    <section aria-labelledby="week-title" className={card}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <h2 id="week-title" className="text-xl">
-          This week
-        </h2>
-        <TextButton onClick={reload} aria-disabled={loading}>
-          Refresh
-        </TextButton>
-      </div>
-      {people.length === 0 ? (
-        <p className="mt-3 text-ink-muted">No one has joined yet. Share your join code with the class, then tap Refresh.</p>
-      ) : (
-        <>
-          <p className="mt-1 text-ink-muted">
+    <div className="space-y-6">
+      <div className={card}>
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <p className="text-lg font-semibold">
             {waiting === 0 ? 'Everyone is on track.' : waiting === 1 ? 'One person may need a hello.' : `${waiting} people may need a hello.`}
           </p>
-          <Weeks weeks={data.weeks} />
-          <p role="status" className="sr-only">
-            {note}
-          </p>
-          <ul className="mt-5 border-y border-border">
-            {people.map((p) => (
-              <Person
-                key={p.student_id}
-                person={p}
-                classId={classId}
-                first={p.student_id === first}
-                nudging={openNudge === p.student_id}
-                onNudge={() => setOpenNudge(openNudge === p.student_id ? '' : p.student_id)}
-                onNudged={() => change(p.student_id, { last_nudge_at: new Date().toISOString() })}
-                onCheckedIn={() => {
-                  change(p.student_id, { last_check_in_at: new Date().toISOString(), needs_care_at: null })
-                  setNote(`${p.full_name} is now on track.`)
-                  setOpenNudge('')
-                }}
-              />
-            ))}
-          </ul>
-        </>
-      )}
-      <p className="mt-5 text-sm text-ink-muted">Abide points the way. Care, doctrine and judging growth stay with you.</p>
-    </section>
+          <TextButton onClick={reload} aria-disabled={loading}>
+            Refresh
+          </TextButton>
+        </div>
+        <Weeks weeks={data.weeks} />
+      </div>
+      <p role="status" className="sr-only">
+        {note}
+      </p>
+      <ul className="space-y-3">
+        {people.map((p) => (
+          <Person
+            key={p.student_id}
+            person={p}
+            classId={classId}
+            first={p.student_id === first}
+            nudging={openNudge === p.student_id}
+            onNudge={() => setOpenNudge(openNudge === p.student_id ? '' : p.student_id)}
+            onNudged={() => change(p.student_id, { last_nudge_at: new Date().toISOString() })}
+            onCheckedIn={() => {
+              change(p.student_id, { last_check_in_at: new Date().toISOString(), needs_care_at: null })
+              setNote(`${p.full_name} is now on track.`)
+              setOpenNudge('')
+            }}
+          />
+        ))}
+      </ul>
+      <p className="text-center text-xs text-ink-muted">Abide points the way. Care, doctrine and judging growth stay with you.</p>
+    </div>
   )
 }
 
@@ -89,7 +82,7 @@ function Weeks({ weeks }: { weeks: Week[] }) {
       <svg viewBox="0 0 124 36" width="124" height="36" className="shrink-0" aria-hidden="true">
         {weeks.map((w, i) => {
           const height = w.total ? Math.max(3, (w.total / most) * 34) : 1.5
-          return <rect key={w.week_start} x={i * 16} y={36 - height} width="12" height={height} rx="2" className={i === weeks.length - 1 ? 'fill-gold' : 'fill-border-strong'} />
+          return <rect key={w.week_start} x={i * 16} y={36 - height} width="12" height={height} rx="2" className={i === weeks.length - 1 ? 'fill-primary' : 'fill-border-strong'} />
         })}
       </svg>
       <p className="text-sm text-ink-muted">
@@ -115,21 +108,21 @@ function Person({ person, classId, first, nudging, onNudge, onNudged, onCheckedI
   const panel = `nudge-${student_id}`
   const calm = status === 'On track'
   return (
-    <li data-student={full_name} className="border-b border-border py-5 last:border-b-0">
+    <li data-student={full_name} className="rounded-control border border-border bg-surface p-4">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 font-body text-body font-semibold text-ink [overflow-wrap:anywhere]">{full_name}</h3>
-        <span className={`shrink-0 rounded-ui px-2.5 py-0.5 text-sm font-semibold ${statusTone[status]}`}>{status}</span>
+        <h3 className="min-w-0 text-body text-ink [overflow-wrap:anywhere]">{full_name}</h3>
+        <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusTone[status]}`}>{status}</span>
       </div>
       <p className="mt-1 text-sm text-ink-muted">{reason}</p>
       {status === 'Needs care' && (
-        <AppLink href={`/app/class/${classId}/questions`} className={`inline-flex min-h-11 items-center text-sm ${textLink}`}>
+        <AppLink href="/app/questions" className={`inline-flex min-h-11 items-center text-sm ${textLink}`}>
           Read what they wrote
         </AppLink>
       )}
       {!calm && (
         <div className="mt-3 flex flex-wrap gap-2.5">
           {first ? (
-            <button type="button" onClick={onNudge} aria-expanded={nudging} aria-controls={panel} className={primaryButton}>
+            <button type="button" onClick={onNudge} aria-expanded={nudging} aria-controls={panel} className={primary}>
               Send a warm nudge
             </button>
           ) : (
@@ -177,7 +170,7 @@ function Nudge({ person, classId, onNudged }: { person: Cared; classId: string; 
   }
 
   return (
-    <div className="demo-panel is-entering mt-4 rounded-ui border border-border bg-canvas p-4">
+    <div className="demo-panel is-entering mt-4 rounded-control border border-border bg-surface p-4">
       <div role="group" aria-label="Message language" className="flex flex-wrap gap-2">
         {languages.map((l) => (
           <button
@@ -188,7 +181,7 @@ function Nudge({ person, classId, onNudged }: { person: Cared; classId: string; 
               setLanguage(l.id)
               setText(nudgeText(person.full_name, l.id))
             }}
-            className="min-h-11 rounded-ui border border-border-strong bg-surface px-3 text-sm font-semibold text-ink hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary-tint aria-pressed:text-primary"
+            className="min-h-11 rounded-full border border-border-strong bg-surface px-3 text-sm font-semibold text-ink hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary-tint aria-pressed:text-primary"
           >
             {l.label}
           </button>
@@ -203,14 +196,14 @@ function Nudge({ person, classId, onNudged }: { person: Cared; classId: string; 
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => log('whatsapp')}
-              className={navyButton}
+              className={primary}
             >
               Open WhatsApp
             </a>
             <TextButton onClick={() => void copy()}>Copy instead</TextButton>
           </>
         ) : (
-          <button type="button" onClick={() => void copy()} className={navyButton}>
+          <button type="button" onClick={() => void copy()} className={primary}>
             Copy message
           </button>
         )}
@@ -233,9 +226,9 @@ function CheckIn({ person, classId, onDone }: { person: Cared; classId: string; 
     else onDone()
   }
   return (
-    <div className="demo-panel is-entering mt-4 rounded-ui border border-border bg-canvas p-4">
+    <div className="demo-panel is-entering mt-4 rounded-control border border-border bg-surface p-4">
       <TextArea label="A note for yourself, if you like" hint="Private. Only you can see this." rows={2} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
-      <button type="button" onClick={() => void save()} className={`${navyButton} mt-4`}>
+      <button type="button" onClick={() => void save()} className={`${secondary} mt-4`}>
         {state === 'saving' ? 'Saving…' : 'I have checked in'}
       </button>
       {state === 'failed' && (

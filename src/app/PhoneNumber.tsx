@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { db } from '../lib/supabase'
-import { card } from './cards'
+import { card } from './styles'
 import { setSaved } from './saved'
 import type { Profile } from './types'
 import { Field, SecondaryButton } from './ui'
@@ -33,7 +33,7 @@ export function PhoneNumber({ profile }: { profile: Profile }) {
   }
 
   return (
-    <details className={`mt-5 ${card}`}>
+    <details className={card}>
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-link hover:text-primary">Your WhatsApp number (optional)</summary>
       <form onSubmit={(e) => void submit(e)} noValidate className="mt-2 max-w-[26rem]">
         <Field

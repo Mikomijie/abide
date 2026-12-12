@@ -32,6 +32,8 @@
   --color-on-warm: var(--day-on-warm);
   --color-error: var(--day-error);
   --color-error-tint: var(--day-error-tint);
+  /* Every signed in screen is white. */
+  --color-app-bg: #FFFFFF;
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -64,6 +66,8 @@
 
   /* Shape: one radius, one shadow (navy tinted, never black) */
   --radius-ui: 14px;
+  --radius-card: 16px;
+  --radius-control: 12px;
   --radius-phone: calc(14px * 2.5);
   --radius-full: 9999px;
   --shadow-lift:
@@ -182,32 +186,4 @@
   --color-on-warm: var(--day-on-warm);
   --color-error: var(--day-error);
   --color-error-tint: var(--day-error-tint);
-}
-
-/* The app follows the phone's dark setting. The landing page does not. */
-@media (prefers-color-scheme: dark) {
-  .app {
-    --color-canvas: var(--night-canvas);
-    --color-surface: var(--night-surface);
-    --color-surface-sunk: var(--night-surface-sunk);
-    --color-border: var(--night-border);
-    --color-border-strong: var(--night-border-strong);
-    --color-ink: var(--night-ink);
-    --color-ink-muted: var(--night-ink-muted);
-    --color-primary: var(--night-primary);
-    --color-primary-hover: var(--night-primary-hover);
-    --color-primary-tint: var(--night-primary-tint);
-    --color-on-primary: var(--night-on-primary);
-    --color-link: var(--night-link);
-    --color-gold: var(--night-gold);
-    --color-gold-hover: var(--night-gold-hover);
-    --color-on-gold: var(--night-on-gold);
-    --color-gold-text: var(--night-gold-text);
-    --color-sage: var(--night-sage);
-    --color-sage-text: var(--night-sage-text);
-    --color-warm: var(--night-warm);
-    --color-on-warm: var(--night-on-warm);
-    --color-error: var(--night-error);
-    --color-error-tint: var(--night-error-tint);
-  }
 }
