@@ -1,71 +1,55 @@
 import type { ComponentType } from 'react'
-import { PlantIcon, SeedIcon, SproutIcon } from './Icons'
+import { BookSproutIcon, CheckIcon, PlantIcon, QuestionIcon, SeedIcon, SproutIcon } from './Icons'
 import { container } from './layout'
 import { revealIndex } from './reveal'
 
-type Stage = { Icon: ComponentType<{ className?: string; size?: number }>; title: string; body: string }
+type Step = { who: 'Leader' | 'Student'; Icon: ComponentType<{ className?: string; size?: number }>; title: string; body: string }
 
-const stages: Stage[] = [
-  {
-    Icon: SeedIcon,
-    title: 'The lesson is planted',
-    body: 'After class, this week’s lesson is on your phone: the passage, a short reading, and a few questions from your class leader.',
-  },
-  {
-    Icon: SproutIcon,
-    title: 'It grows through the week',
-    body: 'Read on your break, or listen on the bus or while you cook. Answer the questions in your own words, a little at a time.',
-  },
-  {
-    Icon: PlantIcon,
-    title: 'You come to class ready',
-    body: 'You arrive with the passage fresh and something to share. Your leader can see who is keeping up and who might need a call.',
-  },
+/* One path shared by both: the leader plants, the student grows, the leader tends. */
+const steps: Step[] = [
+  { who: 'Leader', Icon: SeedIcon, title: 'Bring in your teaching', body: 'Paste your notes, or add a PDF or a photo of the handout.' },
+  { who: 'Leader', Icon: BookSproutIcon, title: 'Publish the lesson', body: 'Abide drafts it. You check every word before anyone sees it.' },
+  { who: 'Student', Icon: SproutIcon, title: 'Join with your class code', body: 'Open the lesson on your phone. Read it or listen to it.' },
+  { who: 'Student', Icon: QuestionIcon, title: 'Ask and practise', body: 'Ask what is on your mind, then try the short quiz.' },
+  { who: 'Student', Icon: PlantIcon, title: 'Grow a new leaf', body: 'Each lesson you finish adds a leaf to your plant.' },
+  { who: 'Leader', Icon: CheckIcon, title: 'See who needs care', body: 'Look through the list, then reach out to the one who has gone quiet.' },
 ]
-
-/** A small marker on the line for the two Sundays. */
-function Sunday({ label, i }: { label: string; i: number }) {
-  return (
-    <li style={revealIndex(i)} className="reveal-item relative flex items-center gap-4 pl-14 text-sm text-ink-muted">
-      <span className="absolute left-[1.375rem] size-2.5 -translate-x-1/2 rounded-full border-2 border-primary bg-canvas" />
-      {label}
-    </li>
-  )
-}
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-4 section-pad">
-      <div className={`${container} grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20`}>
-        <div className="lg:sticky lg:top-12 lg:self-start">
+    <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-4 border-y border-border bg-surface section-pad">
+      <div className={container}>
+        <div className="max-w-[40rem]">
           <h2 id="how-title" className="text-3xl">
-            How a week with Abide works
+            How it works
           </h2>
-          <p className="mt-5 prose-width text-ink-muted">
-            Each lesson follows the rhythm of your class, from one Sunday to the next. A
-            little each day is enough.
-          </p>
+          <p className="mt-5 text-ink-muted">The leader plants, the student grows, and the leader comes looking for anyone who goes quiet.</p>
         </div>
 
-        {/* The growth path: the line from one Sunday to the next, turned upright. */}
-        <div data-reveal-group className="relative">
-          <div className="absolute top-2 bottom-2 left-[1.375rem] w-0.5 -translate-x-1/2 bg-border" aria-hidden="true" />
-          <div
-            className="reveal-grow absolute top-2 bottom-2 left-[1.375rem] w-0.5 -translate-x-1/2 bg-teal"
-            aria-hidden="true"
-          />
-          <ol className="relative space-y-10">
-            <Sunday label="Sunday class" i={0} />
-            {stages.map(({ Icon, title, body }, i) => (
-              <li key={title} style={revealIndex(i + 1)} className="reveal-item relative pl-16">
-                <span className="absolute top-0 left-0 grid size-11 place-items-center rounded-full border border-border bg-canvas text-teal">
-                  <Icon size={24} />
-                </span>
-                <h3 className="pt-1.5 text-xl">{title}</h3>
-                <p className="mt-2 prose-width">{body}</p>
-              </li>
-            ))}
-            <Sunday label="Next Sunday" i={4} />
+        {/* The growth path. On desktop leaders stand on its left and students on its right. */}
+        <div data-reveal-group className="relative mt-12 lg:mt-16">
+          <div className="absolute top-2 bottom-2 left-[1.375rem] w-0.5 -translate-x-1/2 bg-border lg:left-1/2" aria-hidden="true" />
+          <div className="reveal-grow absolute top-2 bottom-2 left-[1.375rem] w-0.5 -translate-x-1/2 bg-teal lg:left-1/2" aria-hidden="true" />
+          <ol className="relative space-y-9 lg:space-y-6">
+            {steps.map(({ who, Icon, title, body }, i) => {
+              const leader = who === 'Leader'
+              return (
+                <li
+                  key={title}
+                  style={revealIndex(i)}
+                  className={`reveal-item relative pl-16 lg:w-1/2 ${leader ? 'lg:pr-16 lg:pl-0 lg:text-right' : 'lg:ml-auto'}`}
+                >
+                  <span
+                    className={`absolute top-0 left-0 grid size-11 place-items-center rounded-full border bg-surface lg:-translate-x-1/2 ${leader ? 'border-primary text-primary lg:left-full' : 'border-teal text-teal'}`}
+                  >
+                    <Icon size={24} />
+                  </span>
+                  <p className={`text-sm font-semibold ${leader ? 'text-primary' : 'text-teal-text'}`}>{who}</p>
+                  <h3 className="mt-0.5 text-xl">{title}</h3>
+                  <p className="mt-1 text-ink-muted">{body}</p>
+                </li>
+              )
+            })}
           </ol>
         </div>
       </div>

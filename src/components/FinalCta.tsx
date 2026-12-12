@@ -30,19 +30,25 @@ export function FinalCta() {
         <div className="max-w-2xl">
           <CelebrationSprout className="mb-6 size-16 text-on-primary sm:hidden" />
           <h2 id="join-title" className="text-3xl text-on-primary">
-            Bring this week’s lesson home with you.
+            Come and grow with people who will notice when you are missing.
           </h2>
-          <div className="mt-8 flex flex-col items-start gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a
               href="/app/signup"
               className="press inline-flex min-h-12 items-center justify-center rounded-ui border-[1.5px] border-on-primary bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
             >
               Join a class
             </a>
-            <p className="text-sm text-on-primary/80">
-              Create your account, then enter the class code from your class leader at <Church />.
-            </p>
+            <a
+              href="/app"
+              className="inline-flex min-h-11 items-center px-1 font-medium text-on-primary underline decoration-1 underline-offset-4 hover:decoration-2"
+            >
+              Log in
+            </a>
           </div>
+          <p className="mt-5 text-sm text-on-primary/80">
+            Create your account, then enter the class code from your class leader at <Church />.
+          </p>
         </div>
         <CelebrationSprout className="hidden size-24 shrink-0 text-on-primary sm:block lg:size-36" />
       </div>

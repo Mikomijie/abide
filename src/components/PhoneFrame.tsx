@@ -4,24 +4,27 @@ type Props = {
   children: ReactNode
   /** Read by screen readers in place of the miniature screen. */
   description: string
-  caption?: string
+  caption: string
   /** Extra content after the caption text, such as a pause control. */
   captionAfter?: ReactNode
   className?: string
   frameClassName?: string
   /** A soft cream panel behind the phone, so it stands in the layout. */
   ground?: boolean
+  /** Something standing in front of the phone, such as a second phone. */
+  front?: ReactNode
 }
 
 /** A phone frame around a static, token-built screen, always labelled as a preview. */
 export function PhoneFrame({
   children,
   description,
-  caption = 'Preview of a lesson screen. The app is still being built.',
+  caption,
   captionAfter,
   className = '',
   frameClassName = '',
   ground = false,
+  front,
 }: Props) {
   return (
     <figure className={className}>
@@ -34,7 +37,7 @@ export function PhoneFrame({
         )}
         <div className={`relative rounded-phone bg-ink p-2 shadow-lift ${frameClassName}`}>
           <div
-            className="flex aspect-[9/18.5] flex-col rounded-[calc(var(--radius-phone)-0.5rem)] bg-surface"
+            className="flex aspect-[9/16] flex-col rounded-[calc(var(--radius-phone)-0.5rem)] bg-surface"
             aria-hidden="true"
           >
             <div className="flex items-center justify-between px-5 pt-3 text-2xs font-semibold text-ink">
@@ -47,6 +50,7 @@ export function PhoneFrame({
             {children}
           </div>
         </div>
+        {front}
       </div>
       <figcaption className={`${ground ? 'mt-8 sm:mt-10' : 'mt-4'} text-center text-sm text-ink-muted`}>
         <span className="sr-only">{description} </span>

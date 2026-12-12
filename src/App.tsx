@@ -1,12 +1,14 @@
+import { Answers } from './components/Answers'
+import { ComingNext } from './components/ComingNext'
 import { Faq } from './components/Faq'
-import { Features } from './components/Features'
+import { Leaders } from './components/Leaders'
 import { FinalCta } from './components/FinalCta'
 import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
 import { Problem } from './components/Problem'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
-import { TrustLine } from './components/TrustLine'
+import { Students } from './components/Students'
 
 export default function App() {
   return (
@@ -20,10 +22,12 @@ export default function App() {
       <SiteHeader />
       <main id="main">
         <Hero />
-        <TrustLine />
         <Problem />
+        <Students />
+        <Answers />
+        <Leaders />
         <HowItWorks />
-        <Features />
+        <ComingNext />
         <Faq />
         <FinalCta />
       </main>

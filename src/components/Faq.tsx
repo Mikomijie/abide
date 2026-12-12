@@ -5,28 +5,29 @@ import { container } from './layout'
 
 const faqs: { q: string; a: ReactNode }[] = [
   {
-    q: 'Does Abide replace my discipleship class?',
-    a: 'No. Abide is a companion to your class, not a replacement for it. Your class, your leader and the fellowship you share stay at the centre. Abide helps you carry the lesson through the week.',
+    q: 'Is it safe to trust the answers?',
+    a: 'Abide answers only from lessons your leader has checked and published, and it names the lesson each time. If the answer is not there, it tells you to ask your facilitator. Any tool can make a mistake, so your leader always has the final word.',
   },
   {
-    q: 'Will it work on my phone?',
-    a: 'Abide is made to work on any Android phone, including older and lower cost models.',
-  },
-  {
-    q: 'How much data does it use?',
-    a: 'As little as we can manage. Lessons are mostly text, and you choose when to play the audio.',
-  },
-  {
-    q: 'I would rather listen than read. Is that possible?',
-    a: 'Yes. Every lesson can be read aloud, so you can listen on the way to work, while you cook, or with your eyes closed.',
-  },
-  {
-    q: 'How do I join my class?',
+    q: 'Does it replace our pastor or my class leader?',
     a: (
       <>
-        Ask your class leader at <Church />. They will share how to join your class in Abide.
+        No. Abide helps the lesson stay with you between classes. Care, doctrine and judging growth stay with the pastors and leaders of{' '}
+        <Church />.
       </>
     ),
+  },
+  {
+    q: 'Does it work on weak data?',
+    a: 'Yes, that is what it is made for. Lessons are mostly text, with no video to load. A lesson you have opened before will open again when the network is gone.',
+  },
+  {
+    q: 'Which languages can I use?',
+    a: 'English, Pidgin and Yoruba. If part of a lesson is not ready in your language, you will see it in English. Reading aloud in Yoruba depends on the voices on your phone.',
+  },
+  {
+    q: 'Who sees my answers?',
+    a: 'What you write in Try it and Live it is private, even from your leader. Your leader sees the lessons you finish, your quiz score, when you were last here, and any question you choose to send. If a question suggests you may be in danger, your leader is told, so that someone can check on you.',
   },
 ]
 

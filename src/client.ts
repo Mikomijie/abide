@@ -1,7 +1,7 @@
 /**
  * The only JavaScript the landing page ships. The page itself arrives as
  * prerendered HTML and is complete without this; it adds:
- *   1. the two scroll reveals (problem week, growth path),
+ *   1. the two scroll reveals (the problem, the growth path),
  *   2. pausing the hero demo while it is off screen,
  *   3. the Pause preview button.
  */

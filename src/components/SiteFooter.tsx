@@ -11,7 +11,7 @@ export function SiteFooter() {
             <SproutMark size={22} />
             <span className="font-heading text-lg font-semibold [font-variation-settings:'SOFT'_100,'WONK'_0]" translate="no">Abide</span>
           </div>
-          <p className="mt-2">A companion for <Church /> discipleship classes.</p>
+          <p className="mt-2">For the discipleship classes at <Church />.</p>
         </div>
         <p className="sm:text-right">
           “Abide in me, and I in you.”
