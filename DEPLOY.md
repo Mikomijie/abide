@@ -32,7 +32,7 @@ Never add the Supabase secret key or the service_role key. Nothing in Abide uses
 In Supabase, Authentication, URL Configuration:
 
 - **Site URL:** `https://your-address.vercel.app/app`
-- **Redirect URLs:** `https://your-address.vercel.app/app` and `http://localhost:5173/app`
+- **Redirect URLs:** `https://your-address.vercel.app/app/**` and `http://localhost:5173/app/**`. The stars cover invite links (`/app/join`) and password reset (`/app/reset`).
 
 Without this, the link in the confirmation email opens the wrong page.
 

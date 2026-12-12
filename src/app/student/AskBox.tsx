@@ -4,6 +4,7 @@ import { db } from '../../lib/supabase'
 import { callApi, errorWords } from '../api'
 import { AppLink } from '../router'
 import { FormAlert, PrimaryButton, SecondaryButton, TextArea } from '../ui'
+import { isSample } from './sample-id'
 
 type Reply = { id: string | null; answer: string; refused: boolean; needs_care: boolean; sources: { id: string; title: string; session?: boolean }[] }
 type Turn = { question: string; reply: Reply }
@@ -21,7 +22,9 @@ export function AskBox({ classId, lessonId = null, sessionId, chips = [] }: { cl
     setError('')
     setAsking(words)
     try {
-      const reply = await callApi<Reply>('ask', { class_id: classId, lesson_id: lessonId, ...(sessionId && { session_id: sessionId }), question: words })
+      const reply: Reply = isSample(classId)
+        ? (await import('./sample')).sampleAnswer(words)
+        : await callApi<Reply>('ask', { class_id: classId, lesson_id: lessonId, ...(sessionId && { session_id: sessionId }), question: words })
       setTurns((old) => [...old, { question: words, reply }])
       setQuestion('')
     } catch (problem) {

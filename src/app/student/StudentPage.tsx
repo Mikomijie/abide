@@ -1,6 +1,8 @@
 import { useEffect, type ReactNode } from 'react'
 import { useClasses } from '../classes-context'
 import { logActivity } from '../saved'
+import { secondary } from '../styles'
+import { isSample } from './sample-id'
 import { LoadError, Loading } from '../ui'
 import { useLoad } from '../useLoad'
 import { loadClass, type StudentClass } from './data'
@@ -17,11 +19,22 @@ export function StudentPage({ children }: { children: (cls: StudentClass) => Rea
 
 function Loaded({ classId, render }: { classId: string; render: (cls: StudentClass) => ReactNode }) {
   const { data, failed, reload } = useLoad(`class:${classId}`, () => loadClass(classId), { keep: true })
-  useEffect(() => logActivity(classId, 'open'), [classId])
+  const { choose } = useClasses()
+  useEffect(() => {
+    if (!isSample(classId)) logActivity(classId, 'open')
+  }, [classId])
   if (!data) return failed ? <LoadError what="your class" retry={reload} /> : <Loading label="Opening your class" />
   return (
     <>
       {failed && <OfflineNote />}
+      {isSample(classId) && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-control border border-border px-4 py-2">
+          <p className="text-sm text-ink-muted">A sample class to look around. Nothing here is saved to a class.</p>
+          <button type="button" onClick={() => choose('')} className={secondary}>
+            Leave the sample
+          </button>
+        </div>
+      )}
       {render(data)}
     </>
   )

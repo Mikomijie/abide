@@ -3,7 +3,9 @@ import { SproutIcon } from '../../components/Icons'
 import { db } from '../../lib/supabase'
 import { IconTile, PageTitle } from '../cards'
 import { useClasses, type ClassInfo } from '../classes-context'
-import { card } from '../styles'
+import { navigate } from '../navigation'
+import { card, secondary } from '../styles'
+import { SAMPLE } from './sample-id'
 import { Field, PrimaryButton, SuccessNote } from '../ui'
 
 function joinMessage(error: { code?: string }) {
@@ -65,6 +67,7 @@ export function JoinClass({ start = '' }: { start?: string }) {
 
 /** The one friendly home for a student with no class yet. */
 export function NoClass() {
+  const { choose } = useClasses()
   return (
     <div className="stagger mx-auto max-w-md space-y-6">
       <div className="flex flex-col items-center text-center">
@@ -76,6 +79,16 @@ export function NoClass() {
       <div className={card}>
         <JoinClass />
       </div>
+      <button
+        type="button"
+        onClick={() => {
+          choose(SAMPLE)
+          navigate('/app/class')
+        }}
+        className={`w-full ${secondary}`}
+      >
+        Try a sample class
+      </button>
     </div>
   )
 }

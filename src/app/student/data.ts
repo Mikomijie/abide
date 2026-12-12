@@ -2,6 +2,7 @@ import { db } from '../../lib/supabase'
 import { flush, send } from '../saved'
 import type { Flashcard, Lesson, Material, QuizQuestion } from '../types'
 import type { Language } from '../language'
+import { isSample } from './sample-id'
 
 export type Progress = { lesson_id: string; tried_at: string | null; lived_at: string | null; quiz_score: number | null; completed_at: string | null }
 export type Asked = {
@@ -36,6 +37,7 @@ const progressColumns = 'lesson_id, tried_at, lived_at, quiz_score, completed_at
 
 /** Everything the class page needs, in one go, so it can also open without network. */
 export async function loadClass(classId: string): Promise<{ data: StudentClass | null; error: unknown }> {
+  if (isSample(classId)) return { data: (await import('./sample')).sampleStudentClass(), error: null }
   await flush() // So the answer includes what was still waiting on this phone.
   const [cls, lessons, progress, links, asked, cards] = await Promise.all([
     db().from('classes').select('id, name').eq('id', classId).single(),
@@ -68,7 +70,11 @@ export async function loadClass(classId: string): Promise<{ data: StudentClass |
   }
 }
 
-export async function loadLesson(lessonId: string) {
+export async function loadLesson(lessonId: string): Promise<{ data: StudentLesson | null; error: unknown }> {
+  if (isSample(lessonId)) {
+    const lesson = (await import('./sample')).sampleLesson(lessonId)
+    return { data: lesson, error: lesson ? null : 'missing' }
+  }
   await flush()
   return db()
     .from('lessons')

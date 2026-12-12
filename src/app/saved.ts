@@ -47,6 +47,8 @@ type Write = { table: string; values: Record<string, unknown>; onConflict?: stri
  * nothing is lost when the network drops. Resolves to false while it waits.
  */
 export function send(table: string, values: Record<string, unknown>, onConflict?: string) {
+  // The sample class is only looked at. Nothing done there is written anywhere.
+  if ([values.class_id, values.lesson_id, values.card_id].some((id) => typeof id === 'string' && id.startsWith('sample'))) return Promise.resolve(true)
   setSaved(OUTBOX, [...(getSaved<Write[]>(OUTBOX) ?? []), { table, values, onConflict }])
   return flush()
 }

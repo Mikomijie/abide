@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { db } from '../lib/supabase'
 import { ClassesContext, type ClassInfo } from './classes-context'
 import { getSaved, setSaved } from './saved'
+import { SAMPLE, sampleClass } from './student/sample-id'
 import type { Profile } from './types'
 import { useLoad } from './useLoad'
 
@@ -24,14 +25,10 @@ async function load(profile: Profile): Promise<{ data: ClassInfo[] | null; error
 }
 
 /** The person's classes, loaded once and shared by the shell and the screens. */
-export function ClassesProvider({ profile, fixed, children }: { profile: Profile; fixed?: ClassInfo[]; children: ReactNode }) {
-  const { data, failed, reload, setData } = useLoad<ClassInfo[]>(
-    fixed ? 'classes:sample' : 'classes',
-    () => (fixed ? Promise.resolve({ data: fixed, error: null }) : load(profile)),
-    { keep: !fixed },
-  )
+export function ClassesProvider({ profile, children }: { profile: Profile; children: ReactNode }) {
+  const { data: classes, failed, reload, setData } = useLoad<ClassInfo[]>('classes', () => load(profile), { keep: true })
   const [chosen, setChosen] = useState(() => getSaved<string>('class') ?? '')
-  const classes = fixed ?? data
+  const sample = profile.role === 'student' && chosen === SAMPLE
 
   return (
     <ClassesContext
@@ -39,10 +36,11 @@ export function ClassesProvider({ profile, fixed, children }: { profile: Profile
         classes,
         failed,
         reload,
-        current: classes?.find((c) => c.id === chosen) ?? classes?.[0],
+        // The sample is not one of their classes. It is only looked at.
+        current: sample ? sampleClass : (classes?.find((c) => c.id === chosen) ?? classes?.[0]),
         choose: (id) => {
           setChosen(id)
-          if (!fixed) setSaved('class', id)
+          setSaved('class', id)
         },
         add: (added) => setData((list) => [added, ...list.filter((c) => c.id !== added.id)]),
       }}

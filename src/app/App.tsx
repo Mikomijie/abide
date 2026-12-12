@@ -1,9 +1,10 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { AlertIcon } from '../components/Icons'
 import { supabaseConfigured } from '../lib/supabase'
 import { AuthProvider } from './auth'
 import { useAuth } from './auth-context'
 import { LogIn, RolePicker, SignUp } from './AuthScreens'
+import { pendingInvite } from './invite'
 import { CenteredLayout, StatusScreen } from './cards'
 import { ClassesProvider } from './ClassesProvider'
 import { ForClass } from './ForClass'
@@ -23,6 +24,7 @@ const StudentList = lazy(() => import('./Students').then((m) => ({ default: m.St
 const CareList = lazy(() => import('./CareList').then((m) => ({ default: m.CareList })))
 const Questions = lazy(() => import('./Questions').then((m) => ({ default: m.Questions })))
 const LessonReview = lazy(() => import('./LessonReview').then((m) => ({ default: m.LessonReview })))
+const JoinInvite = lazy(() => import('./JoinInvite').then((m) => ({ default: m.JoinInvite })))
 const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })))
 const StudentHome = lazy(() => import('./StudentHome').then((m) => ({ default: m.StudentHome })))
 const ClassHome = lazy(() => import('./student/ClassHome').then((m) => ({ default: m.ClassHome })))
@@ -69,7 +71,11 @@ function Routes() {
 
   if (auth.status === 'loading') return <Waiting />
 
+  // An invite link is remembered through sign up and log in.
+  const invite = pendingInvite()
+
   if (auth.status === 'signedOut') {
+    if (path === '/app/join') return <Redirect to={invite ? '/app/signup/student' : '/app/signup'} />
     const screen = signedOutScreens[path]
     return screen ? screen() : <Redirect to="/app/login" />
   }
@@ -98,19 +104,27 @@ function Routes() {
 
   return (
     <ClassesProvider key={auth.profile.id} profile={auth.profile}>
-      <SignedIn path={path} profile={auth.profile} onSignOut={auth.signOut} />
+      <SignedIn path={path} profile={auth.profile} onSignOut={auth.signOut} invite={invite} />
     </ClassesProvider>
   )
 }
 
-function SignedIn({ path, profile, onSignOut }: { path: string; profile: Profile; onSignOut: () => void }) {
+function SignedIn({ path, profile, onSignOut, invite }: { path: string; profile: Profile; onSignOut: () => void; invite: string | null }) {
+  // After signing up or logging in, a waiting invite is used first.
+  const [joining] = useState(invite)
   const sessionId = /^\/app\/session\/([\w-]+)$/.exec(path)?.[1]
   const focused = sessionId ? <SessionView key={sessionId} sessionId={sessionId} canAsk={profile.role === 'student'} /> : profile.role === 'student' ? focusedScreen(path, profile) : null
   if (focused) return <Suspense fallback={<Waiting />}>{focused}</Suspense>
   return (
     <Shell profile={profile} path={path} onSignOut={onSignOut}>
       <Suspense fallback={<Loading label="Opening" />}>
-        {profile.role === 'facilitator' ? leaderScreen(path, profile, onSignOut) : studentScreen(path, profile, onSignOut)}
+        {joining && ['/app', '/app/join', '/app/login', '/app/signup', '/app/signup/student'].includes(path) ? (
+          <JoinInvite code={joining} leader={profile.role === 'facilitator'} />
+        ) : profile.role === 'facilitator' ? (
+          leaderScreen(path, profile, onSignOut)
+        ) : (
+          studentScreen(path, profile, onSignOut)
+        )}
       </Suspense>
     </Shell>
   )

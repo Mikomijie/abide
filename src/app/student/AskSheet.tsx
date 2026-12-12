@@ -7,6 +7,7 @@ import { Loading } from '../ui'
 import { useLoad } from '../useLoad'
 import { AskBox, SendOn } from './AskBox'
 import { loadClass, type Asked } from './data'
+import { isSample } from './sample-id'
 
 type Props = { open: boolean; onClose: () => void; classId: string; lessonId?: string; sessionId?: string; title?: string }
 
@@ -39,7 +40,13 @@ function AskContent({ classId, lessonId, sessionId, title }: Omit<Props, 'open' 
     : lessonId
       ? asked.find((q) => !q.refused && q.cited_lesson_ids.includes(lessonId))
       : undefined
-  const chips = sessionId
+  // In the sample, suggest the questions that have saved answers.
+  const samples = useLoad<string[]>(`chips:${classId} ${lessonId}`, async () =>
+    isSample(classId) ? { data: (await import('./sample')).sampleChips(lessonId), error: null } : { data: [], error: null },
+  )
+  const chips = samples.data?.length
+    ? samples.data
+    : sessionId
     ? ['What was the main point?', 'How can I live this out this week?']
     : title
       ? [`What is the main idea of ${title}?`, 'How can I live this out this week?']

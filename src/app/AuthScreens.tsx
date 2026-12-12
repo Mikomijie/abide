@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { BookSproutIcon, MailIcon, SproutIcon } from '../components/Icons'
 import { db } from '../lib/supabase'
 import { authMessage } from './auth-context'
+import { inviteLink, pendingInvite } from './invite'
 import { CenteredLayout, ChoiceCard, IconTile, StatusScreen } from './cards'
 import { AppLink } from './router'
 import { card, pageTitle, primary, textLink } from './styles'
@@ -126,6 +127,7 @@ export function SignUp({ role }: { role: Role }) {
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState<SignUpErrors>({})
   const [sentTo, setSentTo] = useState<string | null>(null)
+  const invite = role === 'student' ? pendingInvite() : null
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -146,7 +148,7 @@ export function SignUp({ role }: { role: Role }) {
     const { data, error } = await db().auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, role }, emailRedirectTo: `${window.location.origin}/app` },
+      options: { data: { full_name: fullName, role }, emailRedirectTo: invite ? inviteLink(invite) : `${window.location.origin}/app` },
     })
     if (error) {
       setErrors({ form: authMessage(error) })
@@ -163,7 +165,7 @@ export function SignUp({ role }: { role: Role }) {
   return (
     <AuthCard
       title="Create your account"
-      intro="It takes about a minute."
+      intro={invite ? <>You are joining with the class code <strong translate="no" className="font-semibold text-ink">{invite}</strong>.</> : 'It takes about a minute.'}
       footer={
         <>
           Already have an account?{' '}

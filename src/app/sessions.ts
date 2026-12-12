@@ -18,6 +18,7 @@ export const sessionColumns = 'id, class_id, lesson_id, title, kind, video_url, 
 
 /** A class's sessions, newest first. Students are only ever given the active ones by the database. */
 export function loadSessions(classId: string) {
+  if (classId === 'sample') return Promise.resolve({ data: [] as Session[], error: null })
   return db()
     .from('sessions')
     .select(sessionColumns)
