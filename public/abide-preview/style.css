@@ -111,22 +111,13 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .landing-open header{margin-bottom:23px}
 .landing-open .sound{display:none}
 .landing-open .landing-enter{display:inline-flex;align-items:center;background:#e4f180;border:1px solid #211e17;border-radius:999px;padding:9px 16px;min-height:44px;font-weight:800}
-.landing-hero{display:grid;grid-template-columns:.95fr 1.18fr;align-items:stretch;background:#e7f481;border:1px solid #252219;border-radius:28px;overflow:hidden}
-.landing-copy{padding:clamp(24px,5vw,62px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.landing-copy .eyebrow{color:#332c24}
-.landing-copy h1{font-size:clamp(3.6rem,7.4vw,7rem);line-height:.88;letter-spacing:-.085em;margin:8px 0 21px}
-.landing-copy h1 em{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.055em}
-.landing-copy p:not(.eyebrow){max-width:35ch;line-height:1.52;margin-bottom:22px}
-.landing-visual{position:relative;min-height:350px;margin:0;background:#c5b3ff;border-left:1px solid #252219}
-.landing-visual .landing-scene{width:100%;height:100%;position:absolute;object-fit:cover;object-position:center;display:block}
 .landing section+section{margin-top:40px}
 .landing-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
 .landing-section-head a{font-weight:800;text-decoration:underline;text-underline-offset:4px}
 .landing h2{font-size:clamp(1.9rem,4.6vw,3.25rem);letter-spacing:-.07em;line-height:1}
 .landing-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(hover:hover){.landing-cards a:hover{transform:translateY(-5px)}}
-@media(max-width:720px){.landing-hero{grid-template-columns:1fr}.landing-visual{min-height:0;aspect-ratio:1.58;border-left:0;border-top:1px solid #252219}.landing-cards{grid-template-columns:1fr}.landing-section-head{align-items:flex-start}.landing-section-head a{max-width:130px;text-align:right;font-size:.9rem}}
-.leaf-sticker{position:absolute;right:0;bottom:-9px;width:clamp(70px,10vw,135px);height:auto;rotate:12deg;filter:drop-shadow(0 4px 0 #241d2855)}
+@media(max-width:720px){.landing-cards{grid-template-columns:1fr}.landing-section-head{align-items:flex-start}.landing-section-head a{max-width:130px;text-align:right;font-size:.9rem}}
 
 .class-island{display:flex;align-items:center;justify-content:space-between;gap:3px;width:max-content;max-width:calc(100% - 20px);padding:3px;background:#232018;color:#fff8e8;border:1px solid #4d4635;border-radius:999px;box-shadow:0 14px 35px #21190f4d}
 .roster-toggle{width:auto;flex:1;gap:6px;min-height:44px;padding:4px 7px;border:0;box-shadow:none}
@@ -453,8 +444,6 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 @media(max-width:540px){.board-stage-head{gap:4px}.board-add-types{gap:0}.board-add-types .board-button{padding-inline:7px}}
 
 .landing-hero-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
-.landing-demo-link{display:inline-flex;align-items:center;gap:7px;background:#fff7ca;border:1px solid #413824;border-radius:13px;padding:8px 12px;min-height:46px;font-weight:800}
-.landing-demo-link:hover{background:#fffce5}
 .demo-heading{align-items:end}
 .demo-heading .eyebrow{margin-bottom:5px}
 .follow-up-intro{margin-bottom:12px}
@@ -577,3 +566,21 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .footer-verse{grid-column:1/-1;text-align:center;margin-bottom:12px}
 .footer-verse p{max-width:12ch;margin-inline:auto}
 .landing .landing-footer nav{justify-items:center;text-align:center}
+
+/* Landing hero */
+.landing-hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(20px,4vw,48px)}
+.landing-copy{display:flex;flex-direction:column;align-items:flex-start}
+.landing-copy h1{margin:0 0 18px;font-size:clamp(3.5rem,8vw,6.6rem);line-height:.92;letter-spacing:-.07em}
+.landing-copy h1 em{display:block;width:max-content;padding:0 .14em .08em;margin-left:-.06em;background:linear-gradient(transparent 58%,#d9f046 58% 92%,transparent 92%);font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.04em}
+.landing-copy p{max-width:32ch;margin:0 0 24px;font-size:1.1rem;line-height:1.5}
+.landing-hero-actions .primary,.landing-demo-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border:2px solid #232018;border-radius:999px;font:inherit;font-weight:800;cursor:pointer}
+.landing-hero-actions .primary{box-shadow:0 5px 0 #c4db33}
+.landing-demo-link{background:transparent;color:#211e17}
+.landing-visual{position:relative;margin:0;border:2px solid #232018;border-radius:28px;box-shadow:0 8px 0 #232018;background:#c5e83a}
+.landing-scene{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:26px}
+.hero-next{position:absolute;left:14px;bottom:-24px;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;background:#fffcf5;color:#211e17;border:2px solid #232018;border-radius:999px;box-shadow:0 5px 0 #232018;text-decoration:none;rotate:-2deg}
+.hero-next > span:first-child{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:#57398f;color:#fff8e8}
+.hero-next strong,.hero-next small{display:block}
+.hero-next small{font-size:.76rem}
+.landing .ticker{margin-top:56px}
+@media(max-width:720px){.landing-hero{grid-template-columns:minmax(0,1fr)}.landing-hero-actions{display:grid;width:100%}}

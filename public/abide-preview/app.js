@@ -287,8 +287,7 @@ function renderLanding() {
   main.innerHTML = `<div class="landing view">
     <section class="landing-hero" aria-labelledby="landing-title">
       <div class="landing-copy">
-        <p class="eyebrow">Your church online</p>
-        <h1 id="landing-title">Faith grows<br><em>together.</em></h1>
+        <h1 id="landing-title">Faith grows <em>together.</em></h1>
         <p>Short fellowships, Sunday School and team meetings, wherever you are.</p>
         <div class="landing-hero-actions">
           <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
@@ -297,7 +296,7 @@ function renderLanding() {
       </div>
       <figure class="landing-visual">
         <img class="landing-scene" src="art/garden-fellowship.jpg" alt="Illustration of young friends reading together in a tropical courtyard" width="1500" height="844" fetchpriority="high">
-        <img class="leaf-sticker" src="art/tropical-sticker.png" alt="" width="350" height="350">
+        <a class="hero-next" href="#room/${roomIds[1]}"><span>${icon('book-bible')}</span><span><strong>${events[1].title}</strong><small>${events[1].time}</small></span>${icon('arrow-right')}</a>
       </figure>
     </section>
     <div class="ticker" aria-hidden="true">
