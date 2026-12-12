@@ -1,0 +1,578 @@
+const events = [
+  { title: 'Evening Fellowship', time: '15 minutes', kind: 'Fellowship', icon: 'hands-praying', color: '#f9dea2', passage: 'Psalm 133:1', prompt: 'Share one thing you are grateful for this week.' },
+  { title: 'Walking by Faith', time: 'Sunday · 9:00 AM WAT', kind: 'Sunday School', icon: 'book-bible', color: '#e5dbff', passage: 'Hebrews 11:1–6', prompt: 'What does trusting God look like in your week?' },
+  { title: 'Ministry Team Meeting', time: 'Tuesday · 7:00 PM WAT', kind: 'Church Meeting', icon: 'people-group', color: '#d9edb9', passage: 'Meeting agenda', prompt: 'Review Sunday’s plans and confirm who is leading each activity.' },
+  { title: 'Midweek Prayer', time: 'Wednesday · 6:30 PM WAT', kind: 'Fellowship', icon: 'hands-praying', color: '#f9dea2', passage: 'Philippians 4:6', prompt: 'Take a moment to pray for someone in your community.' }
+];
+
+const roomIds = ['evening-fellowship', 'sunday-school', 'ministry-meeting', 'midweek-prayer'];
+const samplePeople = [
+  { name: 'Grace', initials: 'G', role: 'Host', color: '#ffdb73' },
+  { name: 'Daniel', initials: 'D', role: 'Participant', color: '#c5b3ff' },
+  { name: 'Esther', initials: 'E', role: 'Participant', color: '#bdeb83' },
+  { name: 'You', initials: 'Y', role: 'You', color: '#ff9fcc' }
+];
+
+const main = document.querySelector('main');
+const island = document.querySelector('.island');
+const tabs = [...island.querySelectorAll('[data-page]')];
+const soundButton = document.querySelector('#sound');
+const dialog = document.querySelector('#room-dialog');
+const roomContent = document.querySelector('#room-content');
+let audio;
+let soundEnabled = false;
+let lastTone = 0;
+let roomMic = false;
+let roomHand = false;
+let lastClassTool = 'layer-group';
+let roomMessages = [];
+let roomQuestions = [];
+
+const icon = name => '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i>';
+const intro = (label, title, copy) => '<div class="intro"><p class="eyebrow">' + label + '</p><h1>' + title + '</h1><p>' + copy + '</p></div>';
+
+function rows(items, action = 'event') {
+  return '<div class="event-list">' + items.map(event =>
+    '<button class="event" data-' + action + '="' + events.indexOf(event) + '"><span class="event-main"><span class="event-icon" style="--event:' + event.color + '">' + icon(event.icon) +
+    '</span><span><strong>' + event.title + '</strong><small>' + (action === 'note' ? event.passage : event.kind + ' · ' + event.time) +
+    '</small></span></span>' + icon('chevron-right') + '</button>'
+  ).join('') + '</div>';
+}
+
+const weekday = new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' });
+const month = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const demoSchedule = [
+  { event: 1, day: 0, label: '9:00 AM', minute: 540 },
+  { event: 2, day: 2, label: '7:00 PM', minute: 1140 },
+  { event: 3, day: 3, label: '6:30 PM', minute: 1110 }
+];
+const dayMilliseconds = 86400000;
+let selectedDay;
+
+function lagosNow() {
+  // West Africa Time is UTC+1. Use UTC date methods on the shifted clock.
+  return new Date(Date.now() + 3600000);
+}
+
+function calendar() {
+  const now = lagosNow();
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const currentWeekStart = today - now.getUTCDay() * dayMilliseconds;
+  const finalSession = demoSchedule.at(-1);
+  const finalSessionTime = currentWeekStart + finalSession.day * dayMilliseconds + finalSession.minute * 60000;
+  const active = selectedDay ?? (now.getTime() > finalSessionTime ? currentWeekStart + 7 * dayMilliseconds : today);
+  const start = active - new Date(active).getUTCDay() * dayMilliseconds;
+  const days = Array.from({ length: 7 }, (_, i) => new Date(start + i * dayMilliseconds));
+  const schedule = demoSchedule.map(session => ({
+    ...session, date: days[session.day], details: events[session.event]
+  }));
+  const upcoming = schedule.find(session => session.date.getTime() >= active &&
+    session.date.getTime() + session.minute * 60000 >= now.getTime());
+  const weekLabel = start === currentWeekStart ? 'This week' : start === currentWeekStart + 7 * dayMilliseconds ? 'Next week' : 'Sessions this week';
+  return `<div class="calendar-lobby">
+    <div class="calendar-heading"><h1>Calendar</h1><p>${icon('globe')} <span>West Africa Time</span> (WAT)</p></div>
+    <section class="week-calendar" aria-label="Weekly calendar">
+      <div class="week-title"><h2 aria-live="polite">${month.format(days[3])}</h2><button type="button" data-calendar-day="${today}" data-calendar-control="today">Today</button></div>
+      <div class="week-row">
+        <button type="button" class="week-arrow" data-calendar-day="${active - 7 * dayMilliseconds}" data-calendar-control="previous" aria-label="Previous week">${icon('chevron-left')}</button>
+        <div class="week-days">
+          ${days.map((date, i) => {
+            const session = schedule.find(item => item.day === i);
+            return `<button type="button" class="calendar-day" data-calendar-day="${date.getTime()}" aria-pressed="${date.getTime() === active}" ${date.getTime() === today ? 'aria-current="date"' : ''} aria-label="${weekday.format(date)}, ${date.getUTCDate()} ${month.format(date)}${session ? ', ' + session.details.title : ''}">
+              <span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong>
+              <span class="calendar-dot" style="--dot:${session?.details.color ?? 'transparent'}" aria-hidden="true"></span>
+            </button>`;
+          }).join('')}
+        </div>
+        <button type="button" class="week-arrow" data-calendar-day="${active + 7 * dayMilliseconds}" data-calendar-control="next" aria-label="Next week">${icon('chevron-right')}</button>
+      </div>
+    </section>
+    <div class="calendar-grid">
+      <section aria-labelledby="week-sessions">
+        <h2 id="week-sessions">${weekLabel}</h2>
+        <div class="event-list">${schedule.map(({ event, date, details, label }) => `
+          <a class="event calendar-event" href="#room/${roomIds[event]}">
+            <time class="event-date" datetime="${date.toISOString().slice(0, 10)}"><span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong></time>
+            <span class="event-icon" style="--event:${details.color}">${icon(details.icon)}</span>
+            <span class="calendar-event-name"><strong>${details.title}</strong><small>${details.kind}</small></span>
+            <span class="event-time">${label}</span>${icon('chevron-right')}
+          </a>`).join('')}</div>
+        <p class="calendar-demo">Sample weekly schedule</p><a class="learn-entry" href="#learn">${icon('book-open')} Continue learning</a>
+      </section>
+      <section class="up-next" aria-labelledby="up-next-title">
+        <img src="art/chapel-hills.jpg" alt="" width="1200" height="500">
+        <div class="up-next-content">
+          <div><p class="eyebrow">Up next</p><h2 id="up-next-title">${upcoming?.details.title ?? 'No more sessions this week'}</h2>
+          ${upcoming ? `<p>${upcoming.date.getTime() === today ? 'Today' : weekday.format(upcoming.date) + ' ' + upcoming.date.getUTCDate()} · ${upcoming.label}</p>` : ''}</div>
+          ${upcoming ? `<a class="primary" href="#room/${roomIds[upcoming.event]}">Join room ${icon('arrow-right')}</a>` :
+            '<button class="primary" data-calendar-day="' + (active + 7 * dayMilliseconds) + '">Next week</button>'}
+        </div>
+      </section>
+    </div>
+  </div>`;
+}
+
+const roomArt = ['room-fellowship.jpg', 'room-sunday.jpg', 'room-meeting.jpg', 'room-prayer.jpg'];
+const roomCategories = ['All rooms', 'Fellowship', 'Sunday School', 'Church Meeting'];
+let roomFilter = 0;
+
+function roomsDirectory() {
+  const entries = events.map((event, index) => ({ event, index })).filter(({ event }) =>
+    roomFilter === 0 || event.kind === roomCategories[roomFilter]);
+  return `<div class="rooms-directory">
+    <div class="calendar-heading"><h1>Rooms</h1><p>${icon('globe')} <span>West Africa Time</span> (WAT)</p></div>
+    <div class="room-filters" role="group" aria-label="Filter rooms">
+      ${roomCategories.map((label, index) => `<button type="button" data-room-filter="${index}" aria-pressed="${index === roomFilter}">${label}</button>`).join('')}
+    </div>
+    <div class="room-directory-grid">
+      ${entries.map(({ event, index }) => `<article class="room-directory-card">
+        <img src="art/${roomArt[index]}" alt="" width="884" height="441">
+        <div class="room-directory-copy">
+          <p class="room-category" style="--room-color:${event.color}">${event.kind}</p>
+          <h2>${event.title}</h2>
+          <p class="room-time">${icon('clock')} ${event.time.replace(/ WAT$/, '')}</p>
+          <a class="room-preview" href="#room/${roomIds[index]}" aria-label="Preview ${event.title}">Preview room ${icon('arrow-right')}</a>
+        </div>
+      </article>`).join('')}
+    </div>
+  </div>`;
+}
+
+const noteDetails = [
+  { summary: 'We opened with gratitude and reflected on how fellowship helps us care for one another throughout the week.' },
+  {
+    quote: 'Now faith is the substance of things hoped for, the evidence of things not seen.',
+    citation: 'Hebrews 11:1 (KJV)',
+    summary: 'Faith means trusting God even when we cannot see the outcome. Noah acted on that trust when he built the ark.',
+    reflection: 'What step of faith can you take this week?'
+  },
+  { summary: 'Review the plans for Sunday and agree who will lead each activity.', heading: 'Next steps' },
+  { summary: 'Bring your needs to God in prayer and give thanks. Take time to pray for someone in the community.' }
+];
+let selectedNote = 1;
+let noteSearch = '';
+const savedNotesKey = 'abide-saved-notes';
+const savedNotes = new Set(readSavedNotes());
+
+function readSavedNotes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedNotesKey) || '[]');
+    return Array.isArray(saved) ? saved.filter(id => roomIds.includes(id)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function noteList() {
+  const term = noteSearch.trim().toLowerCase();
+  const matches = events.map((event, index) => ({ event, index })).filter(({ event, index }) =>
+    [event.title, event.passage, event.kind, noteDetails[index].summary, noteDetails[index].quote ?? '']
+      .some(value => value.toLowerCase().includes(term)));
+  return matches.length ? matches.map(({ event, index }) =>
+    `<button class="note-item" type="button" data-note-select="${index}" aria-controls="note-reading" ${selectedNote === index ? 'aria-current="true"' : ''}>
+      <img src="art/${roomArt[index]}" alt="" width="76" height="76">
+      <span><strong>${event.title}</strong><small>${event.passage}${savedNotes.has(roomIds[index]) ? ' · Bookmarked' : ''}</small></span>
+      ${icon('chevron-right')}
+    </button>`).join('') : '<p class="notes-empty" role="status">No notes match your search.</p>';
+}
+
+function noteReading() {
+  const event = events[selectedNote];
+  const note = noteDetails[selectedNote];
+  const saved = savedNotes.has(roomIds[selectedNote]);
+  return `<img class="note-banner" src="art/${roomArt[selectedNote]}" alt="" width="884" height="441">
+    <div class="note-body">
+      <div class="note-title-row">
+        <div><h2 tabindex="-1">${event.title}</h2><p class="note-reference">${icon('book-open')} ${event.passage}</p></div>
+        <button class="note-bookmark" type="button" data-note-bookmark aria-label="Bookmark ${event.title}" aria-pressed="${saved}" title="${saved ? 'Remove bookmark' : 'Bookmark note'}">${icon('bookmark')}</button>
+      </div>
+      ${note.quote ? `<blockquote class="note-quote"><p>“${note.quote}”</p><cite>${note.citation}</cite></blockquote>` : ''}
+      <div class="note-summary"><h3>Session notes</h3><p>${note.summary}</p></div>
+      <div class="note-reflection">${icon('pen')}<div><h3>${note.heading || 'Reflection'}</h3><p>${note.reflection || event.prompt}</p></div></div>
+    </div>`;
+}
+
+function notesPage() {
+  return `<div class="notes-page">
+    <div class="calendar-heading notes-heading"><h1>Notes</h1><a class="primary" href="#learn">${icon('book-open')} Open learning workspace</a></div>
+    <div class="notes-layout">
+      <aside class="notes-sidebar" aria-label="Session note list">
+        <label class="notes-search">${icon('magnifying-glass')}<input type="search" aria-label="Search notes" placeholder="Search notes" data-notes-search></label>
+        <div class="notes-list">${noteList()}</div>
+      </aside>
+      <article class="note-reading" id="note-reading" aria-label="Selected session note">${noteReading()}</article>
+    </div>
+    <p class="notes-status" role="status"></p>
+  </div>`;
+}
+
+const pages = {
+  home: calendar,
+  rooms: roomsDirectory,
+  calendar,
+  notes: notesPage,
+  learn: () => window.abideLearning.markup()
+};
+
+function renderLanding() {
+  document.title = 'Abide — Faith grows together';
+  main.innerHTML = `<div class="landing view">
+    <section class="landing-hero" aria-labelledby="landing-title">
+      <div class="landing-copy">
+        <p class="eyebrow">Your church online</p>
+        <h1 id="landing-title">Faith grows<br><em>together.</em></h1>
+        <p>Make time for God and each other. Drop into a short fellowship, get into Scripture, or catch up with your ministry team.</p>
+        <a class="primary" href="#rooms">${icon('door-open')} Explore rooms</a>
+      </div>
+      <figure class="landing-visual">
+        <img class="landing-scene" src="art/garden-fellowship.jpg" alt="Illustration of young friends reading together in a tropical courtyard" width="1500" height="844" fetchpriority="high">
+        <img class="leaf-sticker" src="art/tropical-sticker.png" alt="" width="350" height="350">
+      </figure>
+    </section>
+    <section class="landing-rooms" aria-labelledby="landing-rooms-title">
+      <div class="landing-section-head"><h2 id="landing-rooms-title">Find your room.</h2><a href="#calendar">See what’s coming up</a></div>
+      <div class="landing-cards">
+        <a href="#room/evening-fellowship" style="--card:#ffdc75">${icon('hands-praying')}<h3>Fellowship</h3><p>Take 15 minutes for prayer and conversation.</p><span>Preview fellowship</span></a>
+        <a href="#room/sunday-school" style="--card:#cab8ff">${icon('book-bible')}<h3>Sunday School</h3><p>Open the Bible, ask questions, and grow together.</p><span>Preview the classroom</span></a>
+        <a href="#room/ministry-meeting" style="--card:#e1f17c">${icon('people-group')}<h3>Church Meetings</h3><p>Bring your ministry team together and agree on what’s next.</p><span>Preview a meeting</span></a>
+      </div>
+    </section>
+    <section class="landing-close" aria-labelledby="landing-close-title">
+      <div><h2 id="landing-close-title">Come as you are.</h2><a class="primary" href="#home">${icon('house')} Open Abide</a></div>
+      <img src="art/church-sticker.png" alt="Church building sticker with a blue steeple and tropical leaves" width="600" height="600" loading="lazy">
+    </section>
+  </div>`;
+}
+
+function render() {
+  const route = location.hash.slice(1);
+  const noteIndex = route.startsWith('notes/') ? roomIds.indexOf(route.slice(6)) : -1;
+  const requested = noteIndex >= 0 ? 'notes' : route;
+  if (noteIndex >= 0) {
+    selectedNote = noteIndex;
+    noteSearch = '';
+  }
+  const onLanding = !requested || requested === 'welcome';
+  const shell = document.querySelector('.shell');
+  shell.classList.toggle('landing-open', onLanding);
+  shell.classList.remove('dashboard-open');
+  if (onLanding) {
+    shell.classList.remove('classroom-open');
+    island.hidden = true;
+    renderLanding();
+    return;
+  }
+  const roomIndex = requested.startsWith('room/') ? roomIds.indexOf(requested.slice(5)) : -1;
+  island.hidden = roomIndex !== -1;
+  document.querySelector('.shell').classList.toggle('classroom-open', roomIndex !== -1);
+  if (roomIndex !== -1) {
+    roomMic = false;
+    roomHand = false;
+    lastClassTool = 'layer-group';
+    roomMessages = [];
+    roomQuestions = [];
+    renderClassroom(events[roomIndex]);
+    return;
+  }
+  document.title = 'Abide — Church together';
+  const page = Object.hasOwn(pages, requested) ? requested : 'home';
+  shell.classList.add('dashboard-open');
+  main.innerHTML = '<div class="view">' + pages[page]() + '</div>';
+  const noteInput = main.querySelector('[data-notes-search]');
+  if (noteInput) noteInput.value = noteSearch;
+  if (noteIndex >= 0) main.querySelector('#note-reading h2')?.focus({ preventScroll: true });
+  for (const tab of tabs) {
+    if (tab.dataset.page === (page === 'learn' ? 'notes' : page)) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+}
+
+function tone(index = 0) {
+  if (!soundEnabled || audio?.state !== 'running' || performance.now() - lastTone < 85) return;
+  lastTone = performance.now();
+  const oscillator = audio.createOscillator();
+  const volume = audio.createGain();
+  const now = audio.currentTime;
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime([440, 523, 587, 659][index], now);
+  volume.gain.setValueAtTime(.001, now);
+  volume.gain.exponentialRampToValueAtTime(.05, now + .02);
+  volume.gain.exponentialRampToValueAtTime(.001, now + .13);
+  oscillator.connect(volume).connect(audio.destination);
+  oscillator.start(now);
+  oscillator.stop(now + .14);
+}
+
+soundButton.addEventListener('click', async () => {
+  if (!soundEnabled) {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audio ||= new AudioContext();
+      await audio.resume();
+    } catch {
+      soundButton.title = 'Audio is unavailable in this browser';
+      return;
+    }
+  }
+  soundEnabled = !soundEnabled;
+  soundButton.setAttribute('aria-pressed', soundEnabled);
+  soundButton.innerHTML = icon(soundEnabled ? 'volume-high' : 'volume-xmark');
+  tone();
+});
+
+tabs.forEach((tab, index) => {
+  tab.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') {
+      tone(index);
+    }
+  });
+  tab.addEventListener('click', () => {
+    location.hash = tab.dataset.page;
+    tone(index);
+  });
+});
+
+function avatar(person) {
+  return '<span class="avatar" style="--avatar:' + person.color + '" aria-hidden="true">' + person.initials + '</span>';
+}
+
+function renderClassroom(event) {
+  document.title = event.title + ' — Abide';
+  main.innerHTML = `<div class="view classroom">
+    <div class="classroom-heading">
+      <a class="back-link" href="#rooms">${icon('chevron-left')} All rooms</a>
+      <p class="eyebrow">${event.kind} · Demo classroom</p>
+      <h1 tabindex="-1">${event.title}</h1>
+    </div>
+    <div class="classroom-grid">
+      <aside class="class-menu" aria-label="Room menu">
+        <nav aria-label="Classroom sections">
+          <button data-class-section="board" aria-current="true">${icon('chalkboard')} Board</button>
+          <button data-class-section="notes">${icon('book-open')} Notes</button>
+          <button data-class-section="people">${icon('users')} People</button>
+          <a class="class-learn-link" href="#learn">${icon('book-open')} Learn</a>
+        </nav>
+      </aside>
+      <div class="class-stage" id="class-stage"></div>
+    </div>
+    <nav class="class-island" aria-label="Classroom tools">
+      <button type="button" data-class-section="people" class="roster-toggle" aria-controls="class-stage" aria-label="Show demo participants">
+        <span class="avatar-stack">${samplePeople.slice(0, 3).map(avatar).join('')}</span>
+        <strong>${samplePeople.length} in class</strong>
+      </button>
+      <div class="dock-controls">
+        <button type="button" class="dock-control" data-mic aria-pressed="false" aria-label="Demo microphone" title="Demo microphone">${icon('microphone-slash')}<span>Mic</span></button>
+        <button type="button" class="dock-control" data-hand aria-pressed="false" aria-label="Raise hand" title="Raise hand">${icon('hand')}<span>Hand</span></button>
+        <button type="button" class="dock-control" data-dock-toggle aria-expanded="false" aria-controls="class-dock-tools" aria-label="Show class tools">${icon('layer-group')}<span>Tools</span></button>
+      </div>
+      <div class="dock-tools" id="class-dock-tools" hidden>
+        <button data-class-section="chat" data-tool-icon="comments" aria-controls="class-stage">${icon('comments')} Chat</button>
+        <button data-class-section="questions" data-tool-icon="circle-question" aria-controls="class-stage">${icon('circle-question')} Questions</button>
+        <button data-class-section="notes" data-tool-icon="book-open" aria-controls="class-stage">${icon('book-open')} Notes</button>
+      </div>
+    </nav>
+  </div>`;
+  showSection('board', event);
+  main.querySelector('h1').focus({ preventScroll: true });
+}
+
+function showSection(section, event) {
+  const stage = main.querySelector('#class-stage');
+  window.abideBoard.clearMedia();
+  for (const button of main.querySelectorAll('.class-menu [data-class-section]')) {
+    if (button.dataset.classSection === section) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  }
+  if (section === 'people') {
+    stage.innerHTML = '<h2>People in class</h2><p class="detail">Sample roster for this classroom preview.</p><ul class="roster-list">' +
+      samplePeople.map(person => '<li>' + avatar(person) + '<span><strong>' + person.name + '</strong><small>' + person.role +
+        (person.role === 'You' && roomHand ? ' · Hand raised' : '') + '</small></span></li>').join('') + '</ul>';
+  } else if (section === 'chat' || section === 'questions') {
+    const isChat = section === 'chat';
+    const entries = isChat ? roomMessages : roomQuestions;
+    stage.innerHTML = '<h2>' + (isChat ? 'Class chat' : 'Questions') + '</h2><p class="detail">Entries are visible only in this demo session.</p>' +
+      '<ul class="class-entries" aria-live="polite"></ul><form class="class-entry-form" data-entry="' + section + '">' +
+      '<label for="class-entry">' + (isChat ? 'Message' : 'Question') + '</label><input id="class-entry" name="entry" maxlength="400" required>' +
+      '<button class="primary">Send</button></form>';
+    for (const entry of entries) {
+      const item = document.createElement('li');
+      item.textContent = entry;
+      stage.querySelector('.class-entries').append(item);
+    }
+  } else if (section === 'notes') {
+    const sessionPath = '#notes/' + roomIds[events.indexOf(event)];
+    stage.innerHTML = '<h2>Session notes</h2><p class="detail"><strong>' + event.passage + '</strong></p><p class="detail">' + event.prompt + '</p>' +
+      '<a class="learn-entry" href="' + sessionPath + '">' + icon('book-open') + ' Read full session notes</a>';
+  } else {
+    stage.innerHTML = '<h2>' + (event.kind === 'Church Meeting' ? 'Meeting board' : 'Class board') +
+      '</h2><div id="abide-class-board"></div>';
+    const index = events.indexOf(event);
+    window.abideBoard.activate(event, roomIds[index], noteDetails[index]?.quote);
+  }
+  stage.firstElementChild.tabIndex = -1;
+}
+
+function showNote(event) {
+  roomContent.innerHTML = '<div class="dialog-head"><div><p class="eyebrow">Session notes</p><h2 id="room-title">' + event.title +
+    '</h2></div><button class="icon-button" data-close aria-label="Close">' + icon('xmark') + '</button></div>' +
+    '<div class="board"><strong>' + event.passage + '</strong><p>' + event.prompt + '</p></div>';
+  dialog.showModal();
+}
+
+function setClassDock(open) {
+  const toggle = main.querySelector('[data-dock-toggle]');
+  toggle.setAttribute('aria-expanded', open);
+  toggle.setAttribute('aria-label', open ? 'Hide class tools' : 'Show class tools');
+  toggle.innerHTML = icon(open ? 'xmark' : lastClassTool) + '<span>Tools</span>';
+  main.querySelector('#class-dock-tools').hidden = !open;
+}
+
+main.addEventListener('keydown', event => {
+  const toggle = main.querySelector('[data-dock-toggle][aria-expanded="true"]');
+  if (event.key === 'Escape' && toggle) {
+    setClassDock(false);
+    toggle.focus();
+  }
+});
+
+main.addEventListener('submit', event => {
+  const form = event.target.closest('[data-entry]');
+  if (!form) return;
+  event.preventDefault();
+  const entry = form.elements.entry.value.trim();
+  if (!entry) return;
+  const section = form.dataset.entry;
+  (section === 'chat' ? roomMessages : roomQuestions).push(entry);
+  showSection(section, events[roomIds.indexOf(location.hash.slice(6))]);
+  main.querySelector('#class-entry').focus();
+});
+
+main.addEventListener('input', event => {
+  if (!event.target.matches('[data-notes-search]')) return;
+  noteSearch = event.target.value;
+  main.querySelector('.notes-list').innerHTML = noteList();
+});
+
+function updateNote() {
+  main.querySelector('.notes-list').innerHTML = noteList();
+  main.querySelector('#note-reading').innerHTML = noteReading();
+}
+
+main.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const roomIndex = roomIds.indexOf(location.hash.slice(6));
+  if (button.dataset.noteSelect !== undefined) {
+    selectedNote = Number(button.dataset.noteSelect);
+    history.replaceState(null, '', '#notes/' + roomIds[selectedNote]);
+    updateNote();
+    main.querySelector('#note-reading h2').focus();
+  } else if (button.hasAttribute('data-note-bookmark')) {
+    const noteId = roomIds[selectedNote];
+    if (savedNotes.has(noteId)) savedNotes.delete(noteId);
+    else savedNotes.add(noteId);
+    let savedToDevice = true;
+    try {
+      localStorage.setItem(savedNotesKey, JSON.stringify([...savedNotes]));
+    } catch {
+      savedToDevice = false;
+    }
+    updateNote();
+    main.querySelector('[data-note-bookmark]').focus({ preventScroll: true });
+    main.querySelector('.notes-status').textContent = savedToDevice ?
+      (savedNotes.has(noteId) ? 'Note bookmarked.' : 'Bookmark removed.') : 'Bookmark updated for this visit only.';
+  } else if (button.dataset.roomFilter !== undefined) {
+    roomFilter = Number(button.dataset.roomFilter);
+    main.querySelector('.view').innerHTML = roomsDirectory();
+    main.querySelector('[data-room-filter][aria-pressed="true"]')?.focus({ preventScroll: true });
+  } else if (button.dataset.calendarDay !== undefined) {
+    selectedDay = Number(button.dataset.calendarDay);
+    const control = button.dataset.calendarControl;
+    main.querySelector('.view').innerHTML = calendar();
+    const selector = control ? '[data-calendar-control="' + control + '"]' : '.calendar-day[aria-pressed="true"]';
+    main.querySelector(selector)?.focus({ preventScroll: true });
+  } else if (button.dataset.go) location.hash = button.dataset.go;
+  else if (button.dataset.event !== undefined) location.hash = 'room/' + roomIds[button.dataset.event];
+  else if (button.dataset.note !== undefined) showNote(events[button.dataset.note]);
+  else if (button.hasAttribute('data-dock-toggle')) setClassDock(button.getAttribute('aria-expanded') !== 'true');
+  else if (button.dataset.classSection && roomIndex >= 0) {
+    if (button.dataset.toolIcon) lastClassTool = button.dataset.toolIcon;
+    setClassDock(false);
+    showSection(button.dataset.classSection, events[roomIndex]);
+    main.querySelector('#class-stage h2').focus();
+  } else if (button.hasAttribute('data-mic')) {
+    roomMic = !roomMic;
+    button.setAttribute('aria-pressed', roomMic);
+    button.innerHTML = icon(roomMic ? 'microphone' : 'microphone-slash') + '<span>Mic</span>';
+  } else if (button.hasAttribute('data-hand')) {
+    roomHand = !roomHand;
+    button.setAttribute('aria-pressed', roomHand);
+    button.setAttribute('aria-label', roomHand ? 'Lower hand' : 'Raise hand');
+    if (roomIndex >= 0 && main.querySelector('[data-class-section="people"][aria-current]')) {
+      showSection('people', events[roomIndex]);
+    }
+  }
+  tone();
+});
+
+roomContent.addEventListener('click', event => {
+  if (event.target.closest('[data-close]')) dialog.close();
+});
+
+const finder = document.querySelector('#finder');
+const finderInput = finder.querySelector('input');
+const finderResults = finder.querySelector('.finder-results');
+const quickLinks = [
+  ...events.flatMap((event, index) => [
+    { title: event.title, detail: event.kind, icon: event.icon, href: '#room/' + roomIds[index] },
+    { title: event.title, detail: 'Session notes · ' + event.passage, icon: 'book-open', href: '#notes/' + roomIds[index] }
+  ]),
+  { title: 'Learning workspace', detail: 'Lessons, flashcards, and review', icon: 'book-open', href: '#learn' },
+  { title: 'Weekly calendar', detail: 'Upcoming sessions', icon: 'calendar-days', href: '#calendar' }
+];
+
+function updateFinder() {
+  const terms = finderInput.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const items = quickLinks.filter(item => terms.every(term => (item.title + ' ' + item.detail).toLowerCase().includes(term)));
+  finderResults.innerHTML = items.length ? items.map(item =>
+    '<a href="' + item.href + '">' + icon(item.icon) + '<span><strong>' + item.title + '</strong><small>' + item.detail + '</small></span></a>'
+  ).join('') : '<p role="status">No rooms or notes match your search.</p>';
+}
+
+function openFinder() {
+  if (finder.open) return;
+  finderInput.value = '';
+  updateFinder();
+  finder.showModal();
+}
+
+document.querySelector('[data-open-finder]').addEventListener('click', openFinder);
+finder.querySelector('[data-close-finder]').addEventListener('click', () => finder.close());
+finderInput.addEventListener('input', updateFinder);
+finder.addEventListener('click', event => {
+  if (event.target.closest('.finder-results a')) finder.close();
+});
+finder.addEventListener('keydown', event => {
+  const results = [...finderResults.querySelectorAll('a')];
+  if (event.key === 'Enter' && event.target === finderInput && results.length) {
+    event.preventDefault();
+    results[0].click();
+  } else if (['ArrowDown', 'ArrowUp'].includes(event.key) && results.length) {
+    const index = results.indexOf(document.activeElement);
+    const next = event.key === 'ArrowDown' ? (index + 1) % results.length : index <= 0 ? results.length - 1 : index - 1;
+    event.preventDefault();
+    results[next].focus();
+  }
+});
+document.addEventListener('keydown', event => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    openFinder();
+  }
+});
+
+window.addEventListener('hashchange', () => {
+  render();
+  window.scrollTo(0, 0);
+});
+render();
