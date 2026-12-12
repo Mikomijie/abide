@@ -1,8 +1,8 @@
 const events = [
   { title: 'Evening Fellowship', time: '15 minutes', kind: 'Fellowship', icon: 'hands-praying', color: '#f9dea2', passage: 'Psalm 133:1', prompt: 'Share one thing you are grateful for this week.' },
-  { title: 'Walking by Faith', time: 'Sunday · 9:00 AM WAT', kind: 'Sunday School', icon: 'book-bible', color: '#e5dbff', passage: 'Hebrews 11:1–6', prompt: 'What does trusting God look like in your week?' },
-  { title: 'Ministry Team Meeting', time: 'Tuesday · 7:00 PM WAT', kind: 'Church Meeting', icon: 'people-group', color: '#d9edb9', passage: 'Meeting agenda', prompt: 'Review Sunday’s plans and confirm who is leading each activity.' },
-  { title: 'Midweek Prayer', time: 'Wednesday · 6:30 PM WAT', kind: 'Fellowship', icon: 'hands-praying', color: '#f9dea2', passage: 'Philippians 4:6', prompt: 'Take a moment to pray for someone in your community.' }
+  { title: 'Walking by Faith', time: 'Sunday, 9:00 AM WAT', kind: 'Sunday School', icon: 'book-bible', color: '#e5dbff', passage: 'Hebrews 11:1–6', prompt: 'What does trusting God look like in your week?' },
+  { title: 'Ministry Team Meeting', time: 'Tuesday, 7:00 PM WAT', kind: 'Church Meeting', icon: 'people-group', color: '#d9edb9', passage: 'Meeting agenda', prompt: 'Review Sunday’s plans and confirm who is leading each activity.' },
+  { title: 'Midweek Prayer', time: 'Wednesday, 6:30 PM WAT', kind: 'Fellowship', icon: 'hands-praying', color: '#f9dea2', passage: 'Philippians 4:6', prompt: 'Take a moment to pray for someone in your community.' }
 ];
 
 const roomIds = ['evening-fellowship', 'sunday-school', 'ministry-meeting', 'midweek-prayer'];
@@ -26,7 +26,6 @@ const newClassroom = () => ({ dock: 'closed', mic: 'muted', hand: 'down', lastTo
 let room = newClassroom();
 
 const icon = name => '<i class="fa-solid fa-' + name + '" aria-hidden="true"></i>';
-const intro = (label, title, copy) => '<div class="intro"><p class="eyebrow">' + label + '</p><h1>' + title + '</h1><p>' + copy + '</p></div>';
 
 function rows(items, action = 'event') {
   return '<div class="event-list">' + items.map(event =>
@@ -65,48 +64,95 @@ function calendar() {
   }));
   const upcoming = schedule.find(session => session.date.getTime() >= active &&
     session.date.getTime() + session.minute * 60000 >= now.getTime());
-  const weekLabel = start === currentWeekStart ? 'This week' : start === currentWeekStart + 7 * dayMilliseconds ? 'Next week' : 'Sessions this week';
+  const dayLong = new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const picked = schedule.filter(session => session.date.getTime() === active);
+  const nextAfter = schedule.find(session => session.date.getTime() > active) ?? schedule[0];
+  const going = (event) => samplePeople.slice(0, 3 + (event % 2));
+  const startsAt = session => session.date.getTime() + session.minute * 60000 - 3600000;
+  const agendaCard = session => {
+    const { event, date, details, label } = session;
+    const people = going(event);
+    return `<article class="agenda-card" style="--room:${details.color}">
+      <img src="art/${roomArt[event]}" alt="" width="1200" height="800" loading="lazy">
+      <div class="agenda-body">
+        <h3>${details.title}</h3>
+        <p class="agenda-when">${label} for ${details.kind === 'Church Meeting' ? 'about an hour' : '45 minutes'}, ${details.kind} room. Bring <strong>${details.passage}</strong>.</p>
+        <p class="agenda-prompt">${details.prompt}</p>
+        <p class="agenda-people"><span class="avatar-stack">${people.map(avatar).join('')}</span> ${people[0].name} and ${people.length - 1} others are going</p>
+        <div class="agenda-actions">
+          <a class="primary" href="#room/${roomIds[event]}">Join room ${icon('arrow-right')}</a>
+          <button type="button" class="ghost-button" data-add-calendar="${event}" data-start="${startsAt(session)}">${icon('calendar-plus')} Add to my calendar</button>
+          <a class="ghost-button" href="#notes/${roomIds[event]}">${icon('book-open')} Notes</a>
+        </div>
+      </div>
+    </article>`;
+  };
   return `<div class="calendar-lobby">
     <div class="calendar-heading"><h1>Calendar</h1><p>${icon('globe')} <span>West Africa Time</span> (WAT)</p></div>
-    <section class="week-calendar" aria-label="Weekly calendar">
+    ${upcoming ? `<section class="countdown" style="--room:${upcoming.details.color}" aria-labelledby="up-next-title">
+      <img src="art/cathedral-lagos.webp" alt="" width="1200" height="500">
+      <div class="countdown-copy">
+        <h2 id="up-next-title">Next up, ${upcoming.details.title}</h2>
+        <p>${upcoming.date.getTime() === today ? 'Today' : dayLong.format(upcoming.date)} at ${upcoming.label}. Read <strong>${upcoming.details.passage}</strong> before you come.</p>
+        <div class="countdown-clock" data-countdown="${startsAt(upcoming)}" role="timer" aria-label="Time until it starts">${clock(startsAt(upcoming))}</div>
+        <div class="agenda-actions">
+          <a class="primary" href="#room/${roomIds[upcoming.event]}">Join room ${icon('arrow-right')}</a>
+          <button type="button" class="ghost-button on-dark" data-add-calendar="${upcoming.event}" data-start="${startsAt(upcoming)}">${icon('calendar-plus')} Add to my calendar</button>
+        </div>
+      </div>
+    </section>` : ''}
+    <section class="week-planner" aria-label="Week of ${dayLong.format(days[0])}">
       <div class="week-bar">
         <button type="button" class="week-arrow" data-calendar-day="${active - 7 * dayMilliseconds}" data-calendar-control="previous" aria-label="Previous week">${icon('chevron-left')}</button>
         <div class="week-title"><h2 aria-live="polite">${month.format(days[3])}</h2><button type="button" data-calendar-day="${today}" data-calendar-control="today">Today</button></div>
         <button type="button" class="week-arrow" data-calendar-day="${active + 7 * dayMilliseconds}" data-calendar-control="next" aria-label="Next week">${icon('chevron-right')}</button>
       </div>
-      <div class="week-days">
-          ${days.map((date, i) => {
-            const session = schedule.find(item => item.day === i);
-            return `<button type="button" class="calendar-day" data-calendar-day="${date.getTime()}" aria-pressed="${date.getTime() === active}" ${date.getTime() === today ? 'aria-current="date"' : ''} aria-label="${weekday.format(date)}, ${date.getUTCDate()} ${month.format(date)}${session ? ', ' + session.details.title : ''}">
-              <span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong>
-              <span class="calendar-dot" style="--dot:${session?.details.color ?? 'transparent'}" aria-hidden="true"></span>
-            </button>`;
-          }).join('')}
+      <div class="planner-days">
+        ${days.map((date, i) => {
+          const session = schedule.find(item => item.day === i);
+          const isToday = date.getTime() === today;
+          return `<button type="button" class="planner-day${session ? ' has-session' : ''}" data-calendar-day="${date.getTime()}" aria-pressed="${date.getTime() === active}" ${isToday ? 'aria-current="date"' : ''} aria-label="${dayLong.format(date)}${isToday ? ', today' : ''}${session ? ', ' + session.details.title + ' at ' + session.label : ', nothing planned'}">
+            <span class="planner-date"><span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong></span>
+            ${session ? `<span class="planner-session" style="--room:${session.details.color}"><i class="fa-solid fa-${session.details.icon}" aria-hidden="true"></i><span><b>${session.details.title}</b><small>${session.label}</small></span></span>` : '<span class="planner-free" aria-hidden="true"></span>'}
+          </button>`;
+        }).join('')}
       </div>
     </section>
-    <div class="calendar-grid">
-      <h2 id="week-sessions">${weekLabel}</h2>
-      <section aria-labelledby="week-sessions">
-        <div class="event-list">${schedule.map(({ event, date, details, label }) => `
-          <a class="event calendar-event${date.getTime() === active ? ' is-selected' : ''}" href="#room/${roomIds[event]}">
-            <time class="event-date" datetime="${date.toISOString().slice(0, 10)}"><span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong></time>
-            <span class="event-icon" style="--event:${details.color}">${icon(details.icon)}</span>
-            <span class="calendar-event-name"><strong>${details.title}</strong><small>${details.kind}</small></span>
-            <span class="event-time">${label}</span>${icon('chevron-right')}
-          </a>`).join('')}</div>
-        <p class="calendar-demo">Sample weekly schedule</p><a class="learn-entry" href="#learn">${icon('book-open')} Continue learning</a>
-      </section>
-      <section class="up-next" aria-labelledby="up-next-title">
-        <img src="art/cathedral-lagos.webp" alt="" width="1200" height="500">
-        <div class="up-next-content">
-          <div><p class="eyebrow">Up next</p><h2 id="up-next-title">${upcoming?.details.title ?? 'No more sessions this week'}</h2>
-          ${upcoming ? `<p>${upcoming.date.getTime() === today ? 'Today' : weekday.format(upcoming.date) + ' ' + upcoming.date.getUTCDate()} · ${upcoming.label}</p>` : ''}</div>
-          ${upcoming ? `<a class="primary" href="#room/${roomIds[upcoming.event]}">Join room ${icon('arrow-right')}</a>` :
-            '<button class="primary" data-calendar-day="' + (active + 7 * dayMilliseconds) + '">Next week</button>'}
-        </div>
-      </section>
-    </div>
+    <section class="agenda" aria-labelledby="agenda-title">
+      <h2 id="agenda-title">${active === today ? 'Today' : dayLong.format(new Date(active))}</h2>
+      ${picked.length ? picked.map(agendaCard).join('') : `<div class="agenda-empty">
+        <p>Nothing planned. The next gathering is <a href="#room/${roomIds[nextAfter.event]}">${nextAfter.details.title}</a> on ${dayLong.format(nextAfter.date)} at ${nextAfter.label}.</p>
+        <button type="button" class="ghost-button" data-calendar-day="${nextAfter.date.getTime() > active ? nextAfter.date.getTime() : nextAfter.date.getTime() + 7 * dayMilliseconds}">Go to ${weekday.format(nextAfter.date)} ${icon('arrow-right')}</button>
+      </div>`}
+      <p class="calendar-demo">This is a sample weekly schedule.</p>
+    </section>
   </div>`;
+}
+
+// "2 days 14 hrs 05 min" as three tiles. Updates once a minute while the calendar is open.
+function clock(start) {
+  const left = Math.max(0, start - Date.now());
+  if (!left) return '<span class="clock-now">Starting now</span>';
+  const days = Math.floor(left / 86400000);
+  const parts = [[days, days === 1 ? 'day' : 'days'], [Math.floor(left / 3600000) % 24, 'hrs'], [Math.floor(left / 60000) % 60, 'min']].filter(([value, unit], i) => i || value);
+  return parts.map(([value, unit]) => `<span><b>${String(value).padStart(2, '0')}</b><small>${unit}</small></span>`).join('');
+}
+setInterval(() => document.querySelectorAll('[data-countdown]').forEach(node => { node.innerHTML = clock(Number(node.dataset.countdown)); }), 30000);
+
+// A one-event .ics file, so a session lands in the phone's own calendar app.
+function addToCalendar(index, start) {
+  const event = events[index];
+  const stamp = time => new Date(time).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Abide//Calendar//EN', 'BEGIN:VEVENT',
+    'UID:' + roomIds[index] + '-' + start + '@abide', 'DTSTAMP:' + stamp(Date.now()), 'DTSTART:' + stamp(start), 'DTEND:' + stamp(start + 3600000),
+    'SUMMARY:' + event.title, 'DESCRIPTION:Read ' + event.passage + ' before you come. ' + event.prompt, 'RRULE:FREQ=WEEKLY',
+    'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + event.title + ' starts in 30 minutes', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  link.download = roomIds[index] + '.ics';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 const roomArt = ['room-fellowship.webp', 'room-sunday-school.webp', 'room-ministry-team.webp', 'room-midweek-prayer.webp'];
@@ -223,7 +269,7 @@ let demoPresented = 0;
 function demoPage(index) {
   const slide = demoSlides[index];
   const text = slide.label === 'Scripture' ? '<mark>' + slide.text + '</mark>' : slide.text;
-  return `<p class="eyebrow">${slide.label}</p><h3>${slide.title}</h3><p>${text}</p>`;
+  return `<h3>${slide.title}</h3><p>${text}</p>`;
 }
 
 function landingDemo() {
@@ -578,7 +624,7 @@ function showSection(section, event) {
 }
 
 function showNote(event) {
-  roomContent.innerHTML = '<div class="dialog-head"><div><p class="eyebrow">Session notes</p><h2 id="room-title">' + event.title +
+  roomContent.innerHTML = '<div class="dialog-head"><div><h2 id="room-title">' + event.title + ' notes' +
     '</h2></div><button class="icon-button" data-close aria-label="Close">' + icon('xmark') + '</button></div>' +
     '<div class="board"><strong>' + event.passage + '</strong><p>' + event.prompt + '</p></div>';
   dialog.showModal();
@@ -664,11 +710,13 @@ main.addEventListener('click', event => {
     roomFilter = Number(button.dataset.roomFilter);
     main.querySelector('.view').innerHTML = roomsDirectory();
     main.querySelector('[data-room-filter][aria-pressed="true"]')?.focus({ preventScroll: true });
+  } else if (button.dataset.addCalendar !== undefined) {
+    addToCalendar(Number(button.dataset.addCalendar), Number(button.dataset.start));
   } else if (button.dataset.calendarDay !== undefined) {
     selectedDay = Number(button.dataset.calendarDay);
     const control = button.dataset.calendarControl;
     main.querySelector('.view').innerHTML = calendar();
-    const selector = control ? '[data-calendar-control="' + control + '"]' : '.calendar-day[aria-pressed="true"]';
+    const selector = control ? '[data-calendar-control="' + control + '"]' : '.planner-day[aria-pressed="true"]';
     main.querySelector(selector)?.focus({ preventScroll: true });
   } else if (button.dataset.go) location.hash = button.dataset.go;
   else if (button.dataset.event !== undefined) location.hash = 'room/' + roomIds[button.dataset.event];
