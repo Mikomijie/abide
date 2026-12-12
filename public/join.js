@@ -15,7 +15,7 @@
         <a class="primary join-leader" href="/app/signup/leader">Sign up as a facilitator</a>
         <nav class="join-links" aria-label="Other ways to get started">
           <a href="/app/login"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Sign in</a>
-          <a href="#home"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore as a guest</a>
+          <a href="#rooms"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore as a guest</a>
         </nav>
       </div>
     </section>

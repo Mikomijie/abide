@@ -15,13 +15,9 @@ const samplePeople = [
 
 const main = document.querySelector('main');
 const island = document.querySelector('.island');
-const tabs = [...island.querySelectorAll('[data-page]')];
-const soundButton = document.querySelector('#sound');
+const navLinks = [...document.querySelectorAll('[data-nav]')];
 const dialog = document.querySelector('#room-dialog');
 const roomContent = document.querySelector('#room-content');
-let audio;
-let soundEnabled = false;
-let lastTone = 0;
 const newClassroom = () => ({ dock: 'closed', mic: 'muted', hand: 'down', lastTool: 'layer-group', chat: [], questions: [], amens: 0 });
 let room = newClassroom();
 
@@ -113,7 +109,7 @@ function calendar() {
           const isToday = date.getTime() === today;
           return `<button type="button" class="planner-day${session ? ' has-session' : ''}" data-calendar-day="${date.getTime()}" aria-pressed="${date.getTime() === active}" ${isToday ? 'aria-current="date"' : ''} aria-label="${dayLong.format(date)}${isToday ? ', today' : ''}${session ? ', ' + session.details.title + ' at ' + session.label : ', nothing planned'}">
             <span class="planner-date"><span>${weekday.format(date)}</span><strong>${date.getUTCDate()}</strong></span>
-            ${session ? `<span class="planner-session" style="--room:${session.details.color}"><i class="fa-solid fa-${session.details.icon}" aria-hidden="true"></i><span><b>${session.details.title}</b><small>${session.label}</small></span></span>` : '<span class="planner-free" aria-hidden="true"></span>'}
+            ${session ? `<span class="planner-session" style="--room:${session.details.color}" aria-hidden="true"><i class="fa-solid fa-${session.details.icon}"></i></span>` : ''}
           </button>`;
         }).join('')}
       </div>
@@ -214,30 +210,64 @@ function noteList() {
   return matches.length ? matches.map(({ event, index }) =>
     `<button class="note-item" type="button" data-note-select="${index}" aria-controls="note-reading" ${selectedNote === index ? 'aria-current="true"' : ''}>
       <img src="art/${roomArt[index]}" alt="" width="76" height="76">
-      <span><strong>${event.title}</strong><small>${event.passage}${savedNotes.has(roomIds[index]) ? ' · Bookmarked' : ''}</small></span>
-      ${icon('chevron-right')}
+      <span><strong>${event.title}</strong><small>${event.passage}</small></span>
+      ${savedNotes.has(roomIds[index]) ? '<span class="note-saved" title="Bookmarked">' + icon('bookmark') + '<span class="visually-hidden">Bookmarked</span></span>' : ''}
     </button>`).join('') : '<p class="notes-empty" role="status">No notes match your search.</p>';
 }
+
+// What the answer box shows: one value, never a pile of flags.
+// 'empty' (nothing written), 'typing' (unsaved keystrokes), 'saved' (on this phone), 'visit' (storage blocked, kept for this visit).
+const answersKey = 'abide-answers';
+const answers = readAnswers();
+let answerState = 'empty';
+let answerTimer;
+
+function readAnswers() {
+  try { return JSON.parse(localStorage.getItem(answersKey) || '{}'); } catch { return {}; }
+}
+
+const answerStatus = {
+  empty: 'Only you see this. It stays on this phone.',
+  typing: 'Saving…',
+  saved: 'Saved on this phone.',
+  visit: 'Kept for this visit only. Your browser blocked saving.'
+};
 
 function noteReading() {
   const event = events[selectedNote];
   const note = noteDetails[selectedNote];
-  const saved = savedNotes.has(roomIds[selectedNote]);
-  return `<img class="note-banner" src="art/${roomArt[selectedNote]}" alt="" width="884" height="441">
-    <div class="note-body">
+  const id = roomIds[selectedNote];
+  const saved = savedNotes.has(id);
+  answerState = answers[id] ? 'saved' : 'empty';
+  return `<div class="note-body" style="--room:${event.color}">
       <div class="note-title-row">
-        <div><h2 tabindex="-1">${event.title}</h2><p class="note-reference">${icon('book-open')} ${event.passage}</p></div>
+        <div><h2 tabindex="-1">${event.title}</h2>
+          <p class="note-reference">${event.time.includes(',') ? event.kind + ' on ' + event.time.replace(/ WAT$/, '').replace(', ', ' at ') : event.kind + ', ' + event.time}. Read ${event.passage}.</p></div>
         <button class="note-bookmark" type="button" data-note-bookmark aria-label="Bookmark ${event.title}" aria-pressed="${saved}" title="${saved ? 'Remove bookmark' : 'Bookmark note'}">${icon('bookmark')}</button>
       </div>
-      ${note.quote ? `<blockquote class="note-quote"><p>“${note.quote}”</p><cite>${note.citation}</cite></blockquote>` : ''}
-      <div class="note-summary"><h3>Session notes</h3><p>${note.summary}</p></div>
-      <div class="note-reflection"><img class="reflection-sticker" src="art/${event.kind === 'Church Meeting' ? 'fellowship' : 'prayer'}-sticker.webp" alt="" width="44" height="44"><div><h3>${note.heading || 'Reflection'}</h3><p>${note.reflection || event.prompt}</p></div></div>
+      ${note.quote ? `<figure class="note-quote"><blockquote>${note.quote}</blockquote><figcaption>${note.citation}
+        ${'speechSynthesis' in window ? `<button type="button" class="companion-listen" data-listen="${note.citation.replace(/ \(KJV\)$/, '')}. ${note.quote}">${icon('volume-high')} Listen</button>` : ''}</figcaption></figure>` : ''}
+      <section class="note-summary"><h3>What we covered</h3><p>${note.summary}</p></section>
+      <section class="note-answer">
+        <label for="note-answer-${id}"><h3>${note.heading || 'Reflection'}</h3><span>${note.reflection || event.prompt}</span></label>
+        <textarea id="note-answer-${id}" data-note-answer rows="4" maxlength="2000" placeholder="Write a line or two">${(answers[id] || '').replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';')}</textarea>
+        <p class="note-answer-status" data-answer-state="${answerState}" aria-live="polite">${icon(answerState === 'saved' ? 'check' : 'lock')} ${answerStatus[answerState]}</p>
+      </section>
+      <a class="ghost-button note-room" href="#room/${id}">${icon('door-open')} Open the room</a>
     </div>`;
+}
+
+function setAnswerState(state) {
+  answerState = state;
+  const status = main.querySelector('.note-answer-status');
+  if (!status) return;
+  status.dataset.answerState = state;
+  status.innerHTML = icon(state === 'saved' ? 'check' : state === 'typing' ? 'pen' : 'lock') + ' ' + answerStatus[state];
 }
 
 function notesPage() {
   return `<div class="notes-page">
-    <div class="calendar-heading notes-heading"><h1>Notes</h1><a class="primary" href="#learn">${icon('book-open')} Open learning workspace</a></div>
+    <div class="calendar-heading notes-heading"><h1>Notes</h1></div>
     <div class="notes-layout">
       <aside class="notes-sidebar" aria-label="Session note list">
         <label class="notes-search">${icon('magnifying-glass')}<input type="search" aria-label="Search notes" placeholder="Search notes" data-notes-search></label>
@@ -250,12 +280,11 @@ function notesPage() {
 }
 
 const pages = {
-  home: calendar,
+  welcome: null,
   rooms: roomsDirectory,
   calendar,
   notes: notesPage,
-  learn: () => window.abideLearning.markup(),
-  companion: () => window.abideCompanion.markup()
+  learn: () => window.abideLearning.markup()
 };
 
 const demoSlides = [
@@ -414,98 +443,59 @@ function renderLanding() {
   typeHeadline(main.querySelector('[data-typed]'));
 }
 
+// The header links and the bottom bar always agree on where you are.
+function markNav(page) {
+  for (const link of navLinks) {
+    if (link.dataset.nav === page) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+// #companion is not a page: it opens the companion full screen over the page you were on.
+let lastRoute = null;
 function render() {
+  if (location.hash === '#companion') {
+    history.replaceState(null, '', location.pathname);
+    window.abideCompanion.open('full');
+  }
   const route = location.hash.slice(1);
+  lastRoute = route;
   const noteIndex = route.startsWith('notes/') ? roomIds.indexOf(route.slice(6)) : -1;
   const requested = noteIndex >= 0 ? 'notes' : route;
   if (noteIndex >= 0) {
     selectedNote = noteIndex;
     noteSearch = '';
   }
-  const onLanding = !requested || requested === 'welcome';
+  const roomIndex = requested.startsWith('room/') ? roomIds.indexOf(requested.slice(5)) : -1;
+  const page = Object.hasOwn(pages, requested) ? requested : 'welcome';
+  // The shell's layout is one value; CSS and the bottom bar follow it.
+  const layout = roomIndex !== -1 ? 'classroom' : requested === 'join' ? 'page' : page === 'welcome' ? 'landing' : 'page';
   const shell = document.querySelector('.shell');
-  shell.classList.toggle('landing-open', onLanding);
-  shell.classList.remove('dashboard-open');
-  if (onLanding) {
-    shell.classList.remove('classroom-open');
-    island.hidden = true;
+  shell.dataset.layout = layout;
+  island.hidden = layout === 'classroom';
+  markNav(roomIndex !== -1 ? 'rooms' : requested === 'join' ? '' : page);
+  if (layout === 'landing') {
     renderLanding();
     updateLandingDemo();
     return;
   }
   if (requested === 'join') {
-    shell.classList.remove('classroom-open');
-    island.hidden = true;
     document.title = 'Join — Abide';
     main.innerHTML = window.abideJoin.markup();
     main.querySelector('h1').focus({ preventScroll: true });
     return;
   }
-  const roomIndex = requested.startsWith('room/') ? roomIds.indexOf(requested.slice(5)) : -1;
-  island.hidden = roomIndex !== -1;
-  document.querySelector('.shell').classList.toggle('classroom-open', roomIndex !== -1);
   if (roomIndex !== -1) {
     room = newClassroom();
     renderClassroom(events[roomIndex]);
     return;
   }
-  document.title = 'Abide — Church together';
-  const page = Object.hasOwn(pages, requested) ? requested : 'home';
-  shell.classList.add('dashboard-open');
+  document.title = { rooms: 'Rooms', calendar: 'Calendar', notes: 'Notes', learn: 'Learn' }[page] + ' — Abide';
   main.innerHTML = '<div class="view">' + pages[page]() + '</div>';
   const noteInput = main.querySelector('[data-notes-search]');
   if (noteInput) noteInput.value = noteSearch;
   if (noteIndex >= 0) main.querySelector('#note-reading h2')?.focus({ preventScroll: true });
-  for (const tab of tabs) {
-    if (tab.dataset.page === (page === 'learn' ? 'notes' : page)) tab.setAttribute('aria-current', 'page');
-    else tab.removeAttribute('aria-current');
-  }
 }
-
-function tone(index = 0) {
-  if (!soundEnabled || audio?.state !== 'running' || performance.now() - lastTone < 85) return;
-  lastTone = performance.now();
-  const oscillator = audio.createOscillator();
-  const volume = audio.createGain();
-  const now = audio.currentTime;
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime([440, 523, 587, 659, 784][index], now);
-  volume.gain.setValueAtTime(.001, now);
-  volume.gain.exponentialRampToValueAtTime(.05, now + .02);
-  volume.gain.exponentialRampToValueAtTime(.001, now + .13);
-  oscillator.connect(volume).connect(audio.destination);
-  oscillator.start(now);
-  oscillator.stop(now + .14);
-}
-
-soundButton.addEventListener('click', async () => {
-  if (!soundEnabled) {
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audio ||= new AudioContext();
-      await audio.resume();
-    } catch {
-      soundButton.title = 'Audio is unavailable in this browser';
-      return;
-    }
-  }
-  soundEnabled = !soundEnabled;
-  soundButton.setAttribute('aria-pressed', soundEnabled);
-  soundButton.innerHTML = icon(soundEnabled ? 'volume-high' : 'volume-xmark');
-  tone();
-});
-
-tabs.forEach((tab, index) => {
-  tab.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'touch') {
-      tone(index);
-    }
-  });
-  tab.addEventListener('click', () => {
-    location.hash = tab.dataset.page;
-    tone(index);
-  });
-});
 
 function avatar(person) {
   return '<span class="avatar" style="--avatar:' + person.color + '" aria-hidden="true">' + person.initials + '</span>';
@@ -661,6 +651,18 @@ main.addEventListener('submit', event => {
 });
 
 main.addEventListener('input', event => {
+  if (event.target.matches('[data-note-answer]')) {
+    const id = roomIds[selectedNote];
+    const text = event.target.value;
+    setAnswerState('typing');
+    clearTimeout(answerTimer);
+    answerTimer = setTimeout(() => {
+      if (text.trim()) answers[id] = text; else delete answers[id];
+      try { localStorage.setItem(answersKey, JSON.stringify(answers)); setAnswerState(text.trim() ? 'saved' : 'empty'); }
+      catch { setAnswerState('visit'); }
+    }, 500);
+    return;
+  }
   if (!event.target.matches('[data-notes-search]')) return;
   noteSearch = event.target.value;
   main.querySelector('.notes-list').innerHTML = noteList();
@@ -741,7 +743,6 @@ main.addEventListener('click', event => {
       showSection('people', events[roomIndex]);
     }
   }
-  tone();
 });
 
 roomContent.addEventListener('click', event => {
@@ -800,26 +801,19 @@ document.addEventListener('keydown', event => {
   }
 });
 
-// Landing navbar: a solid bar once the page scrolls, and a menu on small screens.
+// The header turns solid once the page scrolls. One value: 'top' or 'scrolled'.
 const pageHeader = document.querySelector('.shell > header');
-const siteNav = document.querySelector('#site-nav');
-const menuToggle = document.querySelector('.menu-toggle');
-function setMenu(open) {
-  siteNav.classList.toggle('is-open', open);
-  menuToggle.setAttribute('aria-expanded', open);
-  menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  menuToggle.innerHTML = icon(open ? 'xmark' : 'bars');
-}
-menuToggle.addEventListener('click', () => setMenu(!siteNav.classList.contains('is-open')));
-siteNav.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && siteNav.classList.contains('is-open')) { setMenu(false); menuToggle.focus(); }
-});
-const markScrolled = () => pageHeader.classList.toggle('is-scrolled', scrollY > 8);
+const markScrolled = () => { pageHeader.dataset.scroll = scrollY > 8 ? 'scrolled' : 'top'; };
 addEventListener('scroll', markScrolled, { passive: true });
+markScrolled();
 
 window.addEventListener('hashchange', () => {
-  setMenu(false);
+  if (location.hash === '#companion' && lastRoute !== null) {
+    // Opening the companion keeps you where you are on the page.
+    history.replaceState(null, '', lastRoute ? '#' + lastRoute : location.pathname);
+    window.abideCompanion.open('full');
+    return;
+  }
   render();
   window.scrollTo(0, 0);
   markScrolled();

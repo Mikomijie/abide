@@ -11,17 +11,17 @@
   ];
   const urgent = /suicid|kill(ing)? (myself|me)\b|end (my|it all)|want(ed)? to die|wan die|self[- ]?harm|hurt(ing)? myself|(abus|rap|beat|molest)(e|ed|es|ing)? me\b|(being|been) (abused|raped|beaten)/i;
   const ignored = new Set(['what', 'where', 'when', 'with', 'about', 'that', 'this', 'have', 'feel', 'feeling', 'need', 'help', 'please', 'want', 'verse', 'bible', 'some', 'from', 'does']);
-  const prompts = ['I feel anxious', 'I need to make a decision', 'Walking by faith', 'I feel alone'];
   const starts = [
     ['I feel anxious', 'cloud-rain', 'A verse for a heavy mind'],
     ['I need to make a decision', 'signs-post', 'Asking God for wisdom'],
     ['Walking by faith', 'book-bible', 'This Sunday’s lesson'],
     ['I feel alone', 'hand-holding-heart', 'You are not by yourself']
   ];
+  // Follow-ups offered after an answer, one per topic the verses cover.
+  const followUps = ['I feel anxious', 'I feel alone', 'I feel weak', 'I feel tired', 'I need to make a decision', 'I feel guilty', 'Walking by faith'];
   const clean = value => String(value).replace(/[&<>"']/g, character => '&#' + character.charCodeAt(0) + ';');
-
-  // One value describes the screen: idle, urgent, found or empty.
-  let state = { status: 'idle', query: '' };
+  const speech = 'speechSynthesis' in window;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function ask(text) {
     const query = text.trim().slice(0, 300);
@@ -36,9 +36,8 @@
     return found.length || places.length ? { status: 'found', query, verses: found, places } : { status: 'empty', query };
   }
 
-  // What the companion says out loud before the cards appear.
-  function line(result = state) {
-    const state = result;
+  // What the companion says before the cards appear.
+  function line(state) {
     if (state.status === 'idle') return 'Hi. What’s on your mind today?';
     if (state.status === 'urgent') return 'I’m really glad you told me. Please talk to someone now.';
     if (state.status === 'empty') return 'I couldn’t find that in Abide yet. Try a feeling, a topic or a passage.';
@@ -47,10 +46,8 @@
   }
 
   const buddy = (size = '') => '<span class="buddy' + (size ? ' buddy-' + size : '') + '" aria-hidden="true"><i class="buddy-eye"></i><i class="buddy-eye"></i></span>';
-  const wave = '<span class="buddy-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
 
-  function answer(result = state) {
-    const state = result;
+  function answer(state) {
     if (state.status === 'idle') return '';
     if (state.status === 'urgent') return '<div class="companion-card companion-urgent"><h2>You matter. Please talk to someone now.</h2>' +
       '<p>If you are in danger or might hurt yourself, call <a href="tel:112">112</a> or go to the nearest hospital.</p>' +
@@ -61,65 +58,166 @@
       state.places.map(place => '<div class="companion-card"><h2>' + place.title + '</h2><p>' + place.detail + '</p><p><a href="' + place.notes + '">Read notes</a> <a href="' + place.room + '">Open room</a></p></div>').join('');
   }
 
-  function markup() {
-    return '<div class="companion" data-mood="idle">' +
-      '<div class="companion-notch">' + buddy() + wave + '<p class="companion-line" aria-live="polite">' + line() + '</p></div>' +
-      '<h1 class="companion-title">Companion</h1><p class="companion-note">I search your class notes and a few Bible verses. I’m not a counsellor or an AI chat.</p><p class="companion-private"><i class="fa-solid fa-lock" aria-hidden="true"></i> What you type stays on this phone.</p>' +
-      '<form data-companion><input name="query" maxlength="300" required aria-label="What’s on your mind?" placeholder="What’s on your mind?" autocomplete="off" value="' + clean(state.query) + '"><button class="primary">Ask</button></form>' +
-      '<div class="companion-starts">' + starts.map(([prompt, glyph, hint]) => '<button type="button" data-prompt="' + prompt + '"><span class="start-icon"><i class="fa-solid fa-' + glyph + '" aria-hidden="true"></i></span><span><strong>' + prompt + '</strong><small>' + hint + '</small></span></button>').join('') + '</div>' +
-      '<div class="companion-results">' + answer() + '</div></div>';
+  // Each piece of the companion is one named value, never a set of flags:
+  //   view     'closed' | 'open' (corner panel) | 'full' (whole screen)
+  //   mood     'idle' | 'listening' | 'thinking' | 'speaking' | 'care'
+  //   speaking null, or the text being read aloud
+  const chat = { view: 'closed', mood: 'idle', speaking: null, messages: [] };
+
+  const widget = document.createElement('div');
+  widget.className = 'helper';
+  widget.dataset.view = 'closed';
+  widget.innerHTML = '<section class="helper-panel" id="helper-panel" role="dialog" aria-label="Companion" data-mood="idle">' +
+    '<header class="helper-head">' + buddy('small') + '<span class="helper-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><strong>Companion</strong><small class="helper-says"></small></div>' +
+    '<button type="button" class="helper-icon" data-helper-size></button>' +
+    '<button type="button" class="helper-icon" data-helper-close aria-label="Close companion"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>' +
+    '<div class="helper-log" aria-live="polite"></div>' +
+    '<form class="helper-form"><input name="query" maxlength="300" autocomplete="off" aria-label="Ask the companion" placeholder="A feeling, a topic or a passage"><button aria-label="Send"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button></form>' +
+    '<p class="helper-private"><i class="fa-solid fa-lock" aria-hidden="true"></i> What you type stays on this phone.</p>' +
+    '</section>' +
+    '<button type="button" class="helper-launcher" data-helper-toggle aria-controls="helper-panel">' + buddy('small') + '<span>Ask me</span></button>';
+  const panel = widget.querySelector('.helper-panel');
+  const log = widget.querySelector('.helper-log');
+  const launcher = widget.querySelector('.helper-launcher');
+  const sizeButton = widget.querySelector('[data-helper-size]');
+
+  const bubble = (who, html) => '<div class="helper-msg helper-' + who + '">' + html + '</div>';
+  const startCards = '<div class="helper-starts">' + starts.map(([prompt, glyph, hint]) =>
+    '<button type="button" data-helper-prompt="' + prompt + '"><span class="start-icon"><i class="fa-solid fa-' + glyph + '" aria-hidden="true"></i></span><span><strong>' + prompt + '</strong><small>' + hint + '</small></span></button>').join('') + '</div>';
+
+  // A message from the companion is typed out word by word, so it reads like speech.
+  // message.shown counts the words on screen; cards and suggestions wait until the line is finished.
+  function renderMessage(message) {
+    if (message.who === 'me') return bubble('me', '<p>' + clean(message.text) + '</p>');
+    const words = message.text.split(' ');
+    const done = message.shown >= words.length;
+    return bubble('them', '<p>' + words.slice(0, message.shown).join(' ') + (done ? '' : '<span class="helper-caret" aria-hidden="true"></span>') + '</p>' + (done ? message.cards : '')) +
+      (done && message.next.length ? '<div class="helper-next" role="group" aria-label="Suggestions">' + message.next.map(text =>
+        '<button type="button" data-helper-prompt="' + text + '">' + text + '</button>').join('') + '</div>' : '');
   }
 
-  const speech = 'speechSynthesis' in window;
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let turn = 0;
+  function renderLog() {
+    const last = chat.messages.at(-1);
+    log.innerHTML = renderMessage({ who: 'them', text: 'Hi. What’s on your mind today?', shown: 99, cards: '', next: [] }) +
+      (chat.messages.length ? '' : startCards) + chat.messages.map(renderMessage).join('');
+    log.setAttribute('aria-busy', String(Boolean(last && last.who === 'them' && last.shown < last.text.split(' ').length)));
+    log.scrollTop = log.scrollHeight;
+  }
 
+  // The subtitle says what the face is doing, so the mood reads without the animation.
+  const moodLine = { idle: 'Class notes and a few verses', listening: 'Listening', thinking: 'Looking through Abide', speaking: 'Talking', care: 'Here with you' };
   function setMood(mood) {
-    document.querySelector('.companion')?.setAttribute('data-mood', mood);
+    chat.mood = mood;
+    panel.dataset.mood = mood;
+    panel.querySelector('.helper-says').textContent = moodLine[mood];
   }
 
-  // Say a line one word at a time, the way it would sound.
-  function say(text, done) {
-    const target = document.querySelector('.companion-line');
-    const mine = ++turn;
-    if (!target) return;
-    if (still()) { target.textContent = text; done?.(); return; }
-    const words = text.split(' ');
-    target.textContent = '';
-    words.forEach((word, index) => setTimeout(() => {
-      if (mine !== turn || !target.isConnected) return;
-      target.textContent = words.slice(0, index + 1).join(' ');
-      if (index === words.length - 1) done?.();
-    }, index * 70));
+  // What to offer next: topics not asked yet. The verse card already has its own Listen button.
+  function suggestions(result) {
+    if (result.status === 'urgent') return [];
+    const asked = new Set(chat.messages.filter(message => message.who === 'me').map(message => message.text.toLowerCase()));
+    const fresh = followUps.filter(text => !asked.has(text.toLowerCase()) && !(result.verses || []).some(([topics]) => topics.includes(text.split(' ').at(-1))));
+    return fresh.slice(0, 3);
   }
 
-  function search(text) {
-    state = ask(text);
-    const results = document.querySelector('.companion-results');
-    const mine = ++turn;
-    results.innerHTML = '';
+  function helperAsk(text) {
+    const result = ask(text);
+    if (result.status === 'idle') return;
+    chat.messages.push({ who: 'me', text: result.query });
     stopSpeaking();
+    renderLog();
+    const settled = result.status === 'urgent' ? 'care' : 'idle';
     const reply = () => {
-      if (mine !== turn) return;
-      setMood(state.status === 'urgent' ? 'care' : 'speaking');
-      say(line(), () => {
-        results.innerHTML = answer();
-        results.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
-        setTimeout(() => setMood(state.status === 'urgent' ? 'care' : 'idle'), 600);
-      });
+      const message = { who: 'them', text: line(result), cards: answer(result), next: suggestions(result), shown: 0 };
+      const total = message.text.split(' ').length;
+      chat.messages.push(message);
+      setMood(settled === 'care' ? 'care' : 'speaking');
+      const step = () => {
+        if (chat.messages.at(-1) !== message) return;
+        message.shown += 1;
+        renderLog();
+        if (message.shown < total) setTimeout(step, 85);
+        else setTimeout(() => { if (chat.mood === 'speaking') setMood(settled); }, 400);
+      };
+      if (still()) { message.shown = total; renderLog(); setMood(settled); } else step();
     };
-    if (state.status === 'urgent' || still()) reply();
-    else { setMood('thinking'); setTimeout(reply, 650); }
+    if (result.status === 'urgent' || still()) { reply(); return; }
+    setMood('thinking');
+    log.insertAdjacentHTML('beforeend', '<div class="helper-msg helper-them helper-typing" aria-label="Companion is thinking"><span></span><span></span><span></span></div>');
+    log.scrollTop = log.scrollHeight;
+    setTimeout(reply, 700);
+  }
+
+  // One function moves between views; everything visible follows from chat.view.
+  function setView(view) {
+    const from = chat.view;
+    chat.view = view;
+    widget.dataset.view = view;
+    document.documentElement.classList.toggle('helper-full', view === 'full');
+    launcher.setAttribute('aria-expanded', view !== 'closed');
+    launcher.setAttribute('aria-label', view === 'closed' ? 'Open companion' : 'Close companion');
+    sizeButton.setAttribute('aria-label', view === 'full' ? 'Shrink companion' : 'Open companion full screen');
+    sizeButton.innerHTML = '<i class="fa-solid fa-' + (view === 'full' ? 'down-left-and-up-right-to-center' : 'up-right-and-down-left-from-center') + '" aria-hidden="true"></i>';
+    if (view === 'closed') { stopSpeaking(); if (from !== 'closed') launcher.focus({ preventScroll: true }); return; }
+    if (from === 'closed') { renderLog(); panel.querySelector('input').focus({ preventScroll: true }); }
   }
 
   function stopSpeaking() {
-    if (!speech) return;
+    if (!speech || chat.speaking === null) return;
+    chat.speaking = null;
     speechSynthesis.cancel();
-    document.querySelectorAll('.companion-listen[aria-pressed="true"]').forEach(button => {
-      button.setAttribute('aria-pressed', 'false');
-      button.innerHTML = '<i class="fa-solid fa-volume-high" aria-hidden="true"></i> Listen';
+    renderListen();
+  }
+  // Listen buttons show the speaking value; they never hold it.
+  function renderListen() {
+    document.querySelectorAll('[data-listen]').forEach(button => {
+      const on = chat.speaking === button.dataset.listen;
+      button.setAttribute('aria-pressed', on);
+      button.innerHTML = '<i class="fa-solid fa-' + (on ? 'stop' : 'volume-high') + '" aria-hidden="true"></i> ' + (on ? 'Stop' : 'Listen');
     });
   }
+  function listen(text) {
+    const same = chat.speaking === text;
+    stopSpeaking();
+    if (same) { setMood('idle'); return; }
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = .95;
+    utterance.onend = utterance.onerror = () => { if (chat.speaking === text) { chat.speaking = null; renderListen(); setMood('idle'); } };
+    chat.speaking = text;
+    renderListen();
+    setMood('speaking');
+    speechSynthesis.speak(utterance);
+  }
+
+  widget.addEventListener('click', event => {
+    if (event.target.closest('[data-helper-toggle]')) setView(chat.view === 'closed' ? 'open' : 'closed');
+    else if (event.target.closest('[data-helper-close]')) setView('closed');
+    else if (event.target.closest('[data-helper-size]')) setView(chat.view === 'full' ? 'open' : 'full');
+    else if (event.target.closest('[data-helper-prompt]')) helperAsk(event.target.closest('[data-helper-prompt]').dataset.helperPrompt);
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-listen]');
+    if (button && speech) listen(button.dataset.listen);
+  });
+  widget.addEventListener('submit', event => {
+    event.preventDefault();
+    const input = event.target.elements.query;
+    helperAsk(input.value);
+    input.value = '';
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && chat.view !== 'closed') setView('closed');
+  });
+  panel.addEventListener('focusin', () => { if (chat.mood === 'idle') setMood('listening'); });
+  panel.addEventListener('focusout', () => { if (chat.mood === 'listening') setMood('idle'); });
+
+  // Where the launcher sits depends only on the route.
+  const place = () => {
+    const route = location.hash.slice(1);
+    widget.dataset.place = route.startsWith('room/') ? 'room' : !route || route === 'welcome' || route === 'join' ? 'landing' : 'app';
+    stopSpeaking();
+  };
+  addEventListener('hashchange', place);
 
   // The eyes blink now and then, and follow the pointer.
   function blink() {
@@ -137,129 +235,16 @@
       looking = 0;
       document.querySelectorAll('.buddy').forEach(face => {
         const box = face.getBoundingClientRect();
-        const x = Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / 300));
-        const y = Math.max(-1, Math.min(1, (event.clientY - box.top - box.height / 2) / 300));
-        face.style.setProperty('--look-x', x.toFixed(2));
-        face.style.setProperty('--look-y', y.toFixed(2));
+        face.style.setProperty('--look-x', Math.max(-1, Math.min(1, (event.clientX - box.left - box.width / 2) / 300)).toFixed(2));
+        face.style.setProperty('--look-y', Math.max(-1, Math.min(1, (event.clientY - box.top - box.height / 2) / 300)).toFixed(2));
       });
     });
   }, { passive: true });
-  document.addEventListener('focusin', event => {
-    if (event.target.matches('[data-companion] input') && document.querySelector('.companion')?.dataset.mood === 'idle') setMood('listening');
-  });
-  document.addEventListener('focusout', event => {
-    if (event.target.matches('[data-companion] input') && document.querySelector('.companion')?.dataset.mood === 'listening') setMood('idle');
-  });
-  addEventListener('hashchange', stopSpeaking);
 
-  document.addEventListener('submit', event => {
-    if (!event.target.matches('[data-companion]')) return;
-    event.preventDefault();
-    search(event.target.elements.query.value);
-  });
-  document.addEventListener('click', event => {
-    const listen = event.target.closest('[data-listen]');
-    if (listen && speech) {
-      const playing = listen.getAttribute('aria-pressed') === 'true';
-      stopSpeaking();
-      if (playing) { setMood('idle'); return; }
-      const utterance = new SpeechSynthesisUtterance(listen.dataset.listen);
-      utterance.rate = .95;
-      utterance.onend = utterance.onerror = () => { stopSpeaking(); setMood('idle'); };
-      listen.setAttribute('aria-pressed', 'true');
-      listen.innerHTML = '<i class="fa-solid fa-stop" aria-hidden="true"></i> Stop';
-      setMood('speaking');
-      speechSynthesis.speak(utterance);
-      return;
-    }
-    const prompt = event.target.closest('[data-prompt]');
-    if (!prompt) return;
-    document.querySelector('[data-companion] input').value = prompt.dataset.prompt;
-    search(prompt.dataset.prompt);
-  });
-
-
-  // The same companion, on every page, the way a support chat sits in the corner.
-  const chat = { open: false, mood: 'idle', messages: [] };
-  const widget = document.createElement('div');
-  widget.className = 'helper';
-  widget.innerHTML = '<section class="helper-panel" id="helper-panel" role="dialog" aria-label="Companion" hidden data-mood="idle">' +
-    '<header class="helper-head">' + buddy('small') + '<div><strong>Companion</strong><small>Searches Abide and a few verses</small></div>' +
-    '<button type="button" class="helper-close" data-helper-close aria-label="Close companion"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>' +
-    '<div class="helper-log" aria-live="polite"></div>' +
-    '<form class="helper-form" data-helper-form><input name="query" maxlength="300" autocomplete="off" aria-label="Ask the companion" placeholder="What’s on your mind?"><button aria-label="Send"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button></form>' +
-    '</section>' +
-    '<button type="button" class="helper-launcher" data-helper-toggle aria-expanded="false" aria-controls="helper-panel">' + buddy('small') + '<span>Ask me</span></button>';
-  const panel = widget.querySelector('.helper-panel');
-  const log = widget.querySelector('.helper-log');
-  const launcher = widget.querySelector('.helper-launcher');
-
-  const bubble = (who, html) => '<div class="helper-msg helper-' + who + '">' + html + '</div>';
-  function renderLog() {
-    log.innerHTML = bubble('them', '<p>Hi. What’s on your mind today?</p>') +
-      (chat.messages.length ? '' : '<div class="helper-prompts">' + prompts.map(prompt => '<button type="button" data-helper-prompt="' + prompt + '">' + prompt + '</button>').join('') + '</div>') +
-      chat.messages.map(message => message.who === 'me' ? bubble('me', '<p>' + clean(message.text) + '</p>') :
-        bubble('them', '<p>' + message.text + '</p>' + (message.cards || ''))).join('');
-    log.scrollTop = log.scrollHeight;
-  }
-  function setHelperMood(mood) { chat.mood = mood; panel.dataset.mood = mood; }
-
-  function helperAsk(text) {
-    const query = text.trim();
-    if (!query) return;
-    chat.messages.push({ who: 'me', text: query });
-    const result = ask(query);
-    renderLog();
-    const typing = document.createElement('div');
-    typing.className = 'helper-msg helper-them helper-typing';
-    typing.innerHTML = '<span></span><span></span><span></span>';
-    typing.setAttribute('aria-label', 'Companion is thinking');
-    const reply = () => {
-      typing.remove();
-      chat.messages.push({ who: 'them', text: line(result), cards: answer(result) });
-      setHelperMood(result.status === 'urgent' ? 'care' : 'speaking');
-      renderLog();
-      setTimeout(() => setHelperMood(result.status === 'urgent' ? 'care' : 'idle'), 900);
-    };
-    if (result.status === 'urgent' || still()) reply();
-    else { setHelperMood('thinking'); log.append(typing); log.scrollTop = log.scrollHeight; setTimeout(reply, 700); }
-  }
-
-  function setOpen(open) {
-    chat.open = open;
-    panel.hidden = !open;
-    widget.classList.toggle('is-open', open);
-    launcher.setAttribute('aria-expanded', open);
-    launcher.setAttribute('aria-label', open ? 'Close companion' : 'Open companion');
-    if (open) { renderLog(); panel.querySelector('input').focus({ preventScroll: true }); }
-    else stopSpeaking();
-  }
-
-  widget.addEventListener('click', event => {
-    if (event.target.closest('[data-helper-toggle]')) setOpen(!chat.open);
-    else if (event.target.closest('[data-helper-close]')) { setOpen(false); launcher.focus(); }
-    else if (event.target.closest('[data-helper-prompt]')) helperAsk(event.target.closest('[data-helper-prompt]').dataset.helperPrompt);
-  });
-  widget.addEventListener('submit', event => {
-    event.preventDefault();
-    const input = event.target.elements.query;
-    helperAsk(input.value);
-    input.value = '';
-  });
-  widget.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && chat.open) { setOpen(false); launcher.focus(); }
-  });
-  panel.addEventListener('focusin', () => { if (chat.mood === 'idle') setHelperMood('listening'); });
-  panel.addEventListener('focusout', () => { if (chat.mood === 'listening') setHelperMood('idle'); });
-  // The full Companion page already has the face, so the corner one steps aside there.
-  const placeHelper = () => {
-    const route = location.hash.slice(1);
-    widget.dataset.place = route === 'companion' ? 'away' : route.startsWith('room/') ? 'room' : !route || route === 'welcome' || route === 'join' ? 'landing' : 'app';
-    if (route === 'companion' && chat.open) setOpen(false);
-  };
-  addEventListener('hashchange', placeHelper);
   document.body.append(widget);
-  placeHelper();
+  place();
+  setView('closed');
+  setMood('idle');
 
-  window.abideCompanion = { markup, ask, buddy };
+  window.abideCompanion = { open: view => setView(view || 'open') };
 })();
