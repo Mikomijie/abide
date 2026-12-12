@@ -13,10 +13,10 @@ export function SiteHeader() {
           </span>
         </a>
         <a
-          href="#join"
-          className="press inline-flex min-h-11 items-center rounded-ui bg-primary px-4 text-sm font-semibold text-on-primary no-underline hover:bg-primary-hover"
+          href="/app"
+          className="press inline-flex min-h-11 items-center rounded-ui border border-primary bg-surface px-4 text-sm font-semibold text-primary no-underline hover:bg-primary-tint"
         >
-          Join your class
+          Log in
         </a>
       </div>
     </header>

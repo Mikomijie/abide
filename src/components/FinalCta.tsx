@@ -25,7 +25,7 @@ function CelebrationSprout({ className = '' }: { className?: string }) {
 
 export function FinalCta() {
   return (
-    <section id="join" aria-labelledby="join-title" className="on-primary scroll-mt-4 bg-primary text-on-primary">
+    <section aria-labelledby="join-title" className="on-primary bg-primary text-on-primary">
       <div className={`${container} flex flex-col gap-8 py-18 sm:flex-row sm:items-center sm:justify-between lg:py-24`}>
         <div className="max-w-2xl">
           <CelebrationSprout className="mb-6 size-16 text-on-primary sm:hidden" />
@@ -34,13 +34,13 @@ export function FinalCta() {
           </h2>
           <div className="mt-8 flex flex-col items-start gap-4">
             <a
-              href="#join"
+              href="/app"
               className="press inline-flex min-h-12 items-center justify-center rounded-ui border-[1.5px] border-on-primary bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
             >
-              Join your class
+              Join a class
             </a>
             <p className="text-sm text-on-primary/80">
-              Joining opens soon. Ask your class leader at <Church /> how to get started.
+              Create your account, then enter the class code from your class leader at <Church />.
             </p>
           </div>
         </div>

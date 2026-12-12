@@ -17,8 +17,8 @@ export function Hero() {
           lesson, reflect on a few questions, and come to class ready.
         </p>
         <div className="hero-rise hero-rise-3 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <a href="#join" className={primaryButton}>
-            Join your class
+          <a href="/app" className={primaryButton}>
+            Join a class
           </a>
           <a
             href="#how-it-works"
