@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="192" height="192" role="img" aria-label="Abide sprout">
   <title>Abide sprout</title>
-  <!-- One continuous stroke: ground swoosh, stem, small leaf, large leaf.
-       pathLength="1" lets the hero animate stroke-dashoffset from 1 to 0. -->
-  <path
-    d="M13 42 C19 42 24 40 24 34 V27 C24 20 19 15 11 15 C11 22 16 27 24 27 V22 C24 14 30 8 38 8 C38 16 32 22 24 22"
-    pathLength="1"
-    fill="none"
-    stroke="#3A2E5C"
-    stroke-width="2.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+  <style>
+    .stem { stroke: #14305A }
+    @media (prefers-color-scheme: dark) { .stem { stroke: #F4EFE3 } }
+  </style>
+  <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path class="stem" d="M13 42 C19 42 24 40 24 34 V22" fill="none" />
+    <path d="M24 27 C16 27 11 22 11 15 C19 15 24 20 24 27" fill="#2F8F72" stroke="#2F8F72" />
+    <path d="M24 22 C24 14 30 8 38 8 C38 16 32 22 24 22" fill="#E3AE3E" stroke="#E3AE3E" />
+  </g>
 </svg>

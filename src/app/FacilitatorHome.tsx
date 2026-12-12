@@ -53,7 +53,7 @@ export function FacilitatorHome({ profile }: { profile: Profile }) {
           </ul>
 
           <details className="mt-8 max-w-[40rem]">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center font-semibold text-teal-text underline decoration-1 underline-offset-4 hover:text-primary [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center font-semibold text-link underline decoration-1 underline-offset-4 hover:text-primary [&::-webkit-details-marker]:hidden">
               Create another class
             </summary>
             <CreateClass />

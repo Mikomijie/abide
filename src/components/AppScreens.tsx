@@ -28,9 +28,9 @@ export function VinePicture() {
       <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3">
         <path className="stroke-primary" strokeWidth="6" d="M52 150 C46 112 64 92 56 58 C51 36 58 18 54 0" />
         <path className="stroke-primary" d="M57 70 C96 60 128 78 168 64 C204 52 236 56 276 42" />
-        <path className="fill-teal/20 stroke-teal" d="M112 69 C106 44 122 28 146 26 C150 50 136 66 112 69 Z" />
-        <path className="fill-teal/20 stroke-teal" d="M222 53 C220 30 236 16 258 16 C260 38 246 52 222 53 Z" />
-        <path className="fill-teal/20 stroke-teal" d="M86 66 C76 84 82 104 98 114 C110 98 106 78 86 66 Z" />
+        <path className="fill-sage/20 stroke-sage" d="M112 69 C106 44 122 28 146 26 C150 50 136 66 112 69 Z" />
+        <path className="fill-sage/20 stroke-sage" d="M222 53 C220 30 236 16 258 16 C260 38 246 52 222 53 Z" />
+        <path className="fill-sage/20 stroke-sage" d="M86 66 C76 84 82 104 98 114 C110 98 106 78 86 66 Z" />
         <path className="stroke-primary" d="M182 61 V78" />
         <g className="fill-surface stroke-primary">
           <circle cx="166" cy="86" r="8" />
@@ -50,7 +50,7 @@ export function SourceChip({ children, small = false }: { children: ReactNode; s
   const size = small ? 13 : 18
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-ui border border-teal bg-surface font-semibold text-teal-text ${small ? 'px-2 py-1 text-2xs' : 'min-h-9 px-3 py-1 text-sm'}`}
+      className={`inline-flex items-center gap-1.5 rounded-ui border border-sage bg-surface font-semibold text-sage-text ${small ? 'px-2 py-1 text-2xs' : 'min-h-9 px-3 py-1 text-sm'}`}
     >
       <svg viewBox="0 0 24 24" width={size} height={size} className="shrink-0" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 19.5c-2-1.6-4.7-2.2-8.5-2.2V6c3.8 0 6.5.6 8.5 2.2 2-1.6 4.7-2.2 8.5-2.2v11.3c-3.8 0-6.5.6-8.5 2.2Z" />

@@ -7,15 +7,15 @@ import { AppLink } from './router'
 /* Cards, icon tiles and the centered layout shared by every app screen. */
 
 type IconType = ComponentType<{ size?: number; className?: string }>
-type Tone = 'purple' | 'teal' | 'error'
+type Tone = 'navy' | 'sage' | 'error'
 
 const tones: Record<Tone, string> = {
-  purple: 'bg-primary-tint text-primary',
-  teal: 'bg-teal/12 text-teal-text',
+  navy: 'bg-primary-tint text-primary',
+  sage: 'bg-sage/12 text-sage-text',
   error: 'bg-error-tint text-error',
 }
 
-export function IconTile({ Icon, tone = 'purple', small = false }: { Icon: IconType; tone?: Tone; small?: boolean }) {
+export function IconTile({ Icon, tone = 'navy', small = false }: { Icon: IconType; tone?: Tone; small?: boolean }) {
   return (
     <span className={`grid shrink-0 place-items-center rounded-ui ${small ? 'size-11' : 'size-16'} ${tones[tone]}`}>
       <Icon size={small ? 24 : 36} />
@@ -27,7 +27,7 @@ export function IconTile({ Icon, tone = 'purple', small = false }: { Icon: IconT
 export const card = 'rounded-ui border border-border bg-surface p-6 shadow-lift sm:p-8'
 
 export const textLink =
-  'font-medium text-teal-text underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2'
+  'font-medium text-link underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2'
 
 export function Brand({ size = 30 }: { size?: number }) {
   return (
@@ -43,7 +43,7 @@ export function Brand({ size = 30 }: { size?: number }) {
   )
 }
 
-/** Signed-out and in-between screens: the brand on top, everything centered on cream. */
+/** Signed-out and in-between screens: the brand on top, everything centered on the canvas. */
 export function CenteredLayout({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
     <main className={`${container} flex min-h-dvh flex-col items-center py-8 sm:py-12`}>
@@ -53,16 +53,16 @@ export function CenteredLayout({ children, wide = false }: { children: ReactNode
   )
 }
 
-type ChoiceProps = { href: string; Icon: IconType; tone: 'purple' | 'teal'; title: string; body: string }
+type ChoiceProps = { href: string; Icon: IconType; tone: 'navy' | 'sage'; title: string; body: string }
 
 export function ChoiceCard({ href, Icon, tone, title, body }: ChoiceProps) {
-  const accent = { '--card-accent': `var(--color-${tone === 'purple' ? 'primary' : 'teal'})` } as CSSProperties
+  const accent = { '--card-accent': `var(--color-${tone === 'navy' ? 'gold' : 'link'})` } as CSSProperties
   return (
     <AppLink href={href} style={accent} className={`choice-card flex flex-col text-ink no-underline ${card}`}>
       <IconTile Icon={Icon} tone={tone} />
       <h2 className="mt-5 text-xl">{title}</h2>
       <p className="mt-2 mb-5 text-ink-muted">{body}</p>
-      <span className={`mt-auto flex items-center gap-2 font-semibold ${tone === 'purple' ? 'text-primary' : 'text-teal-text'}`}>
+      <span className={`mt-auto flex items-center gap-2 font-semibold ${tone === 'navy' ? 'text-primary' : 'text-link'}`}>
         Get started
         <ArrowIcon size={20} className="choice-arrow" />
       </span>
@@ -73,7 +73,7 @@ export function ChoiceCard({ href, Icon, tone, title, body }: ChoiceProps) {
 type StatusProps = { Icon: IconType; tone?: Tone; title: string; children: ReactNode; action: ReactNode; after?: ReactNode }
 
 /** A full screen moment: tile, short heading, one line, one button. Focus moves to the heading so it is announced. */
-export function StatusScreen({ Icon, tone = 'teal', title, children, action, after }: StatusProps) {
+export function StatusScreen({ Icon, tone = 'sage', title, children, action, after }: StatusProps) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
   return (

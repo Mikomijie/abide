@@ -62,14 +62,14 @@ export function ClassPanel({ cls }: { cls: ClassRow }) {
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6">
-      <section aria-labelledby="join-code" className="on-primary rounded-ui bg-primary p-6 text-on-primary shadow-lift sm:p-8">
-        <h2 id="join-code" className="text-lg text-on-primary">
+      <section aria-labelledby="join-code" className="midnight rounded-ui border border-border p-6 shadow-lift sm:p-8">
+        <h2 id="join-code" className="text-lg">
           Join code
         </h2>
         <div>
           <p
             translate="no"
-            className="mt-1 font-heading text-display whitespace-nowrap select-all [font-variation-settings:'SOFT'_100,'WONK'_0] tracking-[0.04em]"
+            className="mt-1 font-heading text-display whitespace-nowrap text-gold-text select-all [font-variation-settings:'SOFT'_100,'WONK'_0] tracking-[0.04em]"
             aria-label={`Join code ${cls.code.split('').join(' ')}`}
           >
             {cls.code}
@@ -78,7 +78,7 @@ export function ClassPanel({ cls }: { cls: ClassRow }) {
             <SecondaryButton onClick={copy}>Copy code</SecondaryButton>
             {canShare && <SecondaryButton onClick={share}>Share</SecondaryButton>}
           </div>
-          <p className="mt-5 text-sm text-on-primary/80" aria-live="polite">
+          <p className="mt-5 text-sm text-ink-muted" aria-live="polite">
             {copied || 'Members create an account, choose “I’m joining a class”, and enter this code.'}
           </p>
         </div>
@@ -86,7 +86,7 @@ export function ClassPanel({ cls }: { cls: ClassRow }) {
 
       <section aria-labelledby="roster-title" className={card}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <IconTile Icon={SproutIcon} tone="teal" small />
+          <IconTile Icon={SproutIcon} tone="sage" small />
           <h2 id="roster-title" className="mr-auto text-lg sm:text-xl">
             Students{roster ? ` (${roster.length})` : ''}
           </h2>

@@ -4,7 +4,8 @@
  *   1. the scroll reveals, once each,
  *   2. pausing the hero demo while it is off screen,
  *   3. the Pause preview button,
- *   4. loading src/demos.ts when the first interactive demo comes near.
+ *   4. loading src/demos.ts when the first interactive demo comes near,
+ *   5. switching the header between midnight and light.
  */
 import './styles/index.css'
 
@@ -52,6 +53,21 @@ function enhance() {
     )
     near.observe(first)
   } else wake()
+
+  // 5. The header takes the color of the band it stands on.
+  const header = document.querySelector('[data-header]')
+  if (io && header) {
+    const under = new Set<Element>()
+    const bands = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) under[isIntersecting ? 'add' : 'delete'](target)
+        header.classList.toggle('midnight', under.size > 0)
+        header.classList.toggle('daylight', under.size === 0)
+      },
+      { rootMargin: '-32px 0px -90% 0px' },
+    )
+    for (const band of document.querySelectorAll('main > .midnight')) bands.observe(band)
+  }
 
   for (const demo of document.querySelectorAll<HTMLElement>('.demo')) {
     // 2. No work for a phone nobody can see.

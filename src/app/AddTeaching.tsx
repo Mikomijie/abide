@@ -125,7 +125,7 @@ export function AddTeaching({ classId, usedAi, onSaved }: Props) {
             {choices.map((c) => (
               <label
                 key={c.kind}
-                className="relative flex min-h-11 cursor-pointer items-center rounded-ui border border-border-strong bg-surface px-4 font-medium hover:border-primary has-checked:border-primary has-checked:bg-primary-tint has-checked:text-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal"
+                className="relative flex min-h-11 cursor-pointer items-center rounded-ui border border-border-strong bg-surface px-4 font-medium hover:border-primary has-checked:border-primary has-checked:bg-primary-tint has-checked:text-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link"
               >
                 <input type="radio" name="kind" checked={kind === c.kind} onChange={() => choose(c.kind)} disabled={reading} className="sr-only" />
                 {c.label}
@@ -136,7 +136,7 @@ export function AddTeaching({ classId, usedAi, onSaved }: Props) {
 
         {isFile && (
           <div>
-            <label className="press relative inline-flex min-h-12 cursor-pointer items-center rounded-ui border border-border-strong bg-surface px-5 font-semibold text-primary hover:border-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal">
+            <label className="press relative inline-flex min-h-12 cursor-pointer items-center rounded-ui border border-border-strong bg-surface px-5 font-semibold text-primary hover:border-primary has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-link">
               <input type="file" accept={kind === 'pdf' ? 'application/pdf,.pdf' : 'image/*'} onChange={readFile} disabled={reading} className="sr-only" />
               {reading ? 'Reading…' : kind === 'pdf' ? 'Choose a PDF' : 'Take or choose a photo'}
             </label>

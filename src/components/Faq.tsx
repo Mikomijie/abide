@@ -40,9 +40,9 @@ export function Faq() {
         <div className="border-t border-border">
           {faqs.map(({ q, a }) => (
             <details key={q} className="group border-b border-border">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-ink decoration-teal decoration-2 underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-ink decoration-sage decoration-2 underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
                 {q}
-                <ChevronIcon className="chevron shrink-0 text-teal" />
+                <ChevronIcon className="chevron shrink-0 text-sage" />
               </summary>
               <p className="pb-6 prose-width text-ink-muted">{a}</p>
             </details>

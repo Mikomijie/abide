@@ -9,8 +9,6 @@ type Props = {
   captionAfter?: ReactNode
   className?: string
   frameClassName?: string
-  /** A soft cream panel behind the phone, so it stands in the layout. */
-  ground?: boolean
   /** Something standing in front of the phone, such as a second phone. */
   front?: ReactNode
 }
@@ -23,21 +21,14 @@ export function PhoneFrame({
   captionAfter,
   className = '',
   frameClassName = '',
-  ground = false,
   front,
 }: Props) {
   return (
     <figure className={className}>
       <div className="relative">
-        {ground && (
+        <div className={`relative rounded-phone border border-border-strong bg-surface-sunk p-2 shadow-lift ${frameClassName}`}>
           <div
-            className="absolute -inset-x-3 top-[14%] -bottom-4 rounded-ui border border-border bg-surface-sunk sm:-inset-x-6 sm:-bottom-6"
-            aria-hidden="true"
-          />
-        )}
-        <div className={`relative rounded-phone bg-ink p-2 shadow-lift ${frameClassName}`}>
-          <div
-            className="flex aspect-[9/16] flex-col rounded-[calc(var(--radius-phone)-0.5rem)] bg-surface"
+            className="daylight flex aspect-[9/16] flex-col rounded-[calc(var(--radius-phone)-0.5rem)] bg-surface"
             aria-hidden="true"
           >
             <div className="flex items-center justify-between px-5 pt-3 text-2xs font-semibold text-ink">
@@ -52,7 +43,7 @@ export function PhoneFrame({
         </div>
         {front}
       </div>
-      <figcaption className={`${ground ? 'mt-8 sm:mt-10' : 'mt-4'} text-center text-sm text-ink-muted`}>
+      <figcaption className={`mt-7 text-center text-sm text-ink-muted`}>
         <span className="sr-only">{description} </span>
         {caption}
         {captionAfter}

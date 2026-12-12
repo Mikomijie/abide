@@ -37,14 +37,14 @@ export function RolePicker() {
         <ChoiceCard
           href="/app/signup/leader"
           Icon={BookSproutIcon}
-          tone="purple"
+          tone="navy"
           title="I lead a class"
           body="Create a class and share its code with your members."
         />
         <ChoiceCard
           href="/app/signup/student"
           Icon={SproutIcon}
-          tone="teal"
+          tone="sage"
           title="I’m joining a class"
           body="Use the code from your class leader and start learning."
         />
@@ -114,9 +114,9 @@ export function LogIn() {
 
 type SignUpErrors = Partial<Record<'full_name' | 'email' | 'password' | 'form', string>>
 
-const roleNotes: Record<Role, { Icon: typeof SproutIcon; tone: 'purple' | 'teal'; label: string }> = {
-  facilitator: { Icon: BookSproutIcon, tone: 'purple', label: 'I lead a class' },
-  student: { Icon: SproutIcon, tone: 'teal', label: 'I’m joining a class' },
+const roleNotes: Record<Role, { Icon: typeof SproutIcon; tone: 'navy' | 'sage'; label: string }> = {
+  facilitator: { Icon: BookSproutIcon, tone: 'navy', label: 'I lead a class' },
+  student: { Icon: SproutIcon, tone: 'sage', label: 'I’m joining a class' },
 }
 
 export function SignUp({ role }: { role: Role }) {

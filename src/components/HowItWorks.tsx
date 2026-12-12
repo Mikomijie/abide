@@ -18,7 +18,7 @@ const steps: Step[] = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-4 py-14 lg:py-22">
+    <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 py-14 lg:py-22">
       <div className={`${container} grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-20`}>
         <div>
           <h2 id="how-title" className="text-3xl">
@@ -29,12 +29,12 @@ export function HowItWorks() {
           {/* The growth path: a line that grows down from the first step. */}
           <div data-reveal-group className="relative mt-9">
             <div className="absolute top-4 bottom-4 left-[1.375rem] w-0.5 -translate-x-1/2 bg-border" aria-hidden="true" />
-            <div className="reveal-grow absolute top-4 bottom-4 left-[1.375rem] w-0.5 -translate-x-1/2 bg-teal" aria-hidden="true" />
+            <div className="reveal-grow absolute top-4 bottom-4 left-[1.375rem] w-0.5 -translate-x-1/2 bg-sage" aria-hidden="true" />
             <ol className="relative space-y-5">
               {steps.map(({ Icon, label, leader }, i) => (
                 <li key={label} style={revealIndex(i)} className="reveal-item flex items-center gap-4">
                   <span
-                    className={`grid size-11 shrink-0 place-items-center rounded-full border bg-surface ${leader ? 'border-primary text-primary' : 'border-teal text-teal'}`}
+                    className={`grid size-11 shrink-0 place-items-center rounded-full border bg-surface ${leader ? 'border-primary text-primary' : 'border-sage text-sage'}`}
                   >
                     <Icon size={24} />
                   </span>

@@ -20,6 +20,10 @@ for (const [tag, href] of links) {
   html = html.replace(tag, () => `<style>${css}</style>`)
 }
 
+// Social previews need a full address. Vercel gives the site's own at build time.
+const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
+html = html.replace('%SITE%', site ? `https://${site}` : '')
+
 await writeFile(resolve(dist, 'index.html'), html)
 await rm(ssr, { recursive: true, force: true })
 console.log(`Prerendered dist/index.html (${links.length} stylesheet inlined)`)

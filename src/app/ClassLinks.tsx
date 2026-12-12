@@ -53,7 +53,7 @@ function LinkCard({ item, url, open }: { item: Material; url: string; open: stri
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center font-medium text-teal-text underline decoration-1 underline-offset-4 hover:text-primary"
+          className="inline-flex min-h-11 items-center font-medium text-link underline decoration-1 underline-offset-4 hover:text-primary"
         >
           {open}
           <span className="sr-only"> {item.title} (opens a new tab)</span>

@@ -3,6 +3,7 @@ import { PlayGlyph, SourceChip, Tick, VinePicture } from './AppScreens'
 import { container, primaryButton, quietButton, serif } from './layout'
 import { revealIndex } from './reveal'
 import { SproutMark } from './SproutMark'
+import { statusTone } from './status'
 
 /*
  * The landing page's interactive demos. This file is static markup with real
@@ -96,10 +97,10 @@ function Leaf({ children }: { children: ReactNode }) {
       <span className="relative size-12 shrink-0 text-primary" aria-hidden="true">
         <SproutMark size={48} className="absolute inset-0" />
         <svg viewBox="0 0 48 48" className="leaf-new absolute inset-0 size-full origin-[50%_45.8%]">
-          <path d="M24 22 V14 C24 9.5 21 6 16 6 C16 10.5 19 14 24 14" className="fill-teal/20 stroke-teal" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M24 22 V14 C24 9.5 21 6 16 6 C16 10.5 19 14 24 14" className="fill-sage stroke-sage" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
-      <p role="status" data-leaf-text data-done={children} className="font-semibold text-teal-text" />
+      <p role="status" data-leaf-text data-done={children} className="font-semibold text-sage-text" />
     </div>
   )
 }
@@ -308,7 +309,7 @@ export function QuizDemo() {
               className="quiz-option flex min-h-12 items-center justify-between gap-3 rounded-ui border border-border-strong bg-surface px-4 py-2.5 text-left font-medium text-ink hover:border-primary"
             >
               {text}
-              <span className="quiz-tick text-teal-text">
+              <span className="quiz-tick text-sage-text">
                 <Tick />
               </span>
             </button>
@@ -331,9 +332,9 @@ const messages: { label: string; lang: string; text: string }[] = [
   { label: 'Yoruba', lang: 'yo', text: 'Ẹ káalẹ́ Tolu. Àárò yín ń sọ wá. Ṣé dáadáa ni ẹ wà? Mo kàn fẹ́ béèrè àlàáfíà yín ni.' },
 ]
 
-function Status({ calm = false, children }: { calm?: boolean; children: string }) {
+function Status({ children }: { children: string }) {
   return (
-    <span data-status className={`shrink-0 rounded-ui px-2.5 py-0.5 text-sm font-semibold ${calm ? 'bg-teal/12 text-teal-text' : 'bg-primary-tint text-primary'}`}>
+    <span data-status className={`shrink-0 rounded-ui px-2.5 py-0.5 text-sm font-semibold ${statusTone[children]}`}>
       {children}
     </span>
   )
@@ -344,7 +345,7 @@ function Person({ name, status, reason, children }: { name: string; status: stri
     <li data-person={name} tabIndex={-1} className="border-t border-border py-4 outline-none">
       <div className="flex items-center justify-between gap-3">
         <p className="font-semibold">{name}</p>
-        <Status calm={status === 'On track'}>{status}</Status>
+        <Status>{status}</Status>
       </div>
       <p data-reason className={`mt-0.5 ${note}`}>
         {reason}
@@ -388,7 +389,7 @@ export function LeaderDemo() {
                   tabs={messages.map(({ label, lang, text }) => ({
                     label,
                     lang,
-                    panel: <p className="rounded-ui bg-teal/12 px-4 py-3">{text}</p>,
+                    panel: <p className="rounded-ui bg-sage/12 px-4 py-3">{text}</p>,
                   }))}
                 />
                 <p className={`mt-3 ${note}`}>In Abide this opens WhatsApp. You read it, then tap send yourself.</p>
@@ -424,12 +425,12 @@ export function OfflineDemo() {
         </p>
         <div className="mt-4 border-t border-border pt-4">
           <button type="button" data-open-lesson aria-expanded="false" aria-controls="saved-lesson" className="group flex min-h-12 w-full items-center gap-3 rounded-ui text-left">
-            <span className="grid size-11 shrink-0 place-items-center rounded-ui bg-teal/12 text-teal-text">
+            <span className="grid size-11 shrink-0 place-items-center rounded-ui bg-sage/12 text-sage-text">
               <PlayGlyph size={16} />
             </span>
             <span className="min-w-0">
               <span className="block font-semibold group-hover:underline">Remaining in the vine</span>
-              <span className="flex items-center gap-1.5 text-sm text-teal-text">
+              <span className="flex items-center gap-1.5 text-sm text-sage-text">
                 <Tick size={16} />
                 Saved on this phone
               </span>

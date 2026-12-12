@@ -179,8 +179,8 @@ function Editor({ start }: { start: Draft }) {
       </AppLink>
       <h1 className="mt-1 text-2xl [overflow-wrap:anywhere]">{saved.lesson.title}</h1>
 
-      <div className="mt-5 flex items-center gap-4 rounded-ui border border-teal bg-surface p-4">
-        <IconTile Icon={SproutIcon} tone="teal" small />
+      <div className="mt-5 flex items-center gap-4 rounded-ui border border-sage bg-surface p-4">
+        <IconTile Icon={SproutIcon} tone="sage" small />
         <p className="font-semibold">You are the final word. Check this before you publish.</p>
       </div>
 
@@ -245,7 +245,7 @@ function Editor({ start }: { start: Draft }) {
                         name={`right-${q.id}`}
                         checked={q.correct_index === i}
                         onChange={() => editQuiz(q.id, { correct_index: i })}
-                        className="size-5 accent-teal"
+                        className="size-5 accent-sage"
                         aria-label={`Answer ${i + 1} is right`}
                       />
                     </label>
@@ -254,7 +254,7 @@ function Editor({ start }: { start: Draft }) {
                       maxLength={200}
                       value={option}
                       onChange={(e) => editQuiz(q.id, { options: q.options.map((o, at) => (at === i ? e.target.value : o)) })}
-                      className={`min-h-11 w-full min-w-0 rounded-ui border bg-surface px-3 py-2 ${q.correct_index === i ? 'border-teal' : 'border-ink-muted/70'}`}
+                      className={`min-h-11 w-full min-w-0 rounded-ui border bg-surface px-3 py-2 ${q.correct_index === i ? 'border-sage' : 'border-ink-muted/70'}`}
                     />
                   </div>
                 ))}
@@ -318,7 +318,7 @@ function Editor({ start }: { start: Draft }) {
             <details key={key} open={byHand === key} className="mt-4 border-t border-border pt-2">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold text-primary hover:underline [&::-webkit-details-marker]:hidden">
                 {label}
-                <span className="text-sm font-medium text-teal-text">Read and edit</span>
+                <span className="text-sm font-medium text-sage-text">Read and edit</span>
               </summary>
               <div className="mt-3 space-y-5 pb-3">
                 {byHand === key && <p className="font-semibold">Translate by hand. Parts you leave empty are shown in English.</p>}

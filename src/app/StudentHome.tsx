@@ -116,7 +116,7 @@ function JoinClass({ onJoined }: { onJoined: (m: Membership) => void }) {
   return (
     <>
       <div className="flex items-center gap-3">
-        <IconTile Icon={SproutIcon} tone="teal" small />
+        <IconTile Icon={SproutIcon} tone="sage" small />
         <h2 id="join-title" className="text-xl">
           Join a class
         </h2>

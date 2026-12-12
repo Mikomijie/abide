@@ -5,7 +5,7 @@ import { TextButton } from './ui'
 
 type Props = { children: ReactNode; onSignOut?: () => void }
 
-/** The app's frame: the same thin header as the landing page, cream canvas below. */
+/** The app's frame: a thin header, then the canvas. */
 export function Shell({ children, onSignOut }: Props) {
   return (
     <>

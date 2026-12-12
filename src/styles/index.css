@@ -31,7 +31,7 @@
   }
 
   a {
-    color: var(--color-teal-text);
+    color: var(--color-link);
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
   }
@@ -49,14 +49,16 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-teal);
+    outline: 2px solid var(--color-link);
     outline-offset: 2px;
     border-radius: 4px;
   }
 
-  /* Inside purple sections, the focus ring turns cream (teal on purple is 2.95:1). */
-  .on-primary :focus-visible {
-    outline-color: var(--color-on-primary);
+  /* A change of scheme also changes the ground and the text that inherits. */
+  .midnight,
+  .daylight {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
   ::selection {
@@ -122,8 +124,8 @@
     opacity: 0;
   }
 }
-/* On purple a shadow reads as a smudge, so buttons there only lift. */
-.on-primary .press::after {
+/* On midnight a shadow cannot be seen, so buttons there only lift. */
+.midnight .press::after {
   display: none;
 }
 
@@ -223,7 +225,11 @@
   opacity: 0;
   transform: translateY(16px);
 }
-/* The growth path's teal line grows down from the first Sunday alongside. */
+/* A photo only fades: something this large should not move. */
+[data-reveal] .reveal-item.reveal-fade {
+  transform: none;
+}
+/* The growth path's sage line grows down from the first Sunday alongside. */
 .reveal-grow {
   transform-origin: top;
 }
@@ -240,6 +246,18 @@
 }
 details[open] .chevron {
   transform: rotate(180deg);
+}
+
+/* The hero's one soft light, behind the phone. The only gradient on the page. */
+.hero-glow {
+  background: radial-gradient(22rem 26rem at 50% calc(100% - 23rem), color-mix(in oklab, var(--color-gold) 30%, transparent), transparent);
+  @media (width >= 64rem) {
+    /* The phone's center: the container's right edge, less half the phone. */
+    background: radial-gradient(28rem 23rem at calc(50% + min(50vw, 36rem) - 13rem) 48%, color-mix(in oklab, var(--color-gold) 30%, transparent), transparent);
+  }
+}
+.js .hero-glow {
+  animation: fade-in 1200ms var(--ease-rise) 200ms both;
 }
 
 /* The hero phone: a very slight tilt that straightens under the mouse. */
@@ -262,7 +280,7 @@ details[open] .chevron {
      0 to 21%    the lesson in plain words, the audio bar fills
      21 to 43%   a question, then (27%) its cited answer
      43 to 60%   the quiz, then (50%) the right answer is picked
-     60 to 75%   the sprout grows a leaf in amber, which settles to teal
+     60 to 75%   the sprout grows a leaf in gold, which settles to sage
      75 to 96%   the leader's phone: Tolu has been quiet for 8 days
      96 to 100%  gentle reset back to the lesson
    ------------------------------------------------------------------------ */
@@ -295,8 +313,8 @@ details[open] .chevron {
   .js .demo .demo-leaf {
     animation-name: demo-leaf;
   }
-  .js .demo .demo-leaf-amber {
-    animation-name: demo-leaf-amber;
+  .js .demo .demo-leaf-gold {
+    animation-name: demo-leaf-gold;
   }
   .js .demo .demo-leader {
     animation-name: demo-leader;
@@ -340,13 +358,13 @@ details[open] .chevron {
   62%, 97% { opacity: 1; animation-timing-function: ease-in-out; }
   100% { opacity: 0; }
 }
-/* The amber leaf: the demo's one celebration. Grows, holds, settles away. */
-@keyframes demo-leaf-amber {
+/* The gold leaf: the demo's one celebration. Grows, holds, settles away. */
+@keyframes demo-leaf-gold {
   0%, 63% { opacity: 0; transform: scale(0.2); animation-timing-function: var(--ease-rise); }
   68%, 71% { opacity: 1; transform: scale(1); animation-timing-function: ease-in-out; }
   75%, 100% { opacity: 0; transform: scale(1); }
 }
-/* The teal leaf: hidden while the amber one grows, then takes over. */
+/* The sage leaf: hidden while the gold one grows, then takes over. */
 @keyframes demo-leaf {
   0%, 71% { opacity: 0; animation-timing-function: ease-in-out; }
   75%, 100% { opacity: 1; }
@@ -398,8 +416,8 @@ details[open] .chevron {
   background-color: var(--color-primary-tint);
 }
 .quiz-option.is-picked[data-option='right'] {
-  border-color: var(--color-teal);
-  background-color: color-mix(in oklab, var(--color-teal) 12%, var(--color-surface));
+  border-color: var(--color-sage);
+  background-color: color-mix(in oklab, var(--color-sage) 12%, var(--color-surface));
 }
 .quiz-option.is-picked[data-option='right'] .quiz-tick {
   visibility: visible;

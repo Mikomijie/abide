@@ -3,6 +3,7 @@
 // Taps every tab and button in the landing page demos at 360 and 1280, with the
 // network cut once the page has loaded, and checks keyboard use and tap targets.
 import { chromium } from 'playwright-core'
+import { contrastProblems } from './contrast.mjs'
 
 const shots = process.argv[2]
 const url = 'http://localhost:4173/'
@@ -132,7 +133,7 @@ for (const width of [360, 1280]) {
   // FAQ closed, tap targets, layout after every demo has been used
   ok('FAQ starts closed', (await page.locator('details[open]').count()) === 0)
   await shot('a-faq', section('faq'))
-  await shot('b-final', page.locator('section.on-primary').last())
+  await shot('b-final', page.locator('section.midnight').last())
   const small = await page.evaluate(() =>
     [...document.querySelectorAll('[data-demo] button, [data-demo] input, #how-it-works a, #how-it-works input')]
       .map((e) => [e.textContent.trim().slice(0, 24), e.getBoundingClientRect()])
@@ -142,6 +143,15 @@ for (const width of [360, 1280]) {
   ok(`tap targets ${small}`, small.length === 0)
   ok('no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   ok(`no errors ${errors}`, errors.length === 0)
+
+  const { measured, problems: faint } = await contrastProblems(page)
+  ok(`contrast, ${measured} measured: ${faint.join(' | ')}`, measured > 100 && faint.length === 0)
+  const header = page.locator('[data-header]')
+  for (const [id, tone] of [['hero', 'midnight'], ['problem', 'midnight'], ['quiz', 'daylight'], ...(width < 500 ? [['join', 'midnight']] : [])]) {
+    await page.locator(`[aria-labelledby=${id}-title]`).evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY + 40, behavior: 'instant' }))
+    await page.waitForTimeout(200)
+    ok(`header is ${tone} over ${id}`, (await header.getAttribute('class')).includes(tone))
+  }
 
   // Join goes to sign up
   await context.setOffline(false)

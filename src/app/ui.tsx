@@ -63,7 +63,7 @@ export function PasswordField({ label, hint, error, id, className = '', ...input
           type="button"
           onClick={() => setShown((s) => !s)}
           aria-controls={inputId}
-          className="absolute inset-y-1 right-1 min-w-16 rounded-ui px-3 text-sm font-semibold text-teal-text hover:text-primary hover:underline"
+          className="absolute inset-y-1 right-1 min-w-16 rounded-ui px-3 text-sm font-semibold text-link hover:text-primary hover:underline"
         >
           {shown ? 'Hide' : 'Show'}
           <span className="sr-only"> password</span>
@@ -95,8 +95,8 @@ export function FormAlert({ children }: { children: ReactNode }) {
 
 export function SuccessNote({ children }: { children: ReactNode }) {
   return (
-    <div className="flex gap-3 rounded-ui border border-teal bg-surface px-4 py-3 text-ink">
-      <CheckIcon className="mt-0.5 shrink-0 text-teal" />
+    <div className="flex gap-3 rounded-ui border border-sage bg-surface px-4 py-3 text-ink">
+      <CheckIcon className="mt-0.5 shrink-0 text-sage" />
       <p className="min-w-0 [overflow-wrap:anywhere]">{children}</p>
     </div>
   )
@@ -129,7 +129,7 @@ export function TextButton({ className = '', ...rest }: ButtonHTMLAttributes<HTM
     <button
       type="button"
       {...rest}
-      className={`min-h-11 px-1 font-medium text-teal-text underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2 ${className}`}
+      className={`min-h-11 px-1 font-medium text-link underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2 ${className}`}
     />
   )
 }

@@ -74,7 +74,7 @@ export function Lessons({ classId }: { classId: string }) {
               <span className="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
                 <span className="block font-semibold [overflow-wrap:anywhere] group-hover:underline">{l.title}</span>
                 <span
-                  className={`mt-1 inline-block shrink-0 rounded-ui px-2.5 py-0.5 text-sm font-semibold sm:mt-0 ${l.status === 'published' ? 'bg-teal/12 text-teal-text' : 'bg-primary-tint text-primary'}`}
+                  className={`mt-1 inline-block shrink-0 rounded-ui px-2.5 py-0.5 text-sm font-semibold sm:mt-0 ${l.status === 'published' ? 'bg-sage/12 text-sage-text' : 'bg-primary-tint text-primary'}`}
                 >
                   {l.status === 'published' ? 'Published' : 'Draft'}
                 </span>

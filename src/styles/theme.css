@@ -2,33 +2,36 @@
    See DESIGN.md. Tailwind's default palette, fonts, radii and shadows are
    cleared so only these tokens exist as utilities (bg-canvas, text-ink, ...). */
 
-@theme {
+@theme static {
   --color-*: initial;
   --font-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
   --ease-*: initial;
 
-  /* Light theme */
-  --color-canvas: #F6F3E9;
-  --color-surface: #FBF9F3;
-  --color-surface-sunk: #EEE9DA;
-  --color-border: #E2DBC8;
-  --color-border-strong: #CFC6AE;
-  --color-ink: #2A2438;
-  --color-ink-muted: #5E5670;
-  --color-primary: #3A2E5C;
-  --color-primary-hover: #2E2449;
-  --color-primary-tint: #E9E5F0;
-  --color-accent: #3A2E5C;
-  --color-teal: #1C8C7D;
-  --color-teal-text: #156B60;
-  --color-amber: #E9A12B;
-  --color-amber-text: #8A5A0B;
-  --color-error: #962D46;
-  --color-error-tint: #F6E8E6;
-  --color-on-primary: #F6F3E9;
-  --color-on-amber: #3A2E5C;
+  /* Light by default. Day and night values are at the end of this file. */
+  --color-canvas: var(--day-canvas);
+  --color-surface: var(--day-surface);
+  --color-surface-sunk: var(--day-surface-sunk);
+  --color-border: var(--day-border);
+  --color-border-strong: var(--day-border-strong);
+  --color-ink: var(--day-ink);
+  --color-ink-muted: var(--day-ink-muted);
+  --color-primary: var(--day-primary);
+  --color-primary-hover: var(--day-primary-hover);
+  --color-primary-tint: var(--day-primary-tint);
+  --color-on-primary: var(--day-on-primary);
+  --color-link: var(--day-link);
+  --color-gold: var(--day-gold);
+  --color-gold-hover: var(--day-gold-hover);
+  --color-on-gold: var(--day-on-gold);
+  --color-gold-text: var(--day-gold-text);
+  --color-sage: var(--day-sage);
+  --color-sage-text: var(--day-sage-text);
+  --color-warm: var(--day-warm);
+  --color-on-warm: var(--day-on-warm);
+  --color-error: var(--day-error);
+  --color-error-tint: var(--day-error-tint);
   --color-transparent: transparent;
   --color-current: currentColor;
 
@@ -59,13 +62,13 @@
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.02em;
 
-  /* Shape: one radius, one shadow (cream tinted, never black) */
+  /* Shape: one radius, one shadow (navy tinted, never black) */
   --radius-ui: 14px;
   --radius-phone: calc(14px * 2.5);
   --radius-full: 9999px;
   --shadow-lift:
-    0 1px 2px color-mix(in oklab, #5E5670 10%, transparent),
-    0 12px 32px -8px color-mix(in oklab, #CFC6AE 70%, transparent);
+    0 1px 2px color-mix(in oklab, #0B1426 8%, transparent),
+    0 12px 32px -10px color-mix(in oklab, #0B1426 22%, transparent);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -77,16 +80,134 @@
   --stagger: 130ms;       /* hero entrance, between items */
   --stagger-reveal: 90ms; /* scroll reveals, between grouped items */
   --demo-loop: 20s;       /* the hero's story demo, one shared timeline */
-  --shadow-hover: 0 6px 16px -6px color-mix(in oklab, #5E5670 35%, transparent);
+  --shadow-hover: 0 6px 16px -6px color-mix(in oklab, #0B1426 35%, transparent);
 }
 
-/* Dark theme, for inside the app later. The landing page is light only.
-   Tokens not listed in DESIGN.md yet keep their light values until designed. */
-[data-theme='dark'] {
-  --color-canvas: #17131F;
-  --color-surface: #211B2D;
-  --color-ink: #F6F3E9;
-  --color-accent: #B7A8E0;
-  --color-teal: #3FB3A2;
-  --color-amber: #E9A12B;
+/* The palette. Each token has a day value and a night value, written once here. */
+:root {
+  --day-canvas: #F6F7FA;
+  --day-surface: #FFFFFF;
+  --day-surface-sunk: #ECEFF5;
+  --day-border: #DCE1EC;
+  --day-border-strong: #B8C2D6;
+  --day-ink: #12203A;
+  --day-ink-muted: #55617A;
+  --day-primary: #14305A;
+  --day-primary-hover: #1D4079;
+  --day-primary-tint: #E3E9F4;
+  --day-on-primary: #F4EFE3;
+  --day-link: #2F5FA8;
+  --day-gold: #E3AE3E;
+  --day-gold-hover: #EBBE5E;
+  --day-on-gold: #0B1426;
+  --day-gold-text: #7A5A10;
+  --day-sage: #2F8F72;
+  --day-sage-text: #216B55;
+  --day-warm: #B5532F;
+  --day-on-warm: #FBF6EC;
+  --day-error: #B3263E;
+  --day-error-tint: #FBEBEE;
+
+  --night-canvas: #0B1426;
+  --night-surface: #12203A;
+  --night-surface-sunk: #1A2B4D;
+  --night-border: #26395E;
+  --night-border-strong: #48608F;
+  --night-ink: #F4EFE3;
+  --night-ink-muted: #A9B4CC;
+  --night-primary: #F4EFE3;
+  --night-primary-hover: #E6DFCF;
+  --night-primary-tint: #22365F;
+  --night-on-primary: #0B1426;
+  --night-link: #8FB0E8;
+  --night-gold: #E3AE3E;
+  --night-gold-hover: #EBBE5E;
+  --night-on-gold: #0B1426;
+  --night-gold-text: #E3AE3E;
+  --night-sage: #6CC1A5;
+  --night-sage-text: #6CC1A5;
+  --night-warm: #D9774F;
+  --night-on-warm: #0B1426;
+  --night-error: #F08C98;
+  --night-error-tint: #3B2038;
+}
+
+/* Midnight: the landing page's three bands and the join code card. */
+.midnight {
+  --color-canvas: var(--night-canvas);
+  --color-surface: var(--night-surface);
+  --color-surface-sunk: var(--night-surface-sunk);
+  --color-border: var(--night-border);
+  --color-border-strong: var(--night-border-strong);
+  --color-ink: var(--night-ink);
+  --color-ink-muted: var(--night-ink-muted);
+  --color-primary: var(--night-primary);
+  --color-primary-hover: var(--night-primary-hover);
+  --color-primary-tint: var(--night-primary-tint);
+  --color-on-primary: var(--night-on-primary);
+  --color-link: var(--night-link);
+  --color-gold: var(--night-gold);
+  --color-gold-hover: var(--night-gold-hover);
+  --color-on-gold: var(--night-on-gold);
+  --color-gold-text: var(--night-gold-text);
+  --color-sage: var(--night-sage);
+  --color-sage-text: var(--night-sage-text);
+  --color-warm: var(--night-warm);
+  --color-on-warm: var(--night-on-warm);
+  --color-error: var(--night-error);
+  --color-error-tint: var(--night-error-tint);
+}
+
+/* Daylight: a light screen standing on midnight, such as the phone in the hero. */
+.daylight {
+  --color-canvas: var(--day-canvas);
+  --color-surface: var(--day-surface);
+  --color-surface-sunk: var(--day-surface-sunk);
+  --color-border: var(--day-border);
+  --color-border-strong: var(--day-border-strong);
+  --color-ink: var(--day-ink);
+  --color-ink-muted: var(--day-ink-muted);
+  --color-primary: var(--day-primary);
+  --color-primary-hover: var(--day-primary-hover);
+  --color-primary-tint: var(--day-primary-tint);
+  --color-on-primary: var(--day-on-primary);
+  --color-link: var(--day-link);
+  --color-gold: var(--day-gold);
+  --color-gold-hover: var(--day-gold-hover);
+  --color-on-gold: var(--day-on-gold);
+  --color-gold-text: var(--day-gold-text);
+  --color-sage: var(--day-sage);
+  --color-sage-text: var(--day-sage-text);
+  --color-warm: var(--day-warm);
+  --color-on-warm: var(--day-on-warm);
+  --color-error: var(--day-error);
+  --color-error-tint: var(--day-error-tint);
+}
+
+/* The app follows the phone's dark setting. The landing page does not. */
+@media (prefers-color-scheme: dark) {
+  .app {
+    --color-canvas: var(--night-canvas);
+    --color-surface: var(--night-surface);
+    --color-surface-sunk: var(--night-surface-sunk);
+    --color-border: var(--night-border);
+    --color-border-strong: var(--night-border-strong);
+    --color-ink: var(--night-ink);
+    --color-ink-muted: var(--night-ink-muted);
+    --color-primary: var(--night-primary);
+    --color-primary-hover: var(--night-primary-hover);
+    --color-primary-tint: var(--night-primary-tint);
+    --color-on-primary: var(--night-on-primary);
+    --color-link: var(--night-link);
+    --color-gold: var(--night-gold);
+    --color-gold-hover: var(--night-gold-hover);
+    --color-on-gold: var(--night-on-gold);
+    --color-gold-text: var(--night-gold-text);
+    --color-sage: var(--night-sage);
+    --color-sage-text: var(--night-sage-text);
+    --color-warm: var(--night-warm);
+    --color-on-warm: var(--night-on-warm);
+    --color-error: var(--night-error);
+    --color-error-tint: var(--night-error-tint);
+  }
 }

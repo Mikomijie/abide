@@ -136,7 +136,7 @@ export function Teaching({ classId }: { classId: string }) {
 function Making() {
   return (
     <div className={`mb-6 max-w-[40rem] ${card}`}>
-      <IconTile Icon={SeedIcon} tone="teal" />
+      <IconTile Icon={SeedIcon} tone="sage" />
       <p className="mt-5 font-heading text-xl font-semibold text-primary">Writing your lesson</p>
       <p className="mt-2 text-ink-muted">
         Abide is reading your teaching and using only what is in it. This can take up to a minute. Please keep this page open.

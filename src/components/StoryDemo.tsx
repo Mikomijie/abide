@@ -13,12 +13,12 @@ function GrowingSprout() {
   return (
     <div className="relative mt-4 size-24 text-primary">
       <SproutMark size={96} className="absolute inset-0" />
-      {/* Final state: a teal leaf. In the demo it grows in amber first, then settles to teal. */}
+      {/* Final state: a sage leaf. In the demo it grows in gold first, then settles to sage. */}
       <svg viewBox="0 0 48 48" className={`${leafSvg} demo-leaf`}>
-        <path d={leaf} className="stroke-teal" fill="none" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={leaf} className="fill-sage stroke-sage" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <svg viewBox="0 0 48 48" className={`${leafSvg} demo-leaf-amber opacity-0`}>
-        <path d={leaf} className="fill-amber stroke-amber" strokeWidth={2.5} strokeLinejoin="round" />
+      <svg viewBox="0 0 48 48" className={`${leafSvg} demo-leaf-gold opacity-0`}>
+        <path d={leaf} className="fill-gold stroke-gold" strokeWidth={2.5} strokeLinejoin="round" />
       </svg>
     </div>
   )
@@ -32,14 +32,14 @@ const sceneTitle = `${serif} text-lg leading-tight font-semibold text-primary`
 function LeaderPhone() {
   return (
     <div
-      className="demo-part demo-leader absolute -bottom-3 -left-2 w-[15.5rem] rounded-[calc(var(--radius-ui)*1.6)] bg-ink p-1.5 shadow-lift sm:-left-8"
+      className="demo-part demo-leader absolute -bottom-3 -left-2 w-[15.5rem] rounded-[calc(var(--radius-ui)*1.6)] border border-border-strong bg-surface-sunk p-1.5 shadow-lift sm:-left-8"
       aria-hidden="true"
     >
-      <div className="rounded-[calc(var(--radius-ui)*1.25)] bg-canvas p-3">
+      <div className="daylight rounded-[calc(var(--radius-ui)*1.25)] p-3">
         <div className="text-2xs font-semibold text-ink-muted">The class leader’s phone</div>
         <div className="mt-2 rounded-ui border border-border bg-surface p-3">
           <div className={`${serif} text-sm leading-snug font-semibold text-primary`}>Tolu has been quiet for 8&nbsp;days</div>
-          <div className="mt-2.5 rounded-ui bg-primary py-2 text-center text-xs font-semibold text-on-primary">Send a warm nudge</div>
+          <div className="mt-2.5 rounded-ui bg-gold py-2 text-center text-xs font-semibold text-on-gold">Send a warm nudge</div>
         </div>
       </div>
     </div>
@@ -56,7 +56,6 @@ export function StoryDemo({ className = '' }: { className?: string }) {
     <PhoneFrame
       className={`demo ${className}`}
       frameClassName="phone-tilt"
-      ground
       front={<LeaderPhone />}
       caption="Everything here is a preview with example names."
       description="Preview of Abide. A student reads a lesson in plain words, asks a question and gets an answer that names its lesson, takes a quiz and grows a new leaf. On the class leader’s phone, a card says Tolu has been quiet for 8 days, with a button to send a warm nudge."
@@ -66,7 +65,7 @@ export function StoryDemo({ className = '' }: { className?: string }) {
           {/* Wired up in src/client.ts: toggles .is-paused on the .demo figure. */}
           <button
             type="button"
-            className="demo-toggle min-h-11 items-center px-1 align-middle font-medium text-teal-text underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2"
+            className="demo-toggle min-h-11 items-center px-1 align-middle font-medium text-link underline decoration-1 underline-offset-4 hover:text-primary hover:decoration-2"
           >
             <span className="demo-when-playing inline-flex items-center gap-1.5">
               <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="currentColor">
@@ -106,7 +105,7 @@ export function StoryDemo({ className = '' }: { className?: string }) {
               <span className="text-xs font-semibold text-ink">Listen to this part</span>
             </div>
             <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-surface-sunk">
-              <div className="demo-part demo-audio h-1 origin-left rounded-full bg-teal" />
+              <div className="demo-part demo-audio h-1 origin-left rounded-full bg-sage" />
             </div>
           </div>
         </div>
@@ -134,7 +133,7 @@ export function StoryDemo({ className = '' }: { className?: string }) {
             <div className="rounded-ui border border-border-strong px-3 py-2.5">By trying harder</div>
             <div className="relative rounded-ui border border-border-strong px-3 py-2.5">
               By staying on the vine
-              <span className="demo-part demo-pick absolute -inset-px flex items-center justify-between gap-2 rounded-ui border border-teal bg-surface px-3 font-semibold text-teal-text">
+              <span className="demo-part demo-pick absolute -inset-px flex items-center justify-between gap-2 rounded-ui border border-sage bg-surface px-3 font-semibold text-sage-text">
                 By staying on the vine
                 <Tick size={16} />
               </span>

@@ -2,18 +2,26 @@
 // Usage: node scripts/check-app.mjs [screenshotDir]
 // Builds /app against a fake Supabase (mock.supabase.co), answers its requests
 // with sample data in the browser, and checks every screen at 360 to 1280:
-// no sideways scroll, nothing past the edge, no clipped text, no console errors.
+// no sideways scroll, nothing past the edge, no clipped text, no console errors,
+// and enough contrast in both the light and the dark setting.
 import { execSync, spawn } from 'node:child_process'
 import { chromium } from 'playwright-core'
+import { contrastProblems } from './contrast.mjs'
 
 const shots = process.argv[2]
 const SB = 'https://mock.supabase.co'
 const env = { ...process.env, VITE_SUPABASE_URL: SB, VITE_SUPABASE_KEY: 'sb_publishable_mock' }
 execSync('npx vite build --outDir dist-mock --emptyOutDir', { env, stdio: 'ignore' })
-const server = spawn('npx vite preview --outDir dist-mock --port 4174 --strictPort', { shell: true, stdio: 'ignore' })
-for (let i = 0; i < 40; i++) {
-  try { if ((await fetch('http://localhost:4174/app')).ok) break } catch { /* not up yet */ }
-  await new Promise((r) => setTimeout(r, 300))
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--outDir', 'dist-mock', '--port', '4174', '--strictPort'], { stdio: ['ignore', 'ignore', 'inherit'] })
+let up = false
+for (let i = 0; i < 100 && !up && server.exitCode === null; i++) {
+  up = await fetch('http://localhost:4174/app').then((r) => r.ok, () => false)
+  if (!up) await new Promise((r) => setTimeout(r, 300))
+}
+if (!up) {
+  console.error('The preview server on port 4174 did not start.')
+  server.kill()
+  process.exit(1)
 }
 
 const users = {
@@ -163,16 +171,21 @@ for (const width of [360, 414, 768, 1024, 1280]) {
       }
       return out
     })
+    for (const colorScheme of ['dark', 'light']) {
+      await page.emulateMedia({ colorScheme })
+      if (shots && colorScheme === 'dark' && width === 360) await page.screenshot({ path: `${shots}/app-${name}-dark.png`, fullPage: true })
+      const { measured, problems: faint } = await contrastProblems(page)
+      if (!measured) r.bad.push('contrast check measured nothing')
+      r.bad.push(...faint.map((f) => `${colorScheme}: ${f}`))
+    }
     const problems = [...(r.overflow > 0 ? [`overflow ${r.overflow}px`] : []), ...r.bad, ...errors]
-    if (problems.length) { failures++; console.log(`${width} ${name}:`, problems.slice(0, 4).join(' | ')) }
+    if (problems.length) { failures++; console.log(`${width} ${name}:`, problems.slice(0, 8).join(' | ')) }
     if (shots && (width === 360 || width === 1280)) await page.screenshot({ path: `${shots}/app-${name}-${width}.png`, fullPage: true })
     await page.close()
   }
   console.log(`${width}px checked`)
 }
 await browser.close()
-// Stop the preview server and its child processes.
-if (process.platform === 'win32') execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' })
-else server.kill()
+server.kill()
 console.log(failures ? `\n${failures} screen(s) need attention` : '\nAll app screens clean at every width')
 process.exit(failures ? 1 : 0)
