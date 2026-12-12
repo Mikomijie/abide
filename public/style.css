@@ -758,7 +758,7 @@ html.helper-full{overflow:hidden}
 .header-start:hover{transform:translateY(-2px);box-shadow:0 5px 0 #211e17}
 .header-start:active{transform:translateY(1px);box-shadow:0 1px 0 #211e17}
 .site-nav a:focus-visible,.header-signin:focus-visible,.header-start:focus-visible,.quick-find:focus-visible,.island a:focus-visible{outline:3px solid #232018;outline-offset:2px}
-@media(max-width:960px){.site-nav,.header-signin{display:none}}
+@media(max-width:1199px){.site-nav,.header-signin{display:none}}
 @media(max-width:600px){.quick-find{width:44px;padding:0;justify-content:center}.quick-find span,.quick-find kbd{display:none}.shell > header{gap:6px;padding:6px 8px}}
 @media(max-width:380px){.header-start{padding:0 13px;font-size:.92rem}.brand{font-size:26px}.brand-mark{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){.shell > header,.header-start,.site-nav a{transition:none}}
@@ -928,4 +928,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-vi
 @media(max-width:430px){.class-menu nav > *{flex:1 0 auto;justify-content:center;text-align:center}.class-menu nav i{display:none}}
 .learn-check{min-height:44px}
 .learn-sidebar .learn-check{align-items:center}
-@media(min-width:721px){.landing-cards a:first-child{flex-direction:row}.landing-cards a:first-child .room-art{flex:0 0 62%;aspect-ratio:16/9}.landing-cards a:first-child .room-body{align-items:flex-end;padding:28px}}
+@media(min-width:961px){.landing-cards a:first-child{flex-direction:row}.landing-cards a:first-child .room-art{flex:0 0 62%;aspect-ratio:16/9}.landing-cards a:first-child .room-body{align-items:flex-end;padding:28px}}
+
+/* ---- Narrow phones and tablets ---- */
+@media(min-width:721px) and (max-width:1040px){.landing-hero-actions{display:grid;width:max-content}}
+@media(max-width:600px){.shell > header .header-actions{flex:none}}
+@media(max-width:360px){
+  .header-start{padding:0 11px;font-size:.85rem}
+  .brand{font-size:24px}
+  .brand-mark{width:32px;height:32px;margin-right:6px}
+  .roster-toggle .avatar-stack{display:none}
+  .roster-toggle{justify-content:center}
+  .class-menu button,.class-menu .class-learn-link{padding-inline:6px;font-size:.9rem}
+}
