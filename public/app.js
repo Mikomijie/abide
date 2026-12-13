@@ -479,7 +479,7 @@ function renderLanding() {
         <nav aria-label="Get started"><h2>Get started</h2><a href="#join">Join</a><a href="/app/login">Sign in</a><a href="#companion">Companion</a></nav>
       </div>
       <div class="footer-mark" aria-hidden="true">abide<span>.</span><img src="art/church-sticker.webp" alt="" width="180" height="180" loading="lazy"></div>
-      <div class="footer-base"><p>Discipleship that keeps going, for The WaterBrook Church</p><p>&copy; 2026 Lagos Lions</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
+      <div class="footer-base"><p>&copy; 2026 Lagos Lions</p><a href="#welcome">Back to top ${icon('arrow-up')}</a></div>
     </footer>
   </div>`;
    typeHeadline(main.querySelector('[data-typed]'));

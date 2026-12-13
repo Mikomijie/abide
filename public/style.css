@@ -575,7 +575,7 @@ html{overflow-x:clip}
 @keyframes amen-rise{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translate(calc(var(--drift)*.2),-140px)}}
 @keyframes amen-pop{50%{transform:scale(1.35) rotate(-10deg)}}
 @media(prefers-reduced-motion:reduce){.room-hero-photo,.live-dot::after,.stage-ring i{animation:none}}
-.footer-base{justify-content:flex-end}
+.footer-base{justify-content:center}
 @media(max-width:720px){.class-menu nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.class-menu nav > *{flex:none;white-space:nowrap}.room-hero{min-height:340px}}
 
 /* ---- Companion in the corner of every page, like a support chat ---- */
