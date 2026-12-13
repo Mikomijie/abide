@@ -91,21 +91,22 @@ export function CenteredLayout({ children, wide = false, className = '' }: { chi
   )
 }
 
-type ChoiceProps = { href: string; Icon: IconType; tone: 'navy' | 'sage'; title: string; body: string }
+type ChoiceProps = { href: string; Icon: IconType; title: string; body: string; main?: boolean }
 
-export function ChoiceCard({ href, Icon, tone, title, body }: ChoiceProps) {
-  const accent = { '--card-accent': `var(--color-${tone === 'navy' ? 'primary' : 'sage'})` } as CSSProperties
+/** A tappable row. `main` fills it, for the choice most people make. */
+export function ChoiceCard({ href, Icon, title, body, main = false }: ChoiceProps) {
+  const accent = { '--card-accent': `var(--color-${main ? 'gold' : 'primary'})` } as CSSProperties
+  const look = main ? 'border-primary bg-primary text-on-primary' : 'border-border-strong bg-surface text-ink'
   return (
-    <AppLink href={href} style={accent} className="choice-card flex flex-col items-start rounded-card border border-border bg-surface p-6 text-ink no-underline">
-      <span className={`grid size-14 place-items-center rounded-card ${tones[tone]}`}>
-        <Icon size={28} />
+    <AppLink href={href} style={accent} className={`choice-card flex items-center gap-4 rounded-card border p-4 no-underline sm:p-6 ${look}`}>
+      <span className={`grid size-12 shrink-0 place-items-center rounded-control ${main ? 'bg-gold text-on-gold' : 'bg-primary-tint text-primary'}`}>
+        <Icon size={24} />
       </span>
-      <span className="mt-4 text-lg font-semibold">{title}</span>
-      <span className="mt-1 text-ink-muted">{body}</span>
-      <span className="mt-5 inline-flex items-center gap-2 font-semibold text-primary">
-        Get started
-        <ArrowIcon size={18} className="choice-arrow" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg font-semibold">{title}</span>
+        <span className={`mt-1 block text-sm ${main ? '' : 'text-ink-muted'}`}>{body}</span>
       </span>
+      <ArrowIcon size={20} className="choice-arrow shrink-0" />
     </AppLink>
   )
 }

@@ -51,7 +51,7 @@ function Home({ cls, name }: { cls: StudentClass; name: string }) {
 
       <section aria-labelledby="todays-review" className={`${card} p-6 sm:p-8`}>
         <h2 id="todays-review" className={label}>
-          Today's review
+          Today’s review
         </h2>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <IconTile Icon={CardsIcon} tone="gold" small />

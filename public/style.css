@@ -330,7 +330,6 @@ dialog::backdrop{background:#211a14a6;backdrop-filter:blur(4px)}
 .follow-up-card span{display:block;margin-top:9px;font-size:.83rem;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .follow-up-card:hover{border-color:#9b72be;background:#faf2ff}
 @media(max-width:700px){.follow-up-grid{grid-template-columns:1fr}.demo-heading{align-items:start}.demo-heading a{max-width:none}}
-@media(max-width:380px){.follow-up-card{grid-template-columns:minmax(82px,.7fr) minmax(0,1fr)}}
 
 /* Landing: alternating full-width bands, cream between the colour ones */
 html{overflow-x:clip}
@@ -516,13 +515,13 @@ html{overflow-x:clip}
 .room-when{z-index:1}
 
 /* ---- Learning cards: image keeps its shape, text sits beside it without empty space ---- */
-.follow-up-card{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:stretch;transition:transform .2s,box-shadow .2s,border-color .2s}
-.follow-up-card img{height:100%;min-height:0;max-height:none;aspect-ratio:4/3}
-.follow-up-card div{display:flex;flex-direction:column;justify-content:center;padding:16px 18px}
-.follow-up-card h3{font-size:1.15rem;letter-spacing:-.03em;margin-bottom:6px}
-.follow-up-card p{font-size:.95rem;line-height:1.5}
+.follow-up-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;transition:transform .2s,box-shadow .2s,border-color .2s}
+.follow-up-card img{height:auto;min-height:0;aspect-ratio:16/9}
+.follow-up-card div{display:flex;flex-direction:column;padding:20px 24px 24px}
+.follow-up-card h3{font-size:1.35rem;letter-spacing:-.03em;margin:0 0 8px}
+.follow-up-card p{max-width:48ch;margin:0 0 16px;font-size:1rem;line-height:1.5;text-wrap:pretty}
+.follow-up-card span{margin-top:auto}
 @media(hover:hover){.follow-up-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #21190f1f}}
-@media(max-width:380px){.follow-up-card{grid-template-columns:minmax(0,1fr)}.follow-up-card img{aspect-ratio:16/9}}
 
 
 /* ---- Companion: a little face that listens, thinks and talks ---- */

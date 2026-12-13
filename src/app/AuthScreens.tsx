@@ -1,9 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { BookSproutIcon, MailIcon, SproutIcon } from '../components/Icons'
+import { container } from '../components/layout'
 import { db } from '../lib/supabase'
 import { authMessage } from './auth-context'
 import { inviteLink, pendingInvite } from './invite'
-import { CenteredLayout, ChoiceCard, IconTile, StatusScreen } from './cards'
+import { Brand, CenteredLayout, ChoiceCard, IconTile, StatusScreen } from './cards'
 import { AppLink } from './router'
 import { card, pageTitle, primary, textLink } from './styles'
 import type { Role } from './types'
@@ -32,31 +33,43 @@ function focusFirst(form: HTMLFormElement, errors: object) {
 
 export function RolePicker() {
   return (
-    <CenteredLayout wide className="cream-screen">
-      <h1 className={`text-center ${pageTitle}`}>Who are you joining as?</h1>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <ChoiceCard
-          href="/app/signup/leader"
-          Icon={BookSproutIcon}
-          tone="navy"
-          title="I lead a class"
-          body="Create a class and share its code with your members."
-        />
-        <ChoiceCard
-          href="/app/signup/student"
-          Icon={SproutIcon}
-          tone="sage"
-          title="I’m joining a class"
-          body="Use the code from your class leader and start learning."
-        />
-      </div>
-      <p className="mt-8 text-center text-ink-muted">
-        Already have an account?{' '}
-        <AppLink href="/app/login" className={textLink}>
-          Log in
-        </AppLink>
-      </p>
-    </CenteredLayout>
+    <div className="cream-screen bg-app-bg text-ink">
+      <main className={`${container} flex min-h-dvh flex-col py-6 sm:py-8`}>
+        <div className="self-center lg:self-start">
+          <Brand size={36} />
+        </div>
+        <div className="my-auto grid items-center gap-16 py-8 lg:grid-cols-[1.15fr_1fr]">
+          {/* Wide screens only: a lazy image that is not shown is not downloaded on a phone. */}
+          <figure className="hidden lg:block">
+            <img
+              src="/art/room-sunday-school.webp"
+              alt="Two friends reading together on a sofa in Lagos"
+              width={1200}
+              height={800}
+              loading="lazy"
+              className="aspect-[4/3] w-full rounded-card border-2 border-primary object-cover"
+            />
+            <figcaption className="mt-4 font-heading text-lg">
+              “Abide in me, and I in you.” <span className="font-body text-sm text-ink-muted">John 15:4</span>
+            </figcaption>
+          </figure>
+          <div className="stagger mx-auto w-full max-w-[32rem]">
+            <h1 className={pageTitle}>Who are you joining as?</h1>
+            <p className="mt-2 text-ink-muted">Pick one to create your account.</p>
+            <div className="mt-6 space-y-3">
+              <ChoiceCard main href="/app/signup/student" Icon={SproutIcon} title="I’m joining a class" body="Use the code from your class leader and start learning." />
+              <ChoiceCard href="/app/signup/leader" Icon={BookSproutIcon} title="I lead a class" body="Create a class and share its code with your members." />
+            </div>
+            <p className="mt-6 text-ink-muted">
+              Already have an account?{' '}
+              <AppLink href="/app/login" className={`inline-flex min-h-11 items-center ${textLink}`}>
+                Log in
+              </AppLink>
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
   )
 }
 
