@@ -346,7 +346,7 @@ function startDemoAutoplay() {
 function demoPage(index) {
   const slide = demoSlides[index];
   const text = slide.label === 'Scripture' ? '<mark>' + slide.text + '</mark>' : slide.text;
-  return `<div class="demo-fade"><p class="eyebrow">${slide.label}</p><h3>${slide.title}</h3><p>${text}</p></div>`;
+  return `<div class="demo-fade"><h3>${slide.title}</h3><p>${text}</p></div>`;
 }
 
 function landingDemo() {
