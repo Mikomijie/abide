@@ -167,8 +167,8 @@ function Editor({ start }: { start: Draft }) {
     setBusy(null)
   }
 
-  return (
-    <div className="mx-auto max-w-[46rem]">
+    return (
+    <div className="cream-screen mx-auto max-w-[46rem]">
       <AppLink
         href={`/app/class/${lesson.class_id}/lessons`}
         onClick={(e) => {

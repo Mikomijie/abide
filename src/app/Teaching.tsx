@@ -70,7 +70,7 @@ export function Teaching({ classId }: { classId: string }) {
   const readable = items.data?.filter((m) => m.hasText) ?? []
 
   return (
-    <>
+    <div className="cream-screen">
       {used.data !== null && (
         <p className="mb-4 text-sm text-ink-muted">
           AI requests used today: <span className="font-semibold text-ink tabular-nums">{used.data}</span> of {DAILY_FREE}
@@ -145,9 +145,9 @@ export function Teaching({ classId }: { classId: string }) {
           <SessionList key={sessions} classId={classId} />
           {items.data && <ClassLinks links={items.data} />}
           <ComingSoonCards />
-        </div>
+         </div>
       </div>
-    </>
+    </div>
   )
 }
 

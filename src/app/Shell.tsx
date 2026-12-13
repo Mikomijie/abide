@@ -35,7 +35,7 @@ export function Shell({ profile, path, onSignOut, children }: Props) {
   const { current } = useClasses()
   const isStudent = profile.role !== 'facilitator'
   const items = isStudent ? studentNav : leaderNav
-  const cream = isStudent ? 'cream-screen' : ''
+  const cream = 'cream-screen'
   const close = () => drawer.current?.close()
 
   const menu = (

@@ -3,7 +3,7 @@ import { z } from 'zod'
 /* What a lesson looks like, the words that ask for one, and the rules it must pass. */
 
 /** The longest teaching sent to the model. About 4,000 words. */
-export const MAX_TEACHING = 24_000
+export const MAX_TEACHING = 60_000
 
 /** Long dashes are not used anywhere in Abide. */
 const tidy = (s: string) => s.replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim()

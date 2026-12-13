@@ -17,7 +17,7 @@ const choices: { kind: MaterialKind; title: string; line: string; Icon: typeof N
 ]
 /** The same limits as server/lesson.ts. */
 const MIN_LESSON_TEXT = 200
-const MAX_LESSON_TEXT = 24_000
+const MAX_LESSON_TEXT = 60_000
 
 type Props = { classId: string; usedAi: () => void; onSaved: (materialId: string, makeLesson: boolean) => void; onSession: () => void }
 
@@ -77,8 +77,8 @@ export function AddTeaching({ classId, usedAi, onSaved, onSession }: Props) {
     if (!title.trim()) found.title = 'Give this teaching a title.'
     if (!text) found.body = 'Add the words of your teaching first.'
     else if (make && text.length < MIN_LESSON_TEXT) found.body = 'This is too short for a whole lesson. Add a little more of what you taught.'
-    else if (make && text.length > MAX_LESSON_TEXT)
-      found.body = 'This is too long for one lesson. Keep it under about 4,000 words, or share it as two teachings.'
+        else if (make && text.length > MAX_LESSON_TEXT)
+      found.body = 'This is too long for one lesson. Keep it under about 10,000 words, or share it as two teachings.'
     setErrors(found)
     setSaved('')
     if (Object.keys(found).length) {
