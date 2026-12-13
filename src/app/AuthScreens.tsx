@@ -90,6 +90,7 @@ export function LogIn() {
 
   return (
     <AuthCard
+      className="cream-screen"
       title="Welcome back"
       intro="Log in to pick up where you left off."
       footer={
