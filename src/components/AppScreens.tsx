@@ -21,7 +21,7 @@ export function VinePicture() {
       viewBox="0 0 320 150"
       width="320"
       height="150"
-      className="mt-4 h-auto w-full rounded-ui bg-primary-tint"
+      className="picture-frame mt-5 h-auto w-full rounded-card border border-gold/30 bg-gradient-to-b from-primary-tint to-surface p-2"
       role="img"
       aria-label="A drawing of a branch joined to a vine, with leaves and grapes"
     >

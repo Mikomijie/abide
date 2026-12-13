@@ -1,13 +1,25 @@
 // Companion: searches Abide's own rooms and notes, plus a short list of KJV verses by need.
 // Nothing typed here is saved or sent anywhere.
 (() => {
-  const verses = [
-    ['anxious anxiety worry worried fear afraid scared stress stressed exam', 'Philippians 4:6', 'Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.'],
-    ['sad grief grieving loss lost died death heartbroken lonely alone cry', 'Psalm 34:18', 'The Lord is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.'],
-    ['weak strength discouraged give up hopeless job money struggle struggling', 'Isaiah 41:10', 'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.'],
-    ['tired exhausted burnout overwhelmed rest sleep burden', 'Matthew 11:28', 'Come unto me, all ye that labour and are heavy laden, and I will give you rest.'],
-    ['decide decision confused guidance direction choose wisdom career', 'James 1:5', 'If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.'],
-    ['guilt guilty sin ashamed shame forgive forgiveness mistake', '1 John 1:9', 'If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.']
+const verses = [
+    ['anxious anxiety worry worried fear afraid scared stress stressed exam', 'Philippians 4:6', 'Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.',
+      'A friend of mine reminded me Pastor Femi taught on this not long ago — prayer isn\u2019t about finding the right words, it\u2019s a child telling a Father the truth and leaving it with Him.',
+      ['Name the actual worry out loud, even just to yourself.', 'Say thank You before you ask for anything \u2014 it steadies the heart first.']],
+    ['sad grief grieving loss lost died death heartbroken lonely alone cry', 'Psalm 34:18', 'The Lord is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.',
+      'I\u2019m really sorry you\u2019re carrying this. You don\u2019t have to explain it well for it to matter \u2014 He stays close exactly when it\u2019s heaviest.',
+      ['Tell one real person today, even in one sentence \u2014 you weren\u2019t meant to hold this alone.', 'Come back here anytime; nothing you say is judged.']],
+    ['weak strength discouraged give up hopeless job money struggle struggling', 'Isaiah 41:10', 'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.',
+      'Pastor Femi once said a branch doesn\u2019t struggle to make fruit, it just stays on the vine and the fruit comes \u2014 the strength was never meant to be yours alone to produce.',
+      ['Name one small thing that normally keeps you close to Him, and do just that one thing today.', 'It\u2019s okay to come back slowly \u2014 one honest sentence is enough to start.']],
+    ['tired exhausted burnout overwhelmed rest sleep burden', 'Matthew 11:28', 'Come unto me, all ye that labour and are heavy laden, and I will give you rest.',
+      'This one\u2019s for tired people specifically \u2014 He\u2019s not asking for more effort from you right now, He\u2019s asking you to come and rest.',
+      ['Put down one task today that can genuinely wait.', 'Sit somewhere quiet for five minutes before you sleep tonight, and just breathe.']],
+    ['decide decision confused guidance direction choose wisdom career', 'James 1:5', 'If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.',
+      'You\u2019re allowed to simply ask. He doesn\u2019t scold you for not knowing \u2014 He gives wisdom generously, to anyone who asks.',
+      ['Write down what you actually know for certain about the decision, and what you don\u2019t.', 'Ask one wise person you trust, not ten \u2014 then be still and decide.']],
+    ['guilt guilty sin ashamed shame forgive forgiveness mistake', '1 John 1:9', 'If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.',
+      'Pastor Femi taught that grace saves you and grace trains you \u2014 when you\u2019re corrected in love, you haven\u2019t lost your place in the family, you\u2019re just learning how the family lives.',
+      ['Say the honest sentence to God first, before anyone else.', 'Let one person who loves you know \u2014 shame grows in silence and shrinks in the open.']]
   ];
   const urgent = /suicid|kill(ing)? (myself|me)\b|end (my|it all)|want(ed)? to die|wan die|self[- ]?harm|hurt(ing)? myself|(abus|rap|beat|molest)(e|ed|es|ing)? me\b|(being|been) (abused|raped|beaten)/i;
   const ignored = new Set(['what', 'where', 'when', 'with', 'about', 'that', 'this', 'have', 'feel', 'feeling', 'need', 'help', 'please', 'want', 'verse', 'bible', 'some', 'from', 'does']);
@@ -41,7 +53,7 @@
     if (state.status === 'idle') return 'Hi. What’s on your mind today?';
     if (state.status === 'urgent') return 'I’m really glad you told me. Please talk to someone now.';
     if (state.status === 'empty') return 'I couldn’t find that in Abide yet. Try a feeling, a topic or a passage.';
-    if (state.verses.length) return state.verses.length > 1 ? 'Here are a few verses for that.' : 'Here’s what Scripture says about that.';
+    if (state.verses.length) return state.verses.length > 1 ? 'A couple of things come to mind for that.' : 'Someone\u2019s probably felt exactly this before you.';
     return 'I found this in your class notes.';
   }
 
@@ -53,8 +65,12 @@
       '<p>If you are in danger or might hurt yourself, call <a href="tel:112">112</a> or go to the nearest hospital.</p>' +
       '<p>Then tell one person you trust today: a family member, a friend, or a church leader. You do not have to carry this alone.</p></div>';
     if (state.status === 'empty') return '<div class="companion-card"><h2>I couldn’t find that in Abide.</h2><p>Try a feeling, a topic, or a passage. For anything personal or about doctrine, ask your facilitator.</p></div>';
-    return state.verses.map(([, reference, text]) => '<figure class="companion-card companion-verse"><blockquote>' + text + '</blockquote><figcaption><span>' + reference + ' (KJV)</span>' +
-      (speech ? '<button type="button" class="companion-listen" data-listen="' + clean(reference + '. ' + text) + '"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Listen</button>' : '') + '</figcaption></figure>').join('') +
+    return state.verses.map(([, reference, text, pastor, steps]) => '<figure class="companion-card companion-verse">' +
+      (pastor ? '<p class="companion-pastor">' + pastor + '</p>' : '') +
+      '<blockquote>' + text + '</blockquote><figcaption><span>' + reference + ' (KJV)</span>' +
+      (speech ? '<button type="button" class="companion-listen" data-listen="' + clean(reference + '. ' + text) + '"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Listen</button>' : '') + '</figcaption>' +
+      (steps && steps.length ? '<ul class="companion-steps">' + steps.map(s => '<li>' + s + '</li>').join('') + '</ul>' : '') +
+      '</figure>').join('') +
       state.places.map(place => '<div class="companion-card"><h2>' + place.title + '</h2><p>' + place.detail + '</p><p><a href="' + place.notes + '">Read notes</a> <a href="' + place.room + '">Open room</a></p></div>').join('');
   }
 
