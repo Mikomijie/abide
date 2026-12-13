@@ -3,22 +3,22 @@
 (() => {
 const verses = [
     ['anxious anxiety worry worried fear afraid scared stress stressed exam', 'Philippians 4:6', 'Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.',
-      'A friend of mine reminded me Pastor Femi taught on this not long ago — prayer isn\u2019t about finding the right words, it\u2019s a child telling a Father the truth and leaving it with Him.',
+      'Pastor Nicholas told us about a trader at Balogun market who used to count her profit three times every night before closing, hands shaking, scared the light would go and her goods would spoil. One night she just stopped counting and prayed instead. She said it was the first night in months she actually slept.',
       ['Name the actual worry out loud, even just to yourself.', 'Say thank You before you ask for anything \u2014 it steadies the heart first.']],
     ['sad grief grieving loss lost died death heartbroken lonely alone cry', 'Psalm 34:18', 'The Lord is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.',
-      'I\u2019m really sorry you\u2019re carrying this. You don\u2019t have to explain it well for it to matter \u2014 He stays close exactly when it\u2019s heaviest.',
+      'Pastor Nicholas talked about a man who used to sit at the very back of the hall, arms folded, greeting nobody. After a few weeks somebody finally sat beside him and just said, \u201cI noticed you weren\u2019t here last Sunday.\u201d He told us later that those few words carried him through the worst month of his life.',
       ['Tell one real person today, even in one sentence \u2014 you weren\u2019t meant to hold this alone.', 'Come back here anytime; nothing you say is judged.']],
     ['weak strength discouraged give up hopeless job money struggle struggling', 'Isaiah 41:10', 'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.',
-      'Pastor Femi once said a branch doesn\u2019t struggle to make fruit, it just stays on the vine and the fruit comes \u2014 the strength was never meant to be yours alone to produce.',
+      'Pastor Nicholas used the story of a big freezer in a provisions shop. NEPA takes the light at two in the afternoon, and for hours nothing looks different, the ice is still hard. By evening the ice is soft, and by night the fish is spoiling. The freezer didn\u2019t become bad, it just lost its connection. He said we\u2019re the same \u2014 the strength was never ours to begin with.',
       ['Name one small thing that normally keeps you close to Him, and do just that one thing today.', 'It\u2019s okay to come back slowly \u2014 one honest sentence is enough to start.']],
     ['tired exhausted burnout overwhelmed rest sleep burden', 'Matthew 11:28', 'Come unto me, all ye that labour and are heavy laden, and I will give you rest.',
-      'This one\u2019s for tired people specifically \u2014 He\u2019s not asking for more effort from you right now, He\u2019s asking you to come and rest.',
+      'Pastor Nicholas once pointed at a woman in the front row who runs her own shop and said, \u201cWhen last did you sit down and do absolutely nothing, and not feel guilty about it?\u201d The whole hall went quiet. He said Jesus isn\u2019t asking you to work harder for Him, He\u2019s asking you to come and finally rest.',
       ['Put down one task today that can genuinely wait.', 'Sit somewhere quiet for five minutes before you sleep tonight, and just breathe.']],
     ['decide decision confused guidance direction choose wisdom career', 'James 1:5', 'If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.',
-      'You\u2019re allowed to simply ask. He doesn\u2019t scold you for not knowing \u2014 He gives wisdom generously, to anyone who asks.',
+      'Pastor Nicholas told us about a young man choosing between two job offers, asking everybody in his family for their opinion until he was more confused than when he started. Pastor told him, \u201cYou\u2019ve asked ten people and not asked God once.\u201d He said God doesn\u2019t get tired of being asked, and He doesn\u2019t mock you for not knowing.',
       ['Write down what you actually know for certain about the decision, and what you don\u2019t.', 'Ask one wise person you trust, not ten \u2014 then be still and decide.']],
     ['guilt guilty sin ashamed shame forgive forgiveness mistake', '1 John 1:9', 'If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.',
-      'Pastor Femi taught that grace saves you and grace trains you \u2014 when you\u2019re corrected in love, you haven\u2019t lost your place in the family, you\u2019re just learning how the family lives.',
+      'Pastor Nicholas told the story of jollof rice at a party \u2014 nobody pays at the gate, somebody just hands you a full plate. He said grace is like that plate: already given, not something you earned, and not something one mistake can take back. When he corrects someone in love, he said, that person hasn\u2019t lost their seat at the table, they\u2019re just learning how the family lives.',
       ['Say the honest sentence to God first, before anyone else.', 'Let one person who loves you know \u2014 shame grows in silence and shrinks in the open.']]
   ];
   const urgent = /suicid|kill(ing)? (myself|me)\b|end (my|it all)|want(ed)? to die|wan die|self[- ]?harm|hurt(ing)? myself|(abus|rap|beat|molest)(e|ed|es|ing)? me\b|(being|been) (abused|raped|beaten)/i;
