@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowIcon, CardsIcon, ChatIcon, LeafIcon } from '../components/Icons'
-import { Chip, IconTile, PageTitle } from './cards'
+import { Chip, IconTile } from './cards'
 import { ClassLinks } from './ClassLinks'
 import { firstName } from './format'
 import { AppLink } from './router'
