@@ -103,19 +103,32 @@ const verses = [
 
   // A message from the companion is typed out word by word, so it reads like speech.
   // message.shown counts the words on screen; cards and suggestions wait until the line is finished.
-  function renderMessage(message) {
-    if (message.who === 'me') return bubble('me', '<p>' + clean(message.text) + '</p>');
+  // Bubbles are added once and then updated in place: rebuilding them replays their entrance, which twitches.
+  const addToLog = html => { log.insertAdjacentHTML('beforeend', html); return log.lastElementChild; };
+
+  function typeInto(message) {
+    if (message.finished) return;
     const words = message.text.split(' ');
     const done = message.shown >= words.length;
-    return bubble('them', '<p>' + words.slice(0, message.shown).join(' ') + (done ? '' : '<span class="helper-caret" aria-hidden="true"></span>') + '</p>' + (done ? message.cards : '')) +
-      (done && message.next.length ? '<div class="helper-next" role="group" aria-label="Suggestions">' + message.next.map(text =>
-        '<button type="button" data-helper-prompt="' + text + '">' + text + '</button>').join('') + '</div>' : '');
+    message.node.querySelector('p').innerHTML = words.slice(0, message.shown).join(' ') + (done ? '' : '<span class="helper-caret" aria-hidden="true"></span>');
+    if (!done) return;
+    message.finished = true;
+    message.node.insertAdjacentHTML('beforeend', message.cards);
+    if (message.next.length) message.node.insertAdjacentHTML('afterend', '<div class="helper-next" role="group" aria-label="Suggestions">' + message.next.map(text =>
+      '<button type="button" data-helper-prompt="' + text + '">' + text + '</button>').join('') + '</div>');
+    renderListen();
   }
 
   function renderLog() {
     const last = chat.messages.at(-1);
-    log.innerHTML = renderMessage({ who: 'them', text: 'Hi. What’s on your mind today?', shown: 99, cards: '', next: [] }) +
-      (chat.messages.length ? '' : startCards) + chat.messages.map(renderMessage).join('');
+    if (!log.firstElementChild) addToLog(bubble('them', '<p>Hi. What’s on your mind today?</p>'));
+    if (chat.messages.length) log.querySelector('.helper-starts')?.remove();
+    else if (!log.querySelector('.helper-starts')) addToLog(startCards);
+    log.querySelector('.helper-typing')?.remove();
+    chat.messages.forEach(message => {
+      message.node ||= addToLog(bubble(message.who, message.who === 'me' ? '<p>' + clean(message.text) + '</p>' : '<p></p>'));
+      if (message.who === 'them') typeInto(message);
+    });
     log.setAttribute('aria-busy', String(Boolean(last && last.who === 'them' && last.shown < last.text.split(' ').length)));
     log.scrollTop = log.scrollHeight;
   }
@@ -139,6 +152,8 @@ const verses = [
   function helperAsk(text) {
     const result = ask(text);
     if (result.status === 'idle') return;
+    // A new question finishes any reply still being typed.
+    chat.messages.forEach(message => { if (message.who === 'them') message.shown = Infinity; });
     chat.messages.push({ who: 'me', text: result.query });
     stopSpeaking();
     renderLog();
