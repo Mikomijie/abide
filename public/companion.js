@@ -66,10 +66,10 @@ const verses = [
       '<p>Then tell one person you trust today: a family member, a friend, or a church leader. You do not have to carry this alone.</p></div>';
     if (state.status === 'empty') return '<div class="companion-card"><h2>I couldn’t find that in Abide.</h2><p>Try a feeling, a topic, or a passage. For anything personal or about doctrine, ask your facilitator.</p></div>';
     return state.verses.map(([, reference, text, pastor, steps]) => '<figure class="companion-card companion-verse">' +
-      (pastor ? '<p class="companion-pastor">' + pastor + '</p>' : '') +
       '<blockquote>' + text + '</blockquote><figcaption><span>' + reference + ' (KJV)</span>' +
       (speech ? '<button type="button" class="companion-listen" data-listen="' + clean(reference + '. ' + text) + '"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Listen</button>' : '') + '</figcaption>' +
-      (steps && steps.length ? '<ul class="companion-steps">' + steps.map(s => '<li>' + s + '</li>').join('') + '</ul>' : '') +
+      (pastor ? '<p class="companion-pastor">' + pastor + '</p>' : '') +
+      (steps && steps.length ? '<p class="companion-try">Try this</p><ul class="companion-steps">' + steps.map(s => '<li>' + s + '</li>').join('') + '</ul>' : '') +
       '</figure>').join('') +
       state.places.map(place => '<div class="companion-card"><h2>' + place.title + '</h2><p>' + place.detail + '</p><p><a href="' + place.notes + '">Read notes</a> <a href="' + place.room + '">Open room</a></p></div>').join('');
   }
