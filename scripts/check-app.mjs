@@ -345,6 +345,8 @@ const screens = [
     p.progress = []
     await at(p, '/app/lesson/l-1/quiz'); await answerQuiz(p, 'A loan')
     await see(p, 'One thing is left for your leaf'); await see(p, 'Try again whenever you like')
+    // Saving is queued, so give it a moment to be sent.
+    for (let i = 0; i < 50 && !(wrote(p, 'lesson_progress', 'quiz_score') && wrote(p, 'activity')); i++) await p.waitForTimeout(100)
     must(wrote(p, 'lesson_progress', 'quiz_score') && wrote(p, 'activity'), 'quiz saved')
   }],
   ['s-leaf', 'student', async (p) => {
